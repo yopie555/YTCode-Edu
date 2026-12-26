@@ -104,7 +104,7 @@ export const javascriptCourse: CourseDefinition = {
     <li><code>const</code> — nilainya <strong>tidak akan diubah</strong>.</li>
     <li><code>let</code> — nilainya <strong>boleh berubah</strong>.</li>
   </ul>
-  <p>Aturan praktisnya: selalu mulai dengan <code>const</code>, ganti menjadi <code>let</code> hanya jika memang perlu berubah. Kebiasaan ini dipakai di hampir semua kode React Native. Hindari <code>var</code> (cara lama).</p>
+  <p>Aturan praktisnya: selalu mulai dengan <code>const</code>, ganti menjadi <code>let</code> hanya jika variabel perlu <strong>diisi ulang (reassignment)</strong>. Catatan penting: <code>const</code> melarang mengisi ulang nama variabelnya, tetapi isi di dalam object/array nanti masih dapat dimutasi — sebab itu di Pelajaran 5 kita mempelajari pembaruan <em>immutable</em>.</p>
   <p>Coba jalankan contohnya, lalu coba hilangkan tanda <code>//</code> pada baris terakhir dan jalankan lagi — kamu akan melihat error pertamamu.</p>`,
           kode: `const namaKampus = "Universitas Universal"; // tidak akan diubah\nlet semester = 1;                            // akan berubah\n\nsemester = 2;        // boleh, karena let\n// namaKampus = "Lain"; // ERROR: const tidak bisa diisi ulang\n\nconsole.log(namaKampus);\nconsole.log(semester);`,
         },
@@ -132,7 +132,7 @@ export const javascriptCourse: CourseDefinition = {
         {
           id: "v4",
           jenis: "materi",
-          judul: "Tipe data & template literal",
+          judul: "Tipe data, template literal & method string",
           isi: `<p>Setiap nilai punya tipe. Yang paling sering dipakai:</p>
   <ul>
     <li><code>string</code> — teks, diapit tanda kutip: <code>"Batam"</code></li>
@@ -141,9 +141,9 @@ export const javascriptCourse: CourseDefinition = {
     <li><code>null</code> — sengaja dikosongkan</li>
     <li><code>undefined</code> — belum diisi / tidak ada</li>
   </ul>
-  <p>Cek tipe sebuah nilai dengan <code>typeof</code>.</p>
-  <p>Untuk menyisipkan variabel ke dalam teks, gunakan <strong>template literal</strong>: tanda <em>backtick</em> (\`) dan <code>\${...}</code>. Jauh lebih rapi daripada menggabung dengan <code>+</code>, dan sangat sering muncul di React Native.</p>`,
-          kode: `console.log(typeof "Batam"); // "string"\nconsole.log(typeof 42);      // "number"\nconsole.log(typeof true);    // "boolean"\n\nconst nama = "Sari";\nconst nilai = 88;\nconsole.log(\`Halo \${nama}, nilaimu \${nilai}.\`);`,
+  <p>Cek tipe sebuah nilai dengan <code>typeof</code>. Untuk menyisipkan variabel ke teks, gunakan <strong>template literal</strong>: backtick (\`) dan <code>\${...}</code>.</p>
+  <p>Method string yang sering dipakai pada fitur pencarian dan form: <code>trim()</code> (hapus spasi tepi), <code>toLowerCase()</code> (huruf kecil semua), dan <code>includes()</code> (cek apakah kata kunci ada). Untuk format angka/tanggal tersedia <code>toLocaleString("id-ID")</code> dan <code>new Date()</code>.</p>`,
+          kode: `console.log(typeof "Batam"); // "string"\nconsole.log(typeof 42);      // "number"\nconsole.log(typeof true);    // "boolean"\n\nconst nama = "Sari";\nconst nilai = 88;\nconsole.log(\`Halo \${nama}, nilaimu \${nilai}.\`);\n\nconst cari = "  React Native  ".trim().toLowerCase();\nconsole.log(cari.includes("react")); // true`,
         },
         {
           id: "v5",
@@ -212,7 +212,9 @@ export const javascriptCourse: CourseDefinition = {
     <li><code>a &amp;&amp; b</code> — hasilkan <code>b</code> hanya jika <code>a</code> benar.</li>
   </ul>
   <div class="callout rn"><strong>Di React Native nanti</strong>
-  <p><code>{loading ? &lt;Spinner /&gt; : &lt;Daftar /&gt;}</code> dan <code>{sudahLogin &amp;&amp; &lt;TombolKeluar /&gt;}</code> adalah cara standar menampilkan tampilan bersyarat.</p></div>`,
+  <p><code>{loading ? &lt;Spinner /&gt; : &lt;Daftar /&gt;}</code> dan <code>{sudahLogin &amp;&amp; &lt;TombolKeluar /&gt;}</code> adalah cara standar menampilkan tampilan bersyarat.</p></div>
+  <div class="callout warn"><strong>Hati-hati jebakan <code>0 &amp;&amp; &lt;Text /&gt;</code>!</strong>
+  <p>Jika sisi kiri bernilai angka <code>0</code> (misal <code>jumlahItem &amp;&amp; &lt;Text&gt;...&lt;/Text&gt;</code>), JavaScript mengembalikan angka <code>0</code> — di React Native, merender angka <code>0</code> di luar komponen <code>&lt;Text&gt;</code> bisa memicu error layar merah! Selalu ubah ke boolean eksplisit: <code>jumlahItem &gt; 0 &amp;&amp; &lt;Text&gt;...&lt;/Text&gt;</code>.</p></div>`,
           kode: `const stok = 0;\nconst label = stok > 0 ? "Tersedia" : "Habis";\nconsole.log(label); // "Habis"\n\nconst namaPengguna = "";\nconsole.log(namaPengguna || "Tamu"); // "Tamu"\n\nconst sudahLogin = true;\nconsole.log(sudahLogin && "Tampilkan tombol Keluar");`,
         },
         {
@@ -267,7 +269,7 @@ export const javascriptCourse: CourseDefinition = {
           isi: `<p>Perulangan menjalankan blok kode berkali-kali:</p>
   <ul>
     <li><code>for</code> klasik — cocok jika butuh nomor urut/indeks.</li>
-    <li><code>for...of</code> — cocok untuk mengunjungi isi array satu per satu.</li>
+    <li><code>for...of</code> — cocok untuk mengunjungi isi <strong>array</strong> (daftar nilai dalam kurung siku <code>[...]</code>, yang akan dikupas tuntas di Pelajaran 4) satu per satu.</li>
     <li><code>while</code> — ulangi selama kondisi masih benar.</li>
   </ul>
   <p>Jalankan contohnya dan perhatikan urutan outputnya.</p>`,
@@ -334,8 +336,8 @@ export const javascriptCourse: CourseDefinition = {
     <li>Dua parameter atau lebih: <code>(a, b) =&gt; a + b</code>.</li>
     <li>Isi lebih dari satu baris: pakai kurung kurawal dan <code>return</code> eksplisit.</li>
   </ul>
-  <div class="callout rn"><strong>Di React Native nanti</strong>
-  <p>Komponen ditulis sebagai arrow function, dan penanganan sentuhan juga: <code>onPress={() =&gt; console.log("ditekan")}</code>. Jika arrow function sudah terasa wajar, separuh kebingungan awal React Native hilang.</p></div>`,
+  <div class="callout rn"><strong>Di React Native nanti (Callback &amp; Event Handler)</strong>
+  <p>Komponen ditulis sebagai arrow function, dan penanganan sentuhan menerima <strong>fungsi callback</strong>: <code>onPress={() =&gt; console.log("ditekan")}</code>. Perhatikan: kirimkan <em>fungsinya</em> (<code>onPress={handleTekan}</code>), bukan hasil panggilannya (<code>onPress={handleTekan()}</code>).</p></div>`,
           kode: `// 1. Fungsi biasa\nfunction kaliDua(n) { return n * 2; }\n\n// 2. Arrow function dengan kurung kurawal\nconst kaliDua2 = (n) => { return n * 2; };\n\n// 3. Arrow function ringkas: langsung return\nconst kaliDua3 = n => n * 2;\n\nconsole.log(kaliDua(4), kaliDua2(4), kaliDua3(4)); // 8 8 8`,
         },
         {
@@ -533,6 +535,8 @@ export const javascriptCourse: CourseDefinition = {
           jenis: "materi",
           judul: "Spread & optional chaining",
           isi: `<p><strong>Spread</strong> (<code>...</code>) menyalin isi object/array ke wadah baru. Ini cara memperbarui data <strong>tanpa mengubah data asli</strong> — persis cara React memperbarui <em>state</em>: <code>setPengguna({ ...pengguna, nama: "Baru" })</code>.</p>
+  <div class="callout warn"><strong>Catatan shallow copy</strong>
+  <p>Spread hanya menyalin <em>tingkat pertama</em> (<em>shallow copy</em>). Jika ada object bersarang di dalamnya (mis. <code>profil.alamat.kota</code>), salin juga object dalamnya agar tidak ikut bermutasi: <code>{ ...profil, alamat: { ...profil.alamat, kota: "Baru" } }</code>.</p></div>
   <p><strong>Optional chaining</strong> (<code>?.</code>) membuat akses data yang belum ada menjadi aman, dan <code>??</code> memberi nilai cadangan untuk <code>null/undefined</code>. Keduanya menyelamatkan aplikasi saat data API belum lengkap.</p>`,
           kode: `const tugas = { id: 1, judul: "Belajar JS", selesai: false };\n\nconst tugasBaru = { ...tugas, selesai: true };\nconsole.log(tugas.selesai);     // false (asli tidak berubah)\nconsole.log(tugasBaru.selesai); // true\n\nconst pagi = ["Kopi", "Roti"];\nconst semua = [...pagi, "Teh", "Susu"];\nconsole.log(semua.join(", "));\n\nconst profil = { nama: "Sari" }; // belum ada alamat\nconsole.log(profil.alamat?.kota ?? "Belum diisi");`,
         },
@@ -700,7 +704,7 @@ import { formatRupiah, PAJAK } from "./utils";</pre>
           isi: `<p>Contoh ini mengambil data sungguhan dari API latihan publik JSONPlaceholder (perlu koneksi internet). Jalankan dan lihat nama pengguna yang muncul di konsol.</p>
   <ul>
     <li><strong>JSON</strong> adalah format teks untuk data; <code>respons.json()</code> mengubahnya menjadi object yang bisa diolah dengan cara pelajaran 4–5.</li>
-    <li><code>try/catch</code> wajib ada: jaringan bisa putus, server bisa error. Aplikasi yang baik menampilkan pesan, bukan macet.</li>
+    <li><code>try/catch</code> wajib ada (tidak hanya untuk <code>fetch</code>, tetapi juga operasi yang rawan error seperti <code>JSON.parse(teks)</code>): jaringan bisa putus, data bisa rusak. Aplikasi yang baik menampilkan pesan, bukan macet.</li>
     <li>Polanya selalu sama: <em>mulai loading → await fetch → simpan data → selesai loading</em>.</li>
   </ul>
   <div class="callout rn"><strong>Di React Native nanti</strong>
@@ -907,8 +911,8 @@ const styles = StyleSheet.create({                      // Pelajaran 5: object
     },
     {
       id: "ujian",
-      judul: "Ujian Akhir",
-      ringkas: "Sepuluh soal untuk memastikan fondasimu kuat sebelum React.",
+      judul: "Latihan Kuis Penutup (10 Soal)",
+      ringkas: "Sepuluh soal latihan penutup sebelum masuk ke Ujian Akhir 20 soal.",
       langkah: [
         {
           id: "q1",

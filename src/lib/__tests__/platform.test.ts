@@ -107,7 +107,7 @@ describe("Course curriculum & exam bank integrity", () => {
     );
     expect(prog.doneCount).toBe(1);
     expect(prog.skippedCount).toBe(1);
-    expect(prog.totalSteps).toBe(12);
+    expect(prog.totalSteps).toBe(flattenCourseSteps(html).length);
     expect(prog.readinessReady).toBe(0);
   });
 

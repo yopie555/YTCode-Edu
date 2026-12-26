@@ -102,6 +102,18 @@ export const cssCourse: CourseDefinition = {
           petunjuk: `Isi properti di dalam kurung kurawal: <code>background-color: #1e293b;</code> dan <code>color: #ffffff;</code> pada <code>.banner</code>, lalu <code>font-size: 24px;</code> pada <code>.judul</code>.`,
           jawaban: `.banner {\n  background-color: #1e293b;\n  color: #ffffff;\n  padding: 16px;\n}\n\n.judul {\n  font-size: 24px;\n}`,
         },
+        {
+          id: "c2b",
+          jenis: "materi-teks",
+          judul: "Specificity, Satuan Ukuran, Pseudo-class & Variabel CSS",
+          isi: `<p>Beberapa konsep inti CSS yang menjaga gaya tetap konsisten pada proyek besar:</p>
+  <ul>
+    <li><strong>Cascade &amp; Specificity</strong>: urutan penulisan dan bobot selector menentukan aturan mana yang menang — selector ID (<code>#id</code>) lebih kuat daripada class (<code>.class</code>), dan class lebih kuat daripada tag elemen (<code>p</code>).</li>
+    <li><strong>Satuan ukuran</strong>: gunakan <code>rem</code> (relatif terhadap ukuran huruf root <code>&lt;html&gt;</code>) untuk tipografi &amp; spasi, <code>%</code> untuk lebar relatif induk, dan <code>dvh</code> untuk tinggi layar seluler yang dinamis.</li>
+    <li><strong>Tipografi &amp; Position</strong>: atur keterbacaan dengan <code>font-weight</code> dan <code>line-height</code> (tanpa satuan, mis. <code>1.6</code>), serta <code>position: sticky</code> untuk header yang menempel saat digulir.</li>
+    <li><strong>Pseudo-class &amp; Variabel</strong>: gunakan <code>:hover</code> dan <code>:focus-visible</code> untuk umpan balik interaksi, serta custom property <code>--warna-utama: #2563eb;</code> yang dipanggil via <code>var(--warna-utama)</code>.</li>
+  </ul>`,
+        },
       ],
     },
     {
@@ -187,7 +199,7 @@ export const cssCourse: CourseDefinition = {
   <ul>
     <li><code>display: flex</code> pada container induk.</li>
     <li><code>justify-content</code> mengatur posisi sepanjang sumbu utama (mis. <code>space-between</code> atau <code>center</code>).</li>
-    <li><code>align-items: center</code> meratakan posisi vertikal di tengah.</li>
+    <li><code>align-items: center</code> meratakan item sepanjang <strong>sumbu silang</strong> (<em>cross axis</em> — vertikal saat <code>flex-direction: row</code>, dan horizontal saat <code>column</code>).</li>
     <li><code>gap</code> memberi jarak antar item tanpa margin manual.</li>
   </ul>`,
           starterHtml: `<header class="navbar">\n  <strong class="brand">YTCode</strong>\n  <nav class="menu">\n    <a href="#">Course</a>\n    <a href="#">Progres</a>\n  </nav>\n</header>`,
@@ -287,6 +299,34 @@ export const cssCourse: CourseDefinition = {
           jawaban: `.katalog {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 16px;\n}\n\n.card {\n  background-color: #f8fafc;\n  border: 1px solid #cbd5e1;\n  padding: 14px;\n  border-radius: 8px;\n}\n`,
         },
         {
+          id: "c9b",
+          jenis: "latihan",
+          fileName: "responsif.css",
+          judul: "Latihan: tata letak responsif @media & rem",
+          isi: `<p>Buat grid 2 kolom yang otomatis berubah menjadi 1 kolom di layar kecil (<code>@media (max-width: 640px)</code>) serta memakai satuan <code>rem</code> dan variabel CSS.</p>`,
+          starterHtml: `<div class="panel-info">\n  <h2>Jadwal</h2>\n  <p>Senin &amp; Kamis</p>\n</div>`,
+          tugas: [
+            `Definisikan variabel <code>--jarak: 1rem;</code> di <code>:root</code>.`,
+            `Pada <code>.panel-info</code>: atur <code>display: grid;</code>, <code>grid-template-columns: 1fr 1fr;</code>, dan <code>gap: var(--jarak);</code>.`,
+            `Tambahkan aturan <code>@media (max-width: 640px)</code> yang mengubah <code>.panel-info</code> menjadi <code>grid-template-columns: 1fr;</code>.`,
+          ],
+          kodeAwal: `:root {\n  /* definisikan variabel --jarak */\n  \n}\n\n.panel-info {\n  /* atur grid 2 kolom dan gap memakai var(--jarak) */\n  \n}\n\n/* Tambahkan @media (max-width: 640px) di bawah ini */\n`,
+          domAssertions: [
+            {
+              selector: ".panel-info",
+              style: { prop: "display", expected: "grid" },
+              description: ".panel-info menggunakan display: grid",
+            },
+          ],
+          pola: [
+            { pola: "--jarak\\s*:\\s*1rem", pesan: "Mendefinisikan custom property --jarak: 1rem" },
+            { pola: "var\\(\\s*--jarak\\s*\\)", pesan: "Menggunakan var(--jarak) untuk gap" },
+            { pola: "@media\\s*\\(\\s*max-width\\s*:\\s*640px\\s*\\)", pesan: "Menambahkan aturan @media (max-width: 640px)" },
+          ],
+          petunjuk: `Isi <code>:root { --jarak: 1rem; }</code>, lalu di <code>.panel-info</code> tulis <code>display: grid; grid-template-columns: 1fr 1fr; gap: var(--jarak);</code>, dan bungkus <code>.panel-info { grid-template-columns: 1fr; }</code> di dalam <code>@media (max-width: 640px) { ... }</code>.`,
+          jawaban: `:root {\n  --jarak: 1rem;\n}\n\n.panel-info {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: var(--jarak);\n}\n\n@media (max-width: 640px) {\n  .panel-info {\n    grid-template-columns: 1fr;\n  }\n}`,
+        },
+        {
           id: "c10",
           jenis: "kuis",
           judul: "Kuis: Flexbox vs CSS Grid",
@@ -304,8 +344,8 @@ export const cssCourse: CourseDefinition = {
     },
     {
       id: "css-proyek",
-      judul: "Proyek Mini & Ujian CSS",
-      ringkas: "Mendesain komponen kartu profil mahasiswa dari nol.",
+      judul: "Proyek Mini & Kuis Penutup CSS",
+      ringkas: "Mendesain komponen kartu profil mahasiswa dari nol sebelum Ujian Akhir.",
       langkah: [
         {
           id: "c11",
@@ -347,7 +387,7 @@ export const cssCourse: CourseDefinition = {
         {
           id: "c12",
           jenis: "kuis",
-          judul: "Ujian Akhir CSS",
+          judul: "Kuis Penutup CSS",
           pertanyaan: `Mengapa lebih disarankan menggunakan properti <code>gap</code> pada flex/grid dibanding memberi <code>margin-right</code> pada tiap item?`,
           pilihan: [
             "Karena margin tidak bisa dipakai di dalam Flexbox",

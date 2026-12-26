@@ -61,8 +61,8 @@ export const htmlCourse: CourseDefinition = {
           jenis: "materi",
           fileName: "index.html",
           judul: "Tag HTML pertamamu",
-          isi: `<p>HTML (<em>HyperText Markup Language</em>) adalah kerangka dari setiap halaman web. Setiap konten dibungkus dengan <strong>tag pembuka dan penutup</strong>, misalnya <code>&lt;h1&gt;Judul&lt;/h1&gt;</code>.</p>
-  <p>Di sebelah kanan ada editor HTML sekaligus <strong>Live Preview</strong>. Ubah teks di dalam <code>&lt;h1&gt;</code> atau <code>&lt;p&gt;</code> lalu tekan <strong>Jalankan</strong> untuk melihat hasilnya langsung.</p>`,
+          isi: `<p>HTML (<em>HyperText Markup Language</em>) adalah kerangka dari setiap halaman web. Sebagian besar elemen membungkus konten dengan <strong>tag pembuka dan penutup</strong>, misalnya <code>&lt;h1&gt;Judul&lt;/h1&gt;</code>, sedangkan <em>void element</em> seperti <code>&lt;img&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;br&gt;</code>, dan <code>&lt;meta&gt;</code> berdiri sendiri tanpa tag penutup.</p>
+  <p>Di sebelah kanan ada editor HTML sekaligus <strong>Pratinjau Langsung</strong>. Ubah teks di dalam <code>&lt;h1&gt;</code> atau <code>&lt;p&gt;</code> lalu tekan <strong>Jalankan Contoh</strong> untuk melihat hasilnya langsung.</p>`,
           kode: `<h1>Halo, Mahasiswa!</h1>\n<p>Ini adalah halaman HTML pertamaku di platform YTCode.</p>\n<p>Saya siap belajar membangun web dari fondasinya.</p>`,
         },
         {
@@ -120,7 +120,7 @@ export const htmlCourse: CourseDefinition = {
     <li><code>&lt;ul&gt;</code> + <code>&lt;li&gt;</code> — daftar tanpa urutan (bullet).</li>
     <li><code>&lt;ol&gt;</code> + <code>&lt;li&gt;</code> — daftar berurutan (langkah kerja / peringkat).</li>
     <li><code>&lt;a href="..."&gt;</code> — tautan ke halaman atau situs lain.</li>
-    <li><code>&lt;img src="..." alt="..."&gt;</code> — gambar; atribut <code>alt</code> <strong>wajib ada</strong> untuk screen reader dan fallback saat gambar gagal dimuat.</li>
+    <li><code>&lt;img src="..." alt="..."&gt;</code> — gambar; untuk gambar informatif atribut <code>alt</code> wajib diisi deskripsinya, sedangkan gambar yang murni dekoratif memakai <code>alt=""</code> agar dilewati pembaca layar.</li>
   </ul>`,
           kode: `<h2>Alat Belajar</h2>\n<ul>\n  <li>Visual Studio Code</li>\n  <li>Browser Modern</li>\n</ul>\n\n<h2>Langkah Mulai</h2>\n<ol>\n  <li>Buka editor</li>\n  <li>Ketik kode HTML</li>\n</ol>\n\n<p>Referensi resmi: <a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN Web Docs</a></p>`,
         },
@@ -216,6 +216,25 @@ export const htmlCourse: CourseDefinition = {
           petunjuk: `Susun berurutan dari atas ke bawah: <code>&lt;header&gt;...&lt;/header&gt;</code>, lalu <code>&lt;main&gt;...&lt;/main&gt;</code>, lalu <code>&lt;footer&gt;...&lt;/footer&gt;</code>.`,
           jawaban: `<header>\n  <strong>Portal Mahasiswa</strong>\n  <nav aria-label="Navigasi utama">\n    <a href="#jadwal">Jadwal</a>\n    <a href="#nilai">Nilai</a>\n  </nav>\n</header>\n<main>\n  <h1>Beranda Akademik</h1>\n  <article>\n    <h2>Pengisian KRS Dibuka</h2>\n    <p>Pastikan konsultasi dengan dosen wali sebelum batas akhir.</p>\n  </article>\n</main>\n<footer>\n  <p>Fakultas Ilmu Komputer</p>\n</footer>`,
         },
+        {
+          id: "h13",
+          jenis: "materi-teks",
+          judul: "Tabel, Meta Viewport & Atribut class/id",
+          isi: `<p>Tiga fondasi HTML tambahan yang menjembatani ke CSS, JavaScript, dan tampilan seluler:</p>
+  <ul>
+    <li><strong>Meta viewport</strong>: <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> di dalam <code>&lt;head&gt;</code> memastikan lebar halaman mengikuti layar ponsel sehingga teks tidak mengecil otomatis.</li>
+    <li><strong>Atribut <code>class</code> vs <code>id</code></strong>: <code>class="kartu"</code> dapat dipakai berulang pada banyak elemen (untuk CSS), sedangkan <code>id="nim"</code> harus unik per halaman (untuk pasangan <code>&lt;label for="nim"&gt;</code> atau target JavaScript).</li>
+    <li><strong>Tabel data</strong>: gunakan <code>&lt;table&gt;</code>, <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>&lt;tr&gt;</code>, <code>&lt;th scope="col"&gt;</code>, dan <code>&lt;td&gt;</code> untuk data tabular (jangan dipakai untuk layout halaman).</li>
+  </ul>
+  <pre class="code-static">&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col"&gt;Mata Kuliah&lt;/th&gt;&lt;th scope="col"&gt;SKS&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Pemrograman Web&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</pre>`,
+        },
       ],
     },
     {
@@ -234,7 +253,7 @@ export const htmlCourse: CourseDefinition = {
     <li>Gunakan <code>required</code> untuk kolom wajib isi.</li>
     <li>Tombol kirim memakai <code>&lt;button type="submit"&gt;</code>.</li>
   </ul>`,
-          kode: `<form>\n  <div>\n    <label for="nama">Nama Lengkap</label><br />\n    <input id="nama" name="nama" type="text" required />\n  </div>\n  <div style="margin-top: 8px;">\n    <label for="email">Email Kampus</label><br />\n    <input id="email" name="email" type="email" required />\n  </div>\n  <button type="submit" style="margin-top: 10px;">Daftar Kelas</button>\n</form>`,
+          kode: `<form>\n  <div>\n    <label for="nama">Nama Lengkap</label>\n    <input id="nama" name="nama" type="text" required />\n  </div>\n  <div>\n    <label for="email">Email Kampus</label>\n    <input id="email" name="email" type="email" required />\n  </div>\n  <button type="submit">Daftar Kelas</button>\n</form>`,
         },
         {
           id: "h10",
@@ -278,13 +297,13 @@ export const htmlCourse: CourseDefinition = {
     },
     {
       id: "html-ujian",
-      judul: "Ujian Akhir HTML",
-      ringkas: "Menguji pemahaman struktur semantik dan aksesibilitas HTML5.",
+      judul: "Kuis Penutup HTML",
+      ringkas: "Menguji pemahaman struktur semantik dan aksesibilitas HTML5 sebelum Ujian Akhir.",
       langkah: [
         {
           id: "h12",
           jenis: "kuis",
-          judul: "Ujian: pasangan label dan input",
+          judul: "Kuis Penutup: pasangan label dan input",
           pertanyaan: `Apa keuntungan utama memasangkan <code>&lt;label for="pwd"&gt;</code> dengan <code>&lt;input id="pwd"&gt;</code> dibanding hanya memakai placeholder?`,
           pilihan: [
             "Input otomatis terenkripsi oleh browser",

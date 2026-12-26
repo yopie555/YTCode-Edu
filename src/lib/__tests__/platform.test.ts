@@ -28,9 +28,10 @@ describe("Course curriculum & exam bank integrity", () => {
       expect(stepIds.size).toBe(flat.length);
       expect(course.topics.length).toBeGreaterThanOrEqual(3);
 
-      // Sum of lesson step counts equals total flattened steps
+      // Sum of lesson step counts equals total flattened steps and levelLabel matches lesson count
       const sumLessonSteps = course.lessons.reduce((s, l) => s + l.langkah.length, 0);
       expect(sumLessonSteps).toBe(flat.length);
+      expect(course.levelLabel).toContain(`${course.lessons.length} Pelajaran`);
 
       for (const r of course.readiness) {
         expect(r.langkah.length).toBeGreaterThan(0);

@@ -9,7 +9,7 @@ export const javascriptCourse: CourseDefinition = {
   description:
     "Belajar JavaScript langkah demi langkah secara interaktif: variabel, percabangan, fungsi & arrow function, array (map/filter/reduce), object & spread, modul, async/await, hingga proyek mini daftar tugas.",
   language: "javascript",
-  levelLabel: "Dasar · 10 Pelajaran",
+  levelLabel: "Dasar · 9 Pelajaran",
   estimatedMeetings: "±8 pertemuan",
   accentColor: "#f59e0b",
   badgeText: "JS",
@@ -100,7 +100,7 @@ export const javascriptCourse: CourseDefinition = {
     <li><code>let</code> — variabelnya <strong>boleh diisi ulang</strong> nilainya.</li>
   </ul>
   <p>Aturan praktisnya: selalu mulai dengan <code>const</code>, ganti menjadi <code>let</code> hanya jika variabel perlu <strong>diisi ulang (reassignment)</strong>. Catatan penting: <code>const</code> melarang mengisi ulang nama variabelnya, tetapi isi di dalam object/array nanti masih dapat dimutasi — sebab itu di Pelajaran 5 kita mempelajari pembaruan <em>immutable</em>.</p>
-  <p>Coba jalankan contohnya, lalu coba hilangkan tanda <code>//</code> pada baris terakhir dan jalankan lagi — kamu akan melihat error pertamamu.</p>`,
+  <p>Coba jalankan contohnya, lalu coba hilangkan tanda <code>//</code> pada baris <code>// namaKampus = "Lain";</code> dan jalankan lagi — kamu akan melihat error pertamamu.</p>`,
           kode: `const namaKampus = "Universitas Universal"; // tidak akan diubah\nlet semester = 1;                            // akan berubah\n\nsemester = 2;        // boleh, karena let\n// namaKampus = "Lain"; // ERROR: const tidak bisa diisi ulang\n\nconsole.log(namaKampus);\nconsole.log(semester);`,
         },
         {

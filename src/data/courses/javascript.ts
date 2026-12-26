@@ -1,4 +1,5 @@
 import type { CourseDefinition } from "@/types/course";
+import { jsExamQuestions } from "@/data/exams/js-exam";
 
 export const javascriptCourse: CourseDefinition = {
   id: "javascript-pemula",
@@ -12,7 +13,9 @@ export const javascriptCourse: CourseDefinition = {
   estimatedMeetings: "±8 pertemuan",
   accentColor: "#f59e0b",
   badgeText: "JS",
+  topics: ["Fungsi & Arrow", "Array map/filter", "Async & Fetch"],
   roadmap: ["1 · JavaScript", "2 · React", "3 · React Native", "4 · Aplikasi Nyata"],
+  examQuestions: jsExamQuestions,
   glossary: [
     { term: "Variabel", meaning: "Nama untuk menyimpan nilai (const/let)." },
     { term: "Fungsi", meaning: "Blok kode yang bisa dipanggil berulang dengan masukan berbeda." },

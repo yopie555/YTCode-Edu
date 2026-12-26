@@ -1,3 +1,4 @@
+import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { StudentCatalog } from "@/components/StudentCatalog";
 import { COURSES } from "@/data/courses";
@@ -20,7 +21,11 @@ export default async function HomePage() {
         courses={COURSES}
         totalXp={progress?.totalXp ?? 0}
         perCourse={progress?.perCourse ?? []}
+        deadlines={progress?.deadlines ?? []}
+        announcements={progress?.announcements ?? []}
+        feedback={progress?.feedback ?? []}
       />
+      <Footer />
     </>
   );
 }

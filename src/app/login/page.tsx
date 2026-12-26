@@ -9,6 +9,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [website, setWebsite] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,14 +22,14 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, website }),
       });
       const data = (await res.json()) as {
         error?: string;
         user?: { role: "student" | "lecturer" };
       };
       if (!res.ok) {
-        setError(data.error ?? "Login gagal.");
+        setError(data.error ?? "Gagal masuk.");
         return;
       }
       if (data.user?.role === "lecturer") {
@@ -44,28 +45,21 @@ export default function LoginPage() {
     }
   }
 
-  function fillDemo(role: "student" | "lecturer") {
-    setError("");
-    if (role === "lecturer") {
-      setEmail("dosen@ytcode.ac.id");
-      setPassword("dosen123");
-    } else {
-      setEmail("sari@student.ac.id");
-      setPassword("mahasiswa123");
-    }
-  }
-
   return (
     <div className="min-h-dvh flex flex-col justify-center items-center px-4 py-10 bg-[var(--bg)]">
       <div className="w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-2xl shadow-lg p-6 sm:p-8">
         <div className="flex items-center gap-2.5 mb-6">
-          <span className="w-9 h-9 rounded-xl bg-[var(--navy)] text-[#f7df1e] grid place-items-center">
+          <Link
+            href="/"
+            className="w-9 h-9 rounded-xl bg-[var(--navy)] text-[#f7df1e] grid place-items-center shrink-0"
+            aria-label="Kembali ke beranda"
+          >
             <Terminal className="w-5 h-5" aria-hidden="true" />
-          </span>
+          </Link>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">Masuk ke YTCode Edu</h1>
             <p className="text-xs text-[var(--muted)]">
-              Platform praktikum programming fundamental mahasiswa &amp; dosen
+              Platform praktikum pemrograman fundamental mahasiswa &amp; dosen
             </p>
           </div>
         </div>
@@ -73,13 +67,26 @@ export default function LoginPage() {
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600 dark:text-red-300"
+            className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-700 dark:text-red-300"
           >
             {error}
           </div>
         )}
 
         <form onSubmit={submitLogin} className="space-y-4">
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="website">Situs web</label>
+            <input
+              id="website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
+
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-bold">
               Email Kampus
@@ -93,7 +100,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@student.ac.id"
+              placeholder="nama@kampus.ac.id"
               className="w-full min-h-12 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-base"
             />
           </div>
@@ -101,12 +108,12 @@ export default function LoginPage() {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <label htmlFor="password" className="text-sm font-bold">
-                Password
+                Kata Sandi
               </label>
               <button
                 type="button"
                 aria-pressed={showPassword}
-                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                 onClick={() => setShowPassword((v) => !v)}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline cursor-pointer"
               >
@@ -131,6 +138,14 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full min-h-12 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-base"
             />
+            <div className="text-right">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-[var(--accent)] hover:underline"
+              >
+                Lupa kata sandi?
+              </Link>
+            </div>
           </div>
 
           <button
@@ -143,37 +158,10 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-5 pt-5 border-t border-[var(--line)]">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-2.5">
-            Akun Demo Cepat
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => fillDemo("student")}
-              className="px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] text-xs font-bold hover:border-[var(--accent)] cursor-pointer"
-            >
-              Isi Demo Mahasiswa
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemo("lecturer")}
-              className="px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] text-xs font-bold hover:border-[var(--accent)] cursor-pointer"
-            >
-              Isi Demo Dosen
-            </button>
-          </div>
-          <p className="text-xs text-[var(--muted)] mt-2">
-            Mahasiswa: <code>sari@student.ac.id</code> / <code>mahasiswa123</code>
-            <br />
-            Dosen: <code>dosen@ytcode.ac.id</code> / <code>dosen123</code>
-          </p>
-        </div>
-
         <p className="mt-6 text-center text-sm text-[var(--muted)]">
           Mahasiswa baru?{" "}
           <Link href="/register" className="font-bold text-[var(--accent)] hover:underline">
-            Daftar akun di sini
+            Daftar akun dengan kode kelas
           </Link>
         </p>
       </div>

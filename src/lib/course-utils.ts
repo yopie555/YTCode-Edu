@@ -1,9 +1,21 @@
-import type { CourseDefinition, CourseStep, ReadinessItem } from "@/types/course";
+import type {
+  CourseDefinition,
+  CourseStep,
+  ReadinessItem,
+  StepProgressRecord,
+} from "@/types/course";
 
-export function getStepXp(step: CourseStep): number {
-  if (step.jenis === "latihan" || step.jenis === "latihan-teks") return 30;
+export const EXAM_PASS_PERCENT = 70;
+export const EXAM_DURATION_MINUTES = 20;
+export const EXAM_MAX_ATTEMPTS = 3;
+export const EXAM_PASS_XP = 100;
+export const ANSWER_UNLOCK_MIN_ATTEMPTS = 2;
+
+export function getStepXp(step: CourseStep, viewedAnswer = false): number {
+  if (step.jenis === "materi" || step.jenis === "materi-teks") return 0;
   if (step.jenis === "kuis") return 20;
-  return 10;
+  const base = 30;
+  return viewedAnswer ? Math.floor(base / 2) : base;
 }
 
 export interface FlatStep {
@@ -31,7 +43,11 @@ export function flattenCourseSteps(course: CourseDefinition): FlatStep[] {
 }
 
 export function getCourseTotalXp(course: CourseDefinition): number {
-  return flattenCourseSteps(course).reduce((sum, item) => sum + getStepXp(item.step), 0);
+  const stepSum = flattenCourseSteps(course).reduce(
+    (sum, item) => sum + getStepXp(item.step),
+    0
+  );
+  return stepSum + (course.examQuestions.length > 0 ? EXAM_PASS_XP : 0);
 }
 
 const LEVEL_TITLES = [
@@ -49,10 +65,41 @@ export function getLevelFromXp(xp: number): { level: number; title: string } {
   return { level, title };
 }
 
+export function isLessonUnlocked(
+  course: CourseDefinition,
+  lessonIndex: number,
+  doneStepIds: Set<string>
+): boolean {
+  if (lessonIndex <= 0) return true;
+  const prevLesson = course.lessons[lessonIndex - 1];
+  if (!prevLesson) return true;
+  return prevLesson.langkah.every((step) => doneStepIds.has(step.id));
+}
+
+export function isExamUnlocked(
+  course: CourseDefinition,
+  doneStepIds: Set<string>
+): boolean {
+  return course.lessons.every((lesson) =>
+    lesson.langkah.every((step) => doneStepIds.has(step.id))
+  );
+}
+
 export function computeReadinessSummary(
   readiness: ReadinessItem[],
   doneStepIds: Set<string>
-): { readyCount: number; totalCount: number; items: Array<{ judul: string; bisa: string; doneCount: number; totalSteps: number; ready: boolean; langkah: string[] }> } {
+): {
+  readyCount: number;
+  totalCount: number;
+  items: Array<{
+    judul: string;
+    bisa: string;
+    doneCount: number;
+    totalSteps: number;
+    ready: boolean;
+    langkah: string[];
+  }>;
+} {
   const items = readiness.map((item) => {
     const doneCount = item.langkah.filter((id) => doneStepIds.has(id)).length;
     return {
@@ -66,4 +113,79 @@ export function computeReadinessSummary(
   });
   const readyCount = items.filter((i) => i.ready).length;
   return { readyCount, totalCount: items.length, items };
+}
+
+export interface UnifiedCourseProgress {
+  courseId: string;
+  doneCount: number;
+  skippedCount: number;
+  totalSteps: number;
+  percent: number;
+  xp: number;
+  maxXp: number;
+  readinessReady: number;
+  readinessTotal: number;
+  pasteBlockedCount: number;
+  suspiciousBurstsCount: number;
+  viewedAnswerCount: number;
+  hintUsedCount: number;
+  lastUpdatedAt: string | null;
+}
+
+/**
+ * Single authoritative calculation of course progress used identically across
+ * Student Catalog, Course Player, and Lecturer Dashboard.
+ */
+export function calculateCourseProgress(
+  course: CourseDefinition,
+  records: StepProgressRecord[],
+  examPassed = false
+): UnifiedCourseProgress {
+  const flat = flattenCourseSteps(course);
+  const validStepIds = new Set(flat.map((f) => f.step.id));
+  const courseRecords = records.filter(
+    (r) => r.courseId === course.id && validStepIds.has(r.stepId)
+  );
+
+  const doneSet = new Set(
+    courseRecords.filter((r) => r.status === "done").map((r) => r.stepId)
+  );
+  const skippedCount = courseRecords.filter((r) => r.status === "skipped").length;
+
+  const readiness = computeReadinessSummary(course.readiness, doneSet);
+  const stepXp = courseRecords
+    .filter((r) => r.status === "done")
+    .reduce((sum, r) => sum + r.xpEarned, 0);
+  const xp = stepXp + (examPassed ? EXAM_PASS_XP : 0);
+
+  let pasteBlockedCount = 0;
+  let suspiciousBurstsCount = 0;
+  let viewedAnswerCount = 0;
+  let hintUsedCount = 0;
+  let lastUpdatedAt: string | null = null;
+
+  for (const r of courseRecords) {
+    pasteBlockedCount += r.pasteBlockedCount;
+    suspiciousBurstsCount += Number(r.suspiciousBursts || 0);
+    if (r.viewedAnswer) viewedAnswerCount += 1;
+    if (r.hintUsed) hintUsedCount += 1;
+    if (!lastUpdatedAt || r.updatedAt > lastUpdatedAt) lastUpdatedAt = r.updatedAt;
+  }
+
+  return {
+    courseId: course.id,
+    doneCount: doneSet.size,
+    skippedCount,
+    totalSteps: flat.length,
+    percent: flat.length ? Math.round((doneSet.size / flat.length) * 100) : 0,
+    xp,
+    maxXp: getCourseTotalXp(course),
+    readinessReady: readiness.readyCount,
+    readinessTotal: readiness.totalCount,
+    pasteBlockedCount,
+    suspiciousBurstsCount,
+    viewedAnswerCount,
+    hintUsedCount,
+    lastUpdatedAt,
+  };
 }

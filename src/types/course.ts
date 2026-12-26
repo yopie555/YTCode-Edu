@@ -65,6 +65,14 @@ export interface ReadinessItem {
   langkah: string[];
 }
 
+export interface ExamQuestion {
+  id: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface CourseDefinition {
   id: string;
   slug: string;
@@ -76,9 +84,11 @@ export interface CourseDefinition {
   estimatedMeetings: string;
   accentColor: string;
   badgeText: string;
+  topics: string[];
   roadmap: string[];
   lessons: CourseLesson[];
   readiness: ReadinessItem[];
+  examQuestions: ExamQuestion[];
   glossary?: Array<{ term: string; meaning: string }>;
 }
 
@@ -89,6 +99,8 @@ export interface UserPublic {
   role: "student" | "lecturer";
   nim: string | null;
   className: string | null;
+  classId: string | null;
+  status: "active" | "pending" | "rejected" | "removed";
 }
 
 export interface StepProgressRecord {
@@ -99,5 +111,7 @@ export interface StepProgressRecord {
   attempts: number;
   pasteBlockedCount: number;
   viewedAnswer: boolean;
+  hintUsed: boolean;
+  suspiciousBursts: boolean | number;
   updatedAt: string;
 }

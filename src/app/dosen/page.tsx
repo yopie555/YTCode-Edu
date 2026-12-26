@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Footer } from "@/components/Footer";
 import { LecturerDashboard } from "@/components/LecturerDashboard";
 import { Navbar } from "@/components/Navbar";
 import { COURSES } from "@/data/courses";
@@ -23,13 +24,8 @@ export default async function LecturerPage() {
   return (
     <>
       <Navbar user={user} />
-      <LecturerDashboard
-        courses={COURSES}
-        totalStudents={overview.totalStudents}
-        classes={overview.classes}
-        courseStats={overview.courseStats}
-        students={overview.students}
-      />
+      <LecturerDashboard courses={COURSES} initialOverview={overview} />
+      <Footer />
     </>
   );
 }

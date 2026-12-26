@@ -9,7 +9,9 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  Code2,
   Eye,
+  Info,
   Lightbulb,
   List,
   Lock,
@@ -20,11 +22,15 @@ import {
   X,
 } from "lucide-react";
 import { CodeEditor } from "./CodeEditor";
+import { ExamPanel } from "./ExamModal";
 import {
+  ANSWER_UNLOCK_MIN_ATTEMPTS,
+  calculateCourseProgress,
   computeReadinessSummary,
   flattenCourseSteps,
-  getCourseTotalXp,
   getStepXp,
+  isExamUnlocked,
+  isLessonUnlocked,
 } from "@/lib/course-utils";
 import {
   buildJsSandboxDocument,
@@ -49,6 +55,8 @@ interface CoursePlayerProps {
   course: CourseDefinition;
   initialRecords: StepProgressRecord[];
   initialDrafts: Record<string, string>;
+  initialTotalXp: number;
+  initialExamPassed: boolean;
 }
 
 export function CoursePlayer({
@@ -56,30 +64,20 @@ export function CoursePlayer({
   course,
   initialRecords,
   initialDrafts,
+  initialTotalXp,
+  initialExamPassed,
 }: CoursePlayerProps) {
   const isLecturer = user.role === "lecturer";
   const allFlat = useMemo(() => flattenCourseSteps(course), [course]);
-  const totalCourseXp = useMemo(() => getCourseTotalXp(course), [course]);
 
   const [view, setView] = useState<"overview" | "lesson">("overview");
   const [lessonIdx, setLessonIdx] = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
+  const [mobilePane, setMobilePane] = useState<"editor" | "output">("editor");
 
-  const [doneMap, setDoneMap] = useState<Record<string, boolean>>(() => {
-    const map: Record<string, boolean> = {};
-    for (const r of initialRecords) {
-      if (r.courseId === course.id && r.status === "done") map[r.stepId] = true;
-    }
-    return map;
-  });
-
-  const [skippedMap, setSkippedMap] = useState<Record<string, boolean>>(() => {
-    const map: Record<string, boolean> = {};
-    for (const r of initialRecords) {
-      if (r.courseId === course.id && r.status === "skipped") map[r.stepId] = true;
-    }
-    return map;
-  });
+  const [records, setRecords] = useState<StepProgressRecord[]>(initialRecords);
+  const [examPassed, setExamPassed] = useState(initialExamPassed);
+  const [globalTotalXp, setGlobalTotalXp] = useState(initialTotalXp);
 
   const [drafts, setDrafts] = useState<Record<string, string>>(() => {
     const map: Record<string, string> = {};
@@ -94,7 +92,6 @@ export function CoursePlayer({
 
   const [showHint, setShowHint] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
-  const [viewedAnswerSteps, setViewedAnswerSteps] = useState<Record<string, boolean>>({});
   const [pasteWarning, setPasteWarning] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -115,11 +112,37 @@ export function CoursePlayer({
   const currentLesson = course.lessons[lessonIdx];
   const currentStep: CourseStep = currentLesson.langkah[stepIdx];
 
-  const globalIndex = useMemo(() => {
-    return allFlat.findIndex(
-      (item) => item.lessonIndex === lessonIdx && item.stepIndex === stepIdx
-    );
-  }, [allFlat, lessonIdx, stepIdx]);
+  const doneMap = useMemo(() => {
+    const m: Record<string, boolean> = {};
+    for (const r of records) {
+      if (r.courseId === course.id && r.status === "done") m[r.stepId] = true;
+    }
+    return m;
+  }, [records, course.id]);
+
+  const skippedMap = useMemo(() => {
+    const m: Record<string, boolean> = {};
+    for (const r of records) {
+      if (r.courseId === course.id && r.status === "skipped") m[r.stepId] = true;
+    }
+    return m;
+  }, [records, course.id]);
+
+  const attemptsMap = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const r of records) {
+      if (r.courseId === course.id) m[r.stepId] = r.attempts;
+    }
+    return m;
+  }, [records, course.id]);
+
+  const viewedAnswerMap = useMemo(() => {
+    const m: Record<string, boolean> = {};
+    for (const r of records) {
+      if (r.courseId === course.id && r.viewedAnswer) m[r.stepId] = true;
+    }
+    return m;
+  }, [records, course.id]);
 
   const doneSet = useMemo(() => {
     const s = new Set<string>();
@@ -129,20 +152,10 @@ export function CoursePlayer({
     return s;
   }, [doneMap]);
 
-  const doneCount = doneSet.size;
-  const coursePct = allFlat.length ? Math.round((doneCount / allFlat.length) * 100) : 0;
-  const earnedCourseXp = useMemo(
-    () =>
-      allFlat.reduce(
-        (sum, item) => sum + (doneMap[item.step.id] ? getStepXp(item.step) : 0),
-        0
-      ),
-    [allFlat, doneMap]
+  const unifiedProgress = useMemo(
+    () => calculateCourseProgress(course, records, examPassed),
+    [course, records, examPassed]
   );
-
-  const nextIncomplete = useMemo(() => {
-    return allFlat.find((item) => !doneMap[item.step.id]) ?? null;
-  }, [allFlat, doneMap]);
 
   const readinessSummary = useMemo(
     () => computeReadinessSummary(course.readiness, doneSet),
@@ -154,6 +167,27 @@ export function CoursePlayer({
     for (const item of allFlat) m.set(item.step.id, item);
     return m;
   }, [allFlat]);
+
+  const globalIndex = useMemo(() => {
+    return allFlat.findIndex(
+      (item) => item.lessonIndex === lessonIdx && item.stepIndex === stepIdx
+    );
+  }, [allFlat, lessonIdx, stepIdx]);
+
+  const nextIncomplete = useMemo(() => {
+    return (
+      allFlat.find(
+        (item) =>
+          !doneMap[item.step.id] &&
+          (isLecturer || isLessonUnlocked(course, item.lessonIndex, doneSet))
+      ) ?? null
+    );
+  }, [allFlat, doneMap, isLecturer, course, doneSet]);
+
+  const emitXpUpdate = useCallback((totalXp: number) => {
+    setGlobalTotalXp(totalXp);
+    window.dispatchEvent(new CustomEvent("ytcode:xp-update", { detail: { totalXp } }));
+  }, []);
 
   function getInitialCode(step: CourseStep): string {
     if (step.jenis === "materi") return step.kode ?? "";
@@ -168,7 +202,7 @@ export function CoursePlayer({
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMsg(null), 2800);
+    toastTimerRef.current = setTimeout(() => setToastMsg(null), 3000);
   }, []);
 
   const resetStepTransientUi = useCallback(() => {
@@ -179,9 +213,14 @@ export function CoursePlayer({
     setConsoleLogs([]);
     setEvalResult(null);
     setPasteWarning(null);
+    setMobilePane("editor");
   }, []);
 
   function openStep(li: number, si: number) {
+    if (!isLecturer && !isLessonUnlocked(course, li, doneSet)) {
+      showToast("Selesaikan pelajaran sebelumnya untuk membuka pelajaran ini.");
+      return;
+    }
     setLessonIdx(li);
     setStepIdx(si);
     setView("lesson");
@@ -189,7 +228,6 @@ export function CoursePlayer({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Update preview automatically when switching to an HTML/CSS step
   useEffect(() => {
     if (view !== "lesson") return;
     if (
@@ -201,27 +239,63 @@ export function CoursePlayer({
     } else {
       setPreviewSrcDoc("");
     }
-    // Only reset preview when step changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, currentStep.id, course.language]);
 
+  function upsertLocalRecord(
+    stepId: string,
+    patch: Partial<StepProgressRecord>
+  ) {
+    setRecords((prev) => {
+      const idx = prev.findIndex((r) => r.courseId === course.id && r.stepId === stepId);
+      const now = new Date().toISOString();
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = { ...next[idx], ...patch, updatedAt: now };
+        return next;
+      }
+      return [
+        ...prev,
+        {
+          courseId: course.id,
+          stepId,
+          status: "in_progress",
+          xpEarned: 0,
+          attempts: 0,
+          pasteBlockedCount: 0,
+          viewedAnswer: false,
+          hintUsed: false,
+          suspiciousBursts: 0,
+          updatedAt: now,
+          ...patch,
+        },
+      ];
+    });
+  }
+
   async function persistStepComplete(step: CourseStep, code?: string) {
     const alreadyDone = !!doneMap[step.id];
+    const usedAnswer = !!viewedAnswerMap[step.id];
+    const expectedXp = getStepXp(step, usedAnswer);
+
     if (!alreadyDone) {
-      setDoneMap((prev) => ({ ...prev, [step.id]: true }));
-      setSkippedMap((prev) => {
-        const next = { ...prev };
-        delete next[step.id];
-        return next;
+      upsertLocalRecord(step.id, {
+        status: "done",
+        xpEarned: expectedXp,
+        attempts: (attemptsMap[step.id] ?? 0) + 1,
       });
       if (!isLecturer) {
-        showToast(`+${getStepXp(step)} XP — langkah selesai!`);
+        showToast(
+          expectedXp > 0
+            ? `+${expectedXp} XP — langkah selesai!`
+            : "Materi ditandai selesai!"
+        );
       }
     }
     if (isLecturer) return;
 
     try {
-      await fetch("/api/progress", {
+      const res = await fetch("/api/progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -229,31 +303,65 @@ export function CoursePlayer({
           courseId: course.id,
           stepId: step.id,
           code,
-          viewedAnswer: !!viewedAnswerSteps[step.id],
+          viewedAnswer: usedAnswer,
         }),
       });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          progress?: { records: StepProgressRecord[]; totalXp: number };
+        };
+        if (data.progress) {
+          setRecords(data.progress.records);
+          emitXpUpdate(data.progress.totalXp);
+        }
+      }
     } catch {
-      // Ignore network hiccup; local UI already updated
+      // ignore network error
     }
   }
 
   async function persistSkip(step: CourseStep) {
-    setSkippedMap((prev) => ({ ...prev, [step.id]: true }));
-    if (!isLecturer) {
-      try {
-        await fetch("/api/progress", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "skip",
-            courseId: course.id,
-            stepId: step.id,
-          }),
-        });
-      } catch {
-        // Ignore
-      }
+    if (!doneMap[step.id]) {
+      upsertLocalRecord(step.id, { status: "skipped", xpEarned: 0 });
     }
+    if (isLecturer) return;
+    try {
+      const res = await fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "skip",
+          courseId: course.id,
+          stepId: step.id,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          progress?: { records: StepProgressRecord[]; totalXp: number };
+        };
+        if (data.progress) {
+          setRecords(data.progress.records);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function recordFailedAttempt(stepId: string) {
+    const nextAttempts = (attemptsMap[stepId] ?? 0) + 1;
+    upsertLocalRecord(stepId, { attempts: nextAttempts });
+    if (isLecturer) return;
+    fetch("/api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "telemetry",
+        courseId: course.id,
+        stepId,
+        incrementAttempt: true,
+      }),
+    }).catch(() => undefined);
   }
 
   function handleCodeChange(nextCode: string) {
@@ -292,11 +400,56 @@ export function CoursePlayer({
     }).catch(() => undefined);
   }
 
+  function handleSuspiciousBurst() {
+    if (isLecturer) return;
+    fetch("/api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "telemetry",
+        courseId: course.id,
+        stepId: currentStep.id,
+        suspiciousBurstsDelta: 1,
+      }),
+    }).catch(() => undefined);
+  }
+
+  function handleToggleHint() {
+    const next = !showHint;
+    setShowHint(next);
+    if (next && !isLecturer) {
+      upsertLocalRecord(currentStep.id, { hintUsed: true });
+      fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "telemetry",
+          courseId: course.id,
+          stepId: currentStep.id,
+          hintUsed: true,
+        }),
+      }).catch(() => undefined);
+    }
+  }
+
+  const currentAttempts = attemptsMap[currentStep.id] ?? 0;
+  const answerUnlocked =
+    isLecturer ||
+    !!doneMap[currentStep.id] ||
+    !!viewedAnswerMap[currentStep.id] ||
+    currentAttempts >= ANSWER_UNLOCK_MIN_ATTEMPTS;
+
   function handleToggleAnswer() {
+    if (!answerUnlocked) {
+      showToast(
+        `Lihat Jawaban terbuka setelah ${ANSWER_UNLOCK_MIN_ATTEMPTS}x percobaan gagal (${currentAttempts}/${ANSWER_UNLOCK_MIN_ATTEMPTS}).`
+      );
+      return;
+    }
     const next = !showAnswer;
     setShowAnswer(next);
-    if (next && !viewedAnswerSteps[currentStep.id]) {
-      setViewedAnswerSteps((prev) => ({ ...prev, [currentStep.id]: true }));
+    if (next && !viewedAnswerMap[currentStep.id]) {
+      upsertLocalRecord(currentStep.id, { viewedAnswer: true });
       if (!isLecturer) {
         fetch("/api/progress", {
           method: "POST",
@@ -347,6 +500,8 @@ export function CoursePlayer({
         ]);
         if (res.passed) {
           void persistStepComplete(step, code);
+        } else {
+          recordFailedAttempt(step.id);
         }
       }
       return;
@@ -357,6 +512,7 @@ export function CoursePlayer({
       const token = `web-${++runCounterRef.current}-${Date.now()}`;
       const doc = buildWebSandboxDocument(token, course.language, code, step);
       setPreviewSrcDoc(doc);
+      setMobilePane("output");
       if (!shouldCheck) return;
 
       setRunning(true);
@@ -372,17 +528,8 @@ export function CoursePlayer({
         setEvalResult(result);
         if (result.passed) {
           void persistStepComplete(step, code);
-        } else if (!isLecturer) {
-          fetch("/api/progress", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "telemetry",
-              courseId: course.id,
-              stepId: step.id,
-              incrementAttempt: true,
-            }),
-          }).catch(() => undefined);
+        } else {
+          recordFailedAttempt(step.id);
         }
       };
 
@@ -400,7 +547,7 @@ export function CoursePlayer({
 
       window.addEventListener("message", onMessage);
       const timeout = setTimeout(() => {
-        finish([{ ok: false, message: "Preview membutuhkan waktu terlalu lama." }]);
+        finish([{ ok: false, message: "Pratinjau membutuhkan waktu terlalu lama." }]);
       }, 4000);
       return;
     }
@@ -410,6 +557,7 @@ export function CoursePlayer({
     setRunning(true);
     setConsoleLogs([]);
     setEvalResult(null);
+    setMobilePane("output");
 
     const token = `js-${++runCounterRef.current}-${Date.now()}`;
     const iframe = document.createElement("iframe");
@@ -448,17 +596,8 @@ export function CoursePlayer({
         setEvalResult(result);
         if (result.passed) {
           void persistStepComplete(step, code);
-        } else if (!isLecturer) {
-          fetch("/api/progress", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "telemetry",
-              courseId: course.id,
-              stepId: step.id,
-              incrementAttempt: true,
-            }),
-          }).catch(() => undefined);
+        } else {
+          recordFailedAttempt(step.id);
         }
       }
     };
@@ -517,6 +656,7 @@ export function CoursePlayer({
       });
       void persistStepComplete(currentStep);
     } else {
+      recordFailedAttempt(currentStep.id);
       setQuizFeedback({
         ok: false,
         html: "Belum tepat. Cermati kembali pertanyaannya dan coba pilihan lain.",
@@ -543,7 +683,21 @@ export function CoursePlayer({
       return;
     }
     const nextItem = allFlat[globalIndex + 1];
-    openStep(nextItem.lessonIndex, nextItem.stepIndex);
+    // Allow advancing within current lesson or next unlocked lesson
+    if (
+      nextItem.lessonIndex !== lessonIdx &&
+      !isLecturer &&
+      !isLessonUnlocked(course, nextItem.lessonIndex, new Set([...doneSet, currentStep.id]))
+    ) {
+      showToast("Selesaikan semua latihan pelajaran ini (bukan dilewati) untuk membuka pelajaran berikutnya.");
+      setView("overview");
+      return;
+    }
+    setLessonIdx(nextItem.lessonIndex);
+    setStepIdx(nextItem.stepIndex);
+    setView("lesson");
+    resetStepTransientUi();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handlePrev() {
@@ -559,18 +713,27 @@ export function CoursePlayer({
       return;
     }
     const nextItem = allFlat[globalIndex + 1];
-    openStep(nextItem.lessonIndex, nextItem.stepIndex);
+    if (nextItem.lessonIndex !== lessonIdx) {
+      showToast("Langkah dilewati. Kamu perlu menyelesaikannya nanti untuk membuka pelajaran berikutnya.");
+      setView("overview");
+      return;
+    }
+    setLessonIdx(nextItem.lessonIndex);
+    setStepIdx(nextItem.stepIndex);
+    resetStepTransientUi();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const ringRadius = 45;
   const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference * (1 - coursePct / 100);
+  const ringOffset = ringCircumference * (1 - unifiedProgress.percent / 100);
+  const examUnlocked = isExamUnlocked(course, doneSet);
 
   return (
     <div className="flex-1 flex flex-col">
       <div ref={runnerContainerRef} aria-hidden="true" />
 
-      {/* Top sub-bar for course navigation */}
+      {/* Sub-header */}
       <div className="bg-[var(--surface)] border-b border-[var(--line)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-3">
           {view === "lesson" ? (
@@ -588,7 +751,7 @@ export function CoursePlayer({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] text-sm font-bold hover:border-[var(--accent)]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              {isLecturer ? "Dashboard Dosen" : "Semua Course"}
+              {isLecturer ? "Dashboard Dosen" : "Semua Kursus"}
             </Link>
           )}
 
@@ -605,12 +768,13 @@ export function CoursePlayer({
           <div className="flex-1" />
 
           {isLecturer ? (
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-              Mode Pratinjau Dosen
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+              Mode Pratinjau Dosen (progres tidak dicatat)
             </span>
           ) : (
             <span className="text-xs font-bold text-[var(--muted)]">
-              {doneCount}/{allFlat.length} langkah · {earnedCourseXp}/{totalCourseXp} XP
+              {unifiedProgress.doneCount}/{unifiedProgress.totalSteps} langkah ·{" "}
+              {unifiedProgress.xp}/{unifiedProgress.maxXp} XP (Total Akun: {globalTotalXp} XP)
             </span>
           )}
         </div>
@@ -628,18 +792,14 @@ export function CoursePlayer({
                 <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-3">
                   {course.title}
                 </h1>
-                <p className="text-[#c3cbf2] mt-2 max-w-2xl">{course.description}</p>
+                <p className="text-[#dbe1ff] mt-2 max-w-2xl">{course.description}</p>
                 <div className="flex flex-wrap gap-2 mt-4">
-                  {course.roadmap.map((r, i) => (
+                  {course.topics.map((topic) => (
                     <span
-                      key={r}
-                      className={`text-xs font-bold px-3 py-1 rounded-full border ${
-                        i === 0
-                          ? "bg-[#f7df1e] text-[#2b2604] border-[#f7df1e]"
-                          : "border-[#39437a] text-[#a7b0d4]"
-                      }`}
+                      key={topic}
+                      className="text-xs font-bold px-3 py-1 rounded-full border border-[#39437a] bg-white/5 text-[#f7df1e]"
                     >
-                      {r}
+                      {topic}
                     </span>
                   ))}
                 </div>
@@ -664,22 +824,22 @@ export function CoursePlayer({
                     </svg>
                     <div className="absolute inset-0 grid place-items-center text-center">
                       <div>
-                        <div className="text-xl font-extrabold leading-none">{coursePct}%</div>
-                        <div className="text-[10px] font-bold text-[#a7b0d4] mt-0.5">SELESAI</div>
+                        <div className="text-xl font-extrabold leading-none">{unifiedProgress.percent}%</div>
+                        <div className="text-[10px] font-bold text-[#d1d7f5] mt-0.5">SELESAI</div>
                       </div>
                     </div>
                   </div>
                   <div>
                     <h2 className="text-lg font-extrabold">
                       {!nextIncomplete
-                        ? "Semua langkah selesai!"
-                        : doneCount === 0
+                        ? "Semua pelajaran tuntas!"
+                        : unifiedProgress.doneCount === 0
                         ? "Siap mulai?"
-                        : `${doneCount} dari ${allFlat.length} langkah`}
+                        : `${unifiedProgress.doneCount} dari ${unifiedProgress.totalSteps} langkah`}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#c3cbf2] mt-0.5">
+                    <p className="text-xs sm:text-sm text-[#dbe1ff] mt-0.5">
                       {!nextIncomplete
-                        ? "Fondasi materi ini sudah kamu tuntaskan."
+                        ? "Silakan ikuti Ujian Akhir 20 soal di bawah."
                         : `Berikutnya: ${nextIncomplete.lessonTitle} — ${nextIncomplete.step.judul}`}
                     </p>
                   </div>
@@ -696,35 +856,47 @@ export function CoursePlayer({
                   <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                   {!nextIncomplete
                     ? "Ulangi dari Awal"
-                    : doneCount > 0
+                    : unifiedProgress.doneCount > 0
                     ? "Lanjutkan Belajar"
                     : "Mulai Belajar"}
                 </button>
                 <div className="grid grid-cols-3 gap-2 mt-4 text-center">
                   <div className="bg-white/5 border border-[#39437a] rounded-xl py-2 px-1">
                     <b className="block text-base text-[#f7df1e]">{course.lessons.length}</b>
-                    <span className="text-[10px] font-bold text-[#a7b0d4]">PELAJARAN</span>
+                    <span className="text-[10px] font-bold text-[#d1d7f5]">PELAJARAN</span>
                   </div>
                   <div className="bg-white/5 border border-[#39437a] rounded-xl py-2 px-1">
-                    <b className="block text-base text-[#f7df1e]">{allFlat.length}</b>
-                    <span className="text-[10px] font-bold text-[#a7b0d4]">LANGKAH</span>
+                    <b className="block text-base text-[#f7df1e]">{unifiedProgress.totalSteps}</b>
+                    <span className="text-[10px] font-bold text-[#d1d7f5]">LANGKAH</span>
                   </div>
                   <div className="bg-white/5 border border-[#39437a] rounded-xl py-2 px-1">
-                    <b className="block text-base text-[#f7df1e]">{totalCourseXp}</b>
-                    <span className="text-[10px] font-bold text-[#a7b0d4]">TOTAL XP</span>
+                    <b className="block text-base text-[#f7df1e]">{unifiedProgress.maxXp}</b>
+                    <span className="text-[10px] font-bold text-[#d1d7f5]">MAKS XP</span>
                   </div>
                 </div>
               </div>
             </div>
           </section>
 
+          {/* Aturan XP & Penilaian */}
+          <section className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-xs sm:text-sm flex items-start gap-3">
+            <Info className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-[var(--muted)]">
+              <strong className="text-[var(--ink)]">Aturan Penilaian &amp; Penguncian:</strong>{" "}
+              Langkah <em>Materi</em> bernilai <strong>0 XP</strong> (fokus memahami teori &amp; mencoba contoh).{" "}
+              <em>Latihan</em> bernilai <strong>30 XP</strong> (<strong>15 XP</strong> jika membuka{" "}
+              <em>Lihat Jawaban</em> setelah 2x percobaan gagal), <em>Kuis</em> <strong>20 XP</strong>, dan{" "}
+              <em>Ujian Akhir</em> <strong>100 XP</strong>. Pelajaran berikutnya terbuka berurutan setelah pelajaran sebelumnya selesai tanpa dilewati.
+            </div>
+          </section>
+
           {/* Lesson path */}
-          <section className="mt-9" aria-labelledby="jalur-heading">
+          <section className="mt-8" aria-labelledby="jalur-heading">
             <h2 id="jalur-heading" className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              Jalur Belajar
+              Jalur Belajar ({unifiedProgress.totalSteps} langkah)
             </h2>
             <p className="text-sm text-[var(--muted)] mt-0.5 mb-4">
-              Kerjakan berurutan dari atas. Editor memblokir paste agar kamu terbiasa mengetik sintaks sendiri.
+              Kerjakan berurutan dari atas. Editor memblokir tempel (paste) agar kamu terbiasa mengetik sintaks sendiri.
             </p>
             <div className="grid gap-3">
               {course.lessons.map((lesson, li) => {
@@ -732,26 +904,40 @@ export function CoursePlayer({
                 const done = lesson.langkah.filter((s) => doneMap[s.id]).length;
                 const xp = lesson.langkah.reduce((t, s) => t + getStepXp(s), 0);
                 const isDone = done === total;
-                const isCurrent = nextIncomplete?.lessonIndex === li;
+                const unlocked = isLecturer || isLessonUnlocked(course, li, doneSet);
+                const isCurrent = unlocked && nextIncomplete?.lessonIndex === li;
                 const firstPending = lesson.langkah.findIndex((s) => !doneMap[s.id]);
 
                 return (
                   <button
                     key={lesson.id}
                     type="button"
+                    disabled={!unlocked}
                     onClick={() => openStep(li, firstPending >= 0 ? firstPending : 0)}
-                    className="w-full text-left bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--accent)] rounded-2xl p-4 sm:p-5 shadow-sm grid grid-cols-[3rem_minmax(0,1fr)_auto] gap-4 items-center transition-colors cursor-pointer"
+                    className={`w-full text-left bg-[var(--surface)] border border-[var(--line)] rounded-2xl p-4 sm:p-5 shadow-sm grid grid-cols-[3rem_minmax(0,1fr)_auto] gap-4 items-center transition-colors ${
+                      unlocked
+                        ? "hover:border-[var(--accent)] cursor-pointer"
+                        : "opacity-60 cursor-not-allowed"
+                    }`}
                   >
                     <span
                       className={`w-12 h-12 rounded-full grid place-items-center font-mono font-bold text-sm border-2 ${
                         isDone
                           ? "bg-emerald-600 border-emerald-600 text-white"
+                          : !unlocked
+                          ? "bg-[var(--surface-2)] border-[var(--line)] text-[var(--muted)]"
                           : isCurrent
                           ? "bg-[#f7df1e] border-[#f7df1e] text-[#2b2604]"
                           : "bg-[var(--surface-2)] border-[var(--line)] text-[var(--muted)]"
                       }`}
                     >
-                      {isDone ? <Check className="w-5 h-5" aria-hidden="true" /> : String(li + 1).padStart(2, "0")}
+                      {isDone ? (
+                        <Check className="w-5 h-5" aria-hidden="true" />
+                      ) : !unlocked ? (
+                        <Lock className="w-4.5 h-4.5" aria-hidden="true" />
+                      ) : (
+                        String(li + 1).padStart(2, "0")
+                      )}
                     </span>
 
                     <span className="min-w-0">
@@ -759,8 +945,11 @@ export function CoursePlayer({
                       <p className="text-xs sm:text-sm text-[var(--muted)] mt-0.5">{lesson.ringkas}</p>
                       <span className="flex flex-wrap gap-3 text-xs font-semibold text-[var(--muted)] mt-2">
                         <span>{done}/{total} langkah</span>
-                        <span>{xp} XP</span>
-                        {isDone && <span className="text-emerald-600 dark:text-emerald-400">Selesai</span>}
+                        <span>{xp} XP latihan/kuis</span>
+                        {!unlocked && <span>Terkunci · selesaikan pelajaran {li} dulu</span>}
+                        {isDone && (
+                          <span className="text-emerald-700 dark:text-emerald-400">Selesai</span>
+                        )}
                       </span>
                       <span className="block h-2 rounded-full bg-[var(--surface-2)] border border-[var(--line)] overflow-hidden mt-2 max-w-md">
                         <i
@@ -772,11 +961,15 @@ export function CoursePlayer({
 
                     <span
                       className={`hidden sm:inline-flex items-center gap-1 text-sm font-extrabold ${
-                        isDone ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--accent)]"
+                        !unlocked
+                          ? "text-[var(--muted)]"
+                          : isDone
+                          ? "text-emerald-700 dark:text-emerald-400"
+                          : "text-[var(--accent)]"
                       }`}
                     >
-                      {isDone ? "Ulangi" : done > 0 ? "Lanjutkan" : "Mulai"}
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      {!unlocked ? "Terkunci" : isDone ? "Ulangi" : done > 0 ? "Lanjutkan" : "Mulai"}
+                      {unlocked && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
                     </span>
                   </button>
                 );
@@ -790,7 +983,7 @@ export function CoursePlayer({
               Cek Kesiapan Kompetensi
             </h2>
             <p className="text-sm text-[var(--muted)] mt-0.5 mb-4">
-              Centang muncul otomatis dari latihan &amp; kuis yang benar-benar diselesaikan (langkah yang dilewati tidak dihitung).
+              Label <strong>Siap</strong> tercapai otomatis apabila seluruh latihan &amp; kuis pembuktinya benar-benar dituntaskan (langkah yang dilewati tidak dihitung).
             </p>
             <div className="bg-[var(--surface)] border border-[var(--line)] rounded-2xl p-5 sm:p-6 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -803,7 +996,7 @@ export function CoursePlayer({
                       : "Belum ada kompetensi yang tuntas"}
                   </h3>
                   <p className="text-sm text-[var(--muted)]">
-                    Klik tombol Latih pada baris kompetensi untuk langsung menuju langkah pembuktiannya.
+                    Kompetensi yang pelajarannya masih terkunci akan terbuka bertahap.
                   </p>
                 </div>
                 <div className="bg-[var(--surface-2)] border border-[var(--line)] rounded-xl px-4 py-2 text-center">
@@ -834,6 +1027,8 @@ export function CoursePlayer({
                   const targetStepId =
                     item.langkah.find((id) => !doneMap[id]) ?? item.langkah[0];
                   const target = stepById.get(targetStepId);
+                  const targetUnlocked =
+                    target && (isLecturer || isLessonUnlocked(course, target.lessonIndex, doneSet));
                   return (
                     <li
                       key={item.judul}
@@ -844,7 +1039,7 @@ export function CoursePlayer({
                           item.ready
                             ? "bg-emerald-600 border-emerald-600 text-white"
                             : item.doneCount > 0
-                            ? "bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300"
+                            ? "bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300"
                             : "bg-[var(--surface-2)] border-[var(--line)] text-[var(--muted)]"
                         }`}
                       >
@@ -863,10 +1058,17 @@ export function CoursePlayer({
                       {target && (
                         <button
                           type="button"
+                          disabled={!targetUnlocked}
                           onClick={() => openStep(target.lessonIndex, target.stepIndex)}
-                          className="shrink-0 px-3 py-1.5 rounded-lg border border-[var(--line)] text-xs font-bold hover:border-[var(--accent)] cursor-pointer"
+                          className="shrink-0 px-3 py-1.5 rounded-lg border border-[var(--line)] text-xs font-bold hover:border-[var(--accent)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                         >
-                          {item.ready ? "Ulangi" : item.doneCount > 0 ? "Lanjutkan" : "Latih"}
+                          {!targetUnlocked
+                            ? "Terkunci"
+                            : item.ready
+                            ? "Ulangi"
+                            : item.doneCount > 0
+                            ? "Lanjutkan"
+                            : "Latih"}
                         </button>
                       )}
                     </li>
@@ -876,9 +1078,21 @@ export function CoursePlayer({
             </div>
           </section>
 
+          {/* 20-Question Timed Randomized Final Exam */}
+          <ExamPanel
+            courseId={course.id}
+            courseTitle={course.title}
+            isLecturer={isLecturer}
+            unlockedByProgress={examUnlocked}
+            onXpUpdate={(totalXp) => {
+              setExamPassed(true);
+              emitXpUpdate(totalXp);
+            }}
+          />
+
           {/* Glossary */}
           {course.glossary && course.glossary.length > 0 && (
-            <details className="mt-6 bg-[var(--surface)] border border-[var(--line)] rounded-2xl px-5 py-2 shadow-sm">
+            <details className="mt-8 bg-[var(--surface)] border border-[var(--line)] rounded-2xl px-5 py-2 shadow-sm">
               <summary className="font-extrabold py-3 cursor-pointer">Glosarium Singkat</summary>
               <div className="pb-4 overflow-x-auto">
                 <table className="w-full text-sm border-collapse">
@@ -1061,7 +1275,7 @@ export function CoursePlayer({
                   {currentStep.starterHtml && course.language === "css" && (
                     <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3.5">
                       <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                        HTML Target (Read-Only)
+                        HTML Target (Baca Saja)
                       </div>
                       <pre
                         className="no-copy-block !my-0 text-xs"
@@ -1102,7 +1316,7 @@ export function CoursePlayer({
                         {currentStep.petunjuk && (
                           <button
                             type="button"
-                            onClick={() => setShowHint((v) => !v)}
+                            onClick={handleToggleHint}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] text-xs font-bold hover:border-[var(--accent)] cursor-pointer"
                           >
                             <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1113,10 +1327,22 @@ export function CoursePlayer({
                           <button
                             type="button"
                             onClick={handleToggleAnswer}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] text-xs font-bold hover:border-[var(--accent)] cursor-pointer"
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer ${
+                              answerUnlocked
+                                ? "border-[var(--line)] hover:border-[var(--accent)]"
+                                : "border-[var(--line)] opacity-75"
+                            }`}
                           >
-                            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                            {showAnswer ? "Sembunyikan Jawaban" : "Lihat Jawaban"}
+                            {answerUnlocked ? (
+                              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                            ) : (
+                              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                            )}
+                            {showAnswer
+                              ? "Sembunyikan Jawaban"
+                              : answerUnlocked
+                              ? "Lihat Jawaban (-50% XP)"
+                              : `Lihat Jawaban (${currentAttempts}/${ANSWER_UNLOCK_MIN_ATTEMPTS} coba)`}
                           </button>
                         )}
                       </div>
@@ -1138,7 +1364,7 @@ export function CoursePlayer({
                         <div className="mt-3 rounded-xl bg-[var(--surface-2)] border border-[var(--line)] p-3.5 text-sm">
                           <strong className="flex items-center gap-1.5 font-extrabold mb-1">
                             <Eye className="w-4 h-4" aria-hidden="true" />
-                            Referensi Jawaban (Ketik Manual — Tidak Bisa Disalin)
+                            Referensi Jawaban (Penalti -50% XP · Tidak Bisa Disalin)
                           </strong>
                           <pre
                             className="no-copy-block text-xs"
@@ -1148,7 +1374,7 @@ export function CoursePlayer({
                             {currentStep.jawaban}
                           </pre>
                           <p className="text-xs text-[var(--muted)] mt-1">
-                            Baca polanya lalu ketik ulang sendiri di editor agar otot memori sintaksmu terbentuk.
+                            Ketik ulang polanya sendiri di editor. Pembukaan referensi ini tercatat untuk dosen pengampu.
                           </p>
                         </div>
                       )}
@@ -1242,7 +1468,7 @@ export function CoursePlayer({
 
                 {/* Right Code Editor + Output/Preview Panel */}
                 <section
-                  aria-label="Workspace kode"
+                  aria-label="Ruang kerja kode"
                   className="bg-[var(--surface)] border border-[var(--line)] rounded-2xl overflow-hidden shadow-sm lg:sticky lg:top-36"
                 >
                   <div className="bg-[var(--navy)] text-[#dbe1ff] px-4 py-2.5 flex items-center gap-2.5">
@@ -1251,7 +1477,7 @@ export function CoursePlayer({
                       <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
                       <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
                     </span>
-                    <span className="font-mono text-xs text-[#a7b0d4]">
+                    <span className="font-mono text-xs text-[#d1d7f5]">
                       {currentStep.fileName ??
                         (currentStep.jenis === "materi" ? "contoh.js" : "latihan.js")}
                     </span>
@@ -1266,7 +1492,35 @@ export function CoursePlayer({
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1a2350] border border-[#39437a] text-xs font-bold hover:bg-[#232c5c] cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                      Reset
+                      Atur Ulang
+                    </button>
+                  </div>
+
+                  {/* Mobile Editor / Output Tab Switcher */}
+                  <div className="lg:hidden grid grid-cols-2 border-b border-[var(--line)] bg-[var(--surface-2)]">
+                    <button
+                      type="button"
+                      onClick={() => setMobilePane("editor")}
+                      className={`py-2 text-xs font-extrabold cursor-pointer ${
+                        mobilePane === "editor"
+                          ? "bg-[var(--surface)] text-[var(--accent)] border-b-2 border-[var(--accent)]"
+                          : "text-[var(--muted)]"
+                      }`}
+                    >
+                      Editor Kode
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobilePane("output")}
+                      className={`py-2 text-xs font-extrabold cursor-pointer ${
+                        mobilePane === "output"
+                          ? "bg-[var(--surface)] text-[var(--accent)] border-b-2 border-[var(--accent)]"
+                          : "text-[var(--muted)]"
+                      }`}
+                    >
+                      {course.language === "html" || course.language === "css"
+                        ? "Pratinjau"
+                        : "Konsol"}
                     </button>
                   </div>
 
@@ -1280,81 +1534,86 @@ export function CoursePlayer({
                     </div>
                   )}
 
-                  <CodeEditor
-                    value={currentCode}
-                    language={course.language}
-                    onChange={handleCodeChange}
-                    onSubmitShortcut={() =>
-                      runCode(
-                        currentStep.jenis === "latihan" || currentStep.jenis === "latihan-teks"
-                      )
-                    }
-                    onPasteBlocked={handlePasteBlocked}
-                  />
+                  <div className={mobilePane === "output" ? "hidden lg:block" : "block"}>
+                    <CodeEditor
+                      value={currentCode}
+                      language={course.language}
+                      onChange={handleCodeChange}
+                      onSubmitShortcut={() =>
+                        runCode(
+                          currentStep.jenis === "latihan" || currentStep.jenis === "latihan-teks"
+                        )
+                      }
+                      onPasteBlocked={handlePasteBlocked}
+                      onSuspiciousBurst={handleSuspiciousBurst}
+                    />
+                  </div>
 
                   {/* Console or Live Preview */}
-                  {course.language === "html" || course.language === "css" ? (
-                    <div className="border-t border-[var(--line)]">
-                      <div className="px-4 py-2 bg-[var(--surface-2)] border-b border-[var(--line)] flex items-center justify-between">
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
-                          Live Preview ({course.language.toUpperCase()})
-                        </span>
-                        <span className="text-[11px] text-[var(--muted)]">
-                          {getRunnerLabel(course.language)}
-                        </span>
-                      </div>
-                      <iframe
-                        title="Live preview hasil kode HTML/CSS"
-                        sandbox="allow-scripts"
-                        srcDoc={previewSrcDoc}
-                        className="w-full h-52 bg-white border-0 block"
-                      />
-                    </div>
-                  ) : (
-                    <div className="border-t border-[var(--line)]">
-                      <div className="px-4 py-2 bg-[var(--surface-2)] border-b border-[var(--line)] flex items-center justify-between">
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
-                          Konsol
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setConsoleLogs([])}
-                          className="text-xs font-bold text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
-                        >
-                          Bersihkan
-                        </button>
-                      </div>
-                      <div
-                        className="bg-[#070b20] text-[#d7f9e3] font-mono text-xs sm:text-sm p-3.5 min-h-24 max-h-52 overflow-auto whitespace-pre-wrap"
-                        aria-live="polite"
-                      >
-                        {consoleLogs.length === 0 ? (
-                          <span className="text-[#5a6bb0] italic">
-                            {running
-                              ? "Menjalankan kode..."
-                              : "Output console.log akan muncul di sini. Tekan Jalankan untuk mencoba."}
+                  <div className={mobilePane === "editor" ? "hidden lg:block" : "block"}>
+                    {course.language === "html" || course.language === "css" ? (
+                      <div className="border-t border-[var(--line)]">
+                        <div className="px-4 py-2 bg-[var(--surface-2)] border-b border-[var(--line)] flex items-center justify-between">
+                          <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
+                            Pratinjau Langsung ({course.language.toUpperCase()})
                           </span>
-                        ) : (
-                          consoleLogs.map((entry, idx) => (
-                            <div
-                              key={idx}
-                              className={
-                                entry.level === "error"
-                                  ? "text-red-300"
-                                  : entry.level === "warn"
-                                  ? "text-amber-300"
-                                  : entry.level === "info"
-                                  ? "text-indigo-300"
-                                  : ""
-                              }
-                            >
-                              {entry.text}
-                            </div>
-                          ))
-                        )}
+                          <span className="text-[11px] text-[var(--muted)]">
+                            {getRunnerLabel(course.language)}
+                          </span>
+                        </div>
+                        <iframe
+                          title="Pratinjau langsung hasil kode HTML/CSS"
+                          sandbox="allow-scripts"
+                          srcDoc={previewSrcDoc}
+                          className="w-full h-56 bg-white border-0 block"
+                        />
                       </div>
-                    </div>
-                  )}
+                    ) : (
+                      <div className="border-t border-[var(--line)]">
+                        <div className="px-4 py-2 bg-[var(--surface-2)] border-b border-[var(--line)] flex items-center justify-between">
+                          <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
+                            Konsol
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setConsoleLogs([])}
+                            className="text-xs font-bold text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+                          >
+                            Bersihkan
+                          </button>
+                        </div>
+                        <div
+                          className="bg-[#070b20] text-[#d7f9e3] font-mono text-xs sm:text-sm p-3.5 min-h-28 max-h-56 overflow-auto whitespace-pre-wrap"
+                          aria-live="polite"
+                        >
+                          {consoleLogs.length === 0 ? (
+                            <span className="text-[#8e9ad4] italic">
+                              {running
+                                ? "Menjalankan kode..."
+                                : "Output console.log akan muncul di sini. Tekan Jalankan untuk mencoba."}
+                            </span>
+                          ) : (
+                            consoleLogs.map((entry, idx) => (
+                              <div
+                                key={idx}
+                                className={
+                                  entry.level === "error"
+                                    ? "text-red-300"
+                                    : entry.level === "warn"
+                                    ? "text-amber-300"
+                                    : entry.level === "info"
+                                    ? "text-indigo-300"
+                                    : ""
+                                }
+                              >
+                                {entry.text}
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
 
                   {/* Actions */}
                   <div className="p-3.5 bg-[var(--surface)] border-t border-[var(--line)] flex flex-wrap gap-2.5">
@@ -1366,7 +1625,7 @@ export function CoursePlayer({
                         className="flex-1 min-h-11 rounded-xl bg-[var(--navy)] text-[#f7df1e] font-extrabold text-sm inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-50 cursor-pointer"
                       >
                         <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                        Jalankan Kode
+                        Jalankan Contoh
                       </button>
                     ) : currentStep.jenis === "latihan-teks" ? (
                       <button
@@ -1467,6 +1726,7 @@ export function CoursePlayer({
 function StepHeader({ step }: { step: CourseStep }) {
   const isExercise = step.jenis === "latihan" || step.jenis === "latihan-teks";
   const isQuiz = step.jenis === "kuis";
+  const xp = getStepXp(step);
 
   return (
     <div>
@@ -1474,31 +1734,27 @@ function StepHeader({ step }: { step: CourseStep }) {
         <span
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${
             isExercise
-              ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+              ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
               : isQuiz
-              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+              ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
               : "bg-[var(--accent-soft)] text-[var(--accent)]"
           }`}
         >
           {isExercise ? (
-            <Code2Badge />
+            <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
           ) : isQuiz ? (
             <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
           ) : (
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
           )}
-          {isExercise ? "Latihan" : isQuiz ? "Kuis" : "Materi"}
+          {isExercise ? "Latihan" : isQuiz ? "Kuis" : "Materi Teori"}
         </span>
         <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[var(--muted)]">
           <Sparkles className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
-          {getStepXp(step)} XP
+          {xp > 0 ? `${xp} XP` : "0 XP (Teori)"}
         </span>
       </div>
       <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-2.5">{step.judul}</h2>
     </div>
   );
-}
-
-function Code2Badge() {
-  return <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />;
 }

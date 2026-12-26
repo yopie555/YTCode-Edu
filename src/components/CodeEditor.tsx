@@ -2,9 +2,20 @@
 
 import { useEffect, useRef } from "react";
 import { Annotation, EditorState } from "@codemirror/state";
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter } from "@codemirror/view";
+import {
+  EditorView,
+  keymap,
+  lineNumbers,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+} from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { bracketMatching, indentOnInput, syntaxHighlighting, defaultHighlightStyle } from "@codemirror/language";
+import {
+  bracketMatching,
+  indentOnInput,
+  syntaxHighlighting,
+  defaultHighlightStyle,
+} from "@codemirror/language";
 import { javascript } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -19,6 +30,7 @@ interface CodeEditorProps {
   onChange: (value: string) => void;
   onSubmitShortcut?: () => void;
   onPasteBlocked?: (reason: string) => void;
+  onSuspiciousBurst?: () => void;
   ariaLabel?: string;
 }
 
@@ -40,6 +52,7 @@ export function CodeEditor({
   onChange,
   onSubmitShortcut,
   onPasteBlocked,
+  onSuspiciousBurst,
   ariaLabel = "Editor kode",
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -47,10 +60,13 @@ export function CodeEditor({
   const onChangeRef = useRef(onChange);
   const onSubmitRef = useRef(onSubmitShortcut);
   const onBlockedRef = useRef(onPasteBlocked);
+  const onBurstRef = useRef(onSuspiciousBurst);
+  const burstTrackerRef = useRef({ lastTime: 0, charsInWindow: 0 });
 
   onChangeRef.current = onChange;
   onSubmitRef.current = onSubmitShortcut;
   onBlockedRef.current = onPasteBlocked;
+  onBurstRef.current = onSuspiciousBurst;
 
   useEffect(() => {
     const parent = containerRef.current;
@@ -66,16 +82,38 @@ export function CodeEditor({
         notifyBlocked("Tempel (paste) dan seret-lepas dinonaktifkan. Ketik sintaksnya langsung!");
         return [];
       }
-      // Guard against programmatic bulk-insertion extensions (allow normal single-char/indent/autocomplete edits)
-      if (tr.docChanged && !tr.isUserEvent("delete") && !tr.isUserEvent("undo") && !tr.isUserEvent("redo")) {
+      if (
+        tr.docChanged &&
+        !tr.isUserEvent("delete") &&
+        !tr.isUserEvent("undo") &&
+        !tr.isUserEvent("redo")
+      ) {
         let maxInserted = 0;
+        let totalInserted = 0;
         tr.changes.iterChanges((_fromA, _toA, _fromB, _toB, inserted) => {
           if (inserted.length > maxInserted) maxInserted = inserted.length;
+          totalInserted += inserted.length;
         });
-        if (maxInserted > 24) {
+
+        // Block bulk insertion (>= 20 chars at once)
+        if (maxInserted >= 20) {
           notifyBlocked("Input massal sekaligus diblokir. Ketik kode secara bertahap!");
           return [];
         }
+
+        // Detect rapid burst typing (e.g. > 18 chars in 150ms) and flag telemetry for lecturer
+        const now = Date.now();
+        const tracker = burstTrackerRef.current;
+        if (now - tracker.lastTime <= 150) {
+          tracker.charsInWindow += totalInserted;
+          if (tracker.charsInWindow > 18) {
+            tracker.charsInWindow = 0;
+            onBurstRef.current?.();
+          }
+        } else {
+          tracker.charsInWindow = totalInserted;
+        }
+        tracker.lastTime = now;
       }
       return tr;
     });
@@ -181,7 +219,7 @@ export function CodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-    // Rebuild editor only when language changes; value updates are synced below
+    // Rebuild editor only when language changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 

@@ -1,4 +1,5 @@
 import type { CourseDefinition } from "@/types/course";
+import { cssExamQuestions } from "@/data/exams/css-exam";
 
 export const cssCourse: CourseDefinition = {
   id: "css-dasar",
@@ -12,7 +13,9 @@ export const cssCourse: CourseDefinition = {
   estimatedMeetings: "±4 pertemuan",
   accentColor: "#264de4",
   badgeText: "CSS",
+  topics: ["Box Model", "Flexbox", "CSS Grid"],
   roadmap: ["1 · Selector & Teks", "2 · Box Model", "3 · Flexbox", "4 · Grid"],
+  examQuestions: cssExamQuestions,
   glossary: [
     { term: "Selector", meaning: "Pola penunjuk elemen HTML yang akan diberi gaya (elemen, .class, #id)." },
     { term: "Box Model", meaning: "Konsep bahwa setiap elemen adalah kotak: content, padding, border, dan margin." },

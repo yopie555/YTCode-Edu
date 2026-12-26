@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { CoursePlayer } from "@/components/CoursePlayer";
+import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { getCourseBySlug } from "@/data/courses";
 import { getCurrentUser } from "@/lib/auth";
@@ -26,6 +27,7 @@ export default async function CoursePage({
   }
 
   const progress = getStudentProgressData(user.id);
+  const courseStat = progress.perCourse.find((c) => c.courseId === course.id);
 
   return (
     <>
@@ -35,7 +37,10 @@ export default async function CoursePage({
         course={course}
         initialRecords={progress.records}
         initialDrafts={progress.drafts}
+        initialTotalXp={progress.totalXp}
+        initialExamPassed={courseStat?.exam.passed ?? false}
       />
+      <Footer />
     </>
   );
 }

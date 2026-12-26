@@ -1,4 +1,5 @@
 import type { CourseDefinition } from "@/types/course";
+import { htmlExamQuestions } from "@/data/exams/html-exam";
 
 export const htmlCourse: CourseDefinition = {
   id: "html-dasar",
@@ -12,7 +13,9 @@ export const htmlCourse: CourseDefinition = {
   estimatedMeetings: "±4 pertemuan",
   accentColor: "#e34f26",
   badgeText: "HTML",
+  topics: ["Heading & Teks", "Semantik HTML5", "Formulir & Aksesibilitas"],
   roadmap: ["1 · HTML5", "2 · CSS3", "3 · JavaScript", "4 · React"],
+  examQuestions: htmlExamQuestions,
   glossary: [
     { term: "Elemen / Tag", meaning: "Blok pembangun HTML seperti <h1>, <p>, <main>." },
     { term: "Atribut", meaning: "Informasi tambahan pada tag pembuka, misalnya href, src, alt, for." },

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/data/courses";
-import { computeReadinessSummary, flattenCourseSteps, getStepXp } from "@/lib/course-utils";
-import { hashPassword, verifyPassword } from "@/lib/auth";
+import {
+  calculateCourseProgress,
+  computeReadinessSummary,
+  flattenCourseSteps,
+  getStepXp,
+  isExamUnlocked,
+  isLessonUnlocked,
+} from "@/lib/course-utils";
+import { hashPassword, validatePasswordPolicy, verifyPassword } from "@/lib/auth";
 import {
   buildJsSandboxDocument,
   buildWebSandboxDocument,
@@ -10,8 +17,8 @@ import {
   evaluateWebExercise,
 } from "@/lib/runners";
 
-describe("Course curriculum integrity", () => {
-  it("contains HTML, CSS, and JavaScript courses with valid step IDs and readiness links", () => {
+describe("Course curriculum & exam bank integrity", () => {
+  it("contains HTML, CSS, and JavaScript courses with valid steps, readiness links, and 20-question exam banks", () => {
     const ids = COURSES.map((c) => c.id);
     expect(ids).toEqual(["html-dasar", "css-dasar", "javascript-pemula"]);
 
@@ -19,6 +26,11 @@ describe("Course curriculum integrity", () => {
       const flat = flattenCourseSteps(course);
       const stepIds = new Set(flat.map((s) => s.step.id));
       expect(stepIds.size).toBe(flat.length);
+      expect(course.topics.length).toBeGreaterThanOrEqual(3);
+
+      // Sum of lesson step counts equals total flattened steps
+      const sumLessonSteps = course.lessons.reduce((s, l) => s + l.langkah.length, 0);
+      expect(sumLessonSteps).toBe(flat.length);
 
       for (const r of course.readiness) {
         expect(r.langkah.length).toBeGreaterThan(0);
@@ -32,10 +44,71 @@ describe("Course curriculum integrity", () => {
           expect(item.step.pilihan?.length).toBeGreaterThanOrEqual(2);
           expect(item.step.jawabanBenar).toBeGreaterThanOrEqual(0);
           expect(item.step.jawabanBenar).toBeLessThan(item.step.pilihan!.length);
+          expect(getStepXp(item.step)).toBe(20);
+        } else if (item.step.jenis === "materi" || item.step.jenis === "materi-teks") {
+          expect(getStepXp(item.step)).toBe(0);
+        } else {
+          expect(getStepXp(item.step, false)).toBe(30);
+          expect(getStepXp(item.step, true)).toBe(15);
         }
-        expect(getStepXp(item.step)).toBeGreaterThan(0);
+      }
+
+      // 20-question exam bank per course
+      expect(course.examQuestions.length).toBe(20);
+      const qIds = new Set(course.examQuestions.map((q) => q.id));
+      expect(qIds.size).toBe(20);
+      for (const q of course.examQuestions) {
+        expect(q.options.length).toBe(4);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThan(4);
       }
     }
+  });
+
+  it("enforces sequential lesson locking, exam locking, and unified progress calculation", () => {
+    const html = COURSES.find((c) => c.id === "html-dasar")!;
+    expect(isLessonUnlocked(html, 0, new Set())).toBe(true);
+    expect(isLessonUnlocked(html, 1, new Set())).toBe(false);
+    expect(isLessonUnlocked(html, 1, new Set(["h1", "h2", "h3"]))).toBe(true);
+
+    const allHtmlIds = new Set(flattenCourseSteps(html).map((s) => s.step.id));
+    expect(isExamUnlocked(html, new Set(["h1", "h2", "h3"]))).toBe(false);
+    expect(isExamUnlocked(html, allHtmlIds)).toBe(true);
+
+    const prog = calculateCourseProgress(
+      html,
+      [
+        {
+          courseId: "html-dasar",
+          stepId: "h1",
+          status: "done",
+          xpEarned: 0,
+          attempts: 1,
+          pasteBlockedCount: 0,
+          viewedAnswer: false,
+          hintUsed: false,
+          suspiciousBursts: 0,
+          updatedAt: "2026-01-01",
+        },
+        {
+          courseId: "html-dasar",
+          stepId: "h3",
+          status: "skipped",
+          xpEarned: 0,
+          attempts: 1,
+          pasteBlockedCount: 0,
+          viewedAnswer: false,
+          hintUsed: false,
+          suspiciousBursts: 0,
+          updatedAt: "2026-01-01",
+        },
+      ],
+      false
+    );
+    expect(prog.doneCount).toBe(1);
+    expect(prog.skippedCount).toBe(1);
+    expect(prog.totalSteps).toBe(12);
+    expect(prog.readinessReady).toBe(0);
   });
 
   it("requires all proof steps in readiness checklist to mark ready", () => {
@@ -50,8 +123,11 @@ describe("Course curriculum integrity", () => {
   });
 });
 
-describe("Auth password hashing", () => {
-  it("verifies valid passwords and rejects wrong passwords", () => {
+describe("Auth password hashing & policy", () => {
+  it("enforces minimum 8-character policy and verifies hashes", () => {
+    expect(validatePasswordPolicy("1234567")).not.toBeNull();
+    expect(validatePasswordPolicy("12345678")).toBeNull();
+
     const hash = hashPassword("rahasia123");
     expect(hash).toContain(":");
     expect(verifyPassword("rahasia123", hash)).toBe(true);
@@ -86,7 +162,12 @@ describe("Evaluators & sandbox builders", () => {
   it("evaluates HTML/CSS web exercise and builds safe sandbox documents", () => {
     const htmlCourse = COURSES.find((c) => c.id === "html-dasar")!;
     const h3 = flattenCourseSteps(htmlCourse).find((s) => s.step.id === "h3")!.step;
-    const doc = buildWebSandboxDocument("tok1", "html", "<h1>Pengumuman Akademik</h1><script>alert(1)</script>", h3);
+    const doc = buildWebSandboxDocument(
+      "tok1",
+      "html",
+      "<h1>Pengumuman Akademik</h1><script>alert(1)</script>",
+      h3
+    );
     expect(doc).not.toContain("alert(1)");
     expect(doc).toContain("dom-check");
 

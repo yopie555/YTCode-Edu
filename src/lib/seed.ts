@@ -1,137 +1,213 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { getDb } from "./db";
-import { hashPassword } from "./auth";
+import { hashPassword, verifyPassword } from "./auth";
 
 declare global {
   var __ytcodeSeeded: boolean | undefined;
 }
 
+/**
+ * Ensures initial lecturer/class records exist and rotates any legacy
+ * compromised demo passwords if present in an older volume database.
+ */
 export function ensureSeeded(): void {
   if (globalThis.__ytcodeSeeded) return;
   const db = getDb();
-  const existing = db.prepare("SELECT COUNT(*) as cnt FROM users").get() as { cnt: number };
-  if (existing.cnt > 0) {
-    globalThis.__ytcodeSeeded = true;
-    return;
-  }
+
+  // Rotate legacy hardcoded demo passwords from v1 if they exist in persisted SQLite volume
+  const lecturerPwdEnv = process.env.ADMIN_INITIAL_PASSWORD;
+  const studentPwdEnv = process.env.STUDENT_INITIAL_PASSWORD;
+
+  const existingUsers = db
+    .prepare("SELECT id, email, role, password_hash, class_name, class_id FROM users")
+    .all() as Array<{
+    id: string;
+    email: string;
+    role: "student" | "lecturer";
+    password_hash: string;
+    class_name: string | null;
+    class_id: string | null;
+  }>;
 
   const now = new Date().toISOString();
-  const insertUser = db.prepare(
-    `INSERT INTO users (id, name, email, password_hash, role, nim, class_name, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  );
 
-  const lecturerId = randomUUID();
-  insertUser.run(
-    lecturerId,
-    "Dr. Budi Santoso, M.Kom.",
-    "dosen@ytcode.ac.id",
-    hashPassword("dosen123"),
-    "lecturer",
-    null,
-    null,
-    now
-  );
+  if (existingUsers.length === 0) {
+    const lecturerPass = lecturerPwdEnv || randomBytes(12).toString("base64url");
+    const studentPass = studentPwdEnv || randomBytes(12).toString("base64url");
 
-  const sariId = randomUUID();
-  insertUser.run(
-    sariId,
-    "Sari Wulandari",
-    "sari@student.ac.id",
-    hashPassword("mahasiswa123"),
-    "student",
-    "2401001",
-    "RPL-1A",
-    now
-  );
+    const insertUser = db.prepare(
+      `INSERT INTO users (id, name, email, password_hash, role, nim, class_name, status, class_id, email_verified, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, 1, ?)`
+    );
 
-  const andiId = randomUUID();
-  insertUser.run(
-    andiId,
-    "Andi Pratama",
-    "andi@student.ac.id",
-    hashPassword("mahasiswa123"),
-    "student",
-    "2401002",
-    "RPL-1A",
-    now
-  );
+    const lecturerId = randomUUID();
+    insertUser.run(
+      lecturerId,
+      "Dr. Budi Santoso, M.Kom.",
+      process.env.ADMIN_EMAIL || "dosen@ytcode.ac.id",
+      hashPassword(lecturerPass),
+      "lecturer",
+      null,
+      null,
+      null,
+      now
+    );
 
-  const citraId = randomUUID();
-  insertUser.run(
-    citraId,
-    "Citra Lestari",
-    "citra@student.ac.id",
-    hashPassword("mahasiswa123"),
-    "student",
-    "2401003",
-    "TI-1B",
-    now
-  );
+    const classRplId = randomUUID();
+    const classTiId = randomUUID();
+    const insertClass = db.prepare(
+      `INSERT INTO classes (id, name, code, lecturer_id, require_approval, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    );
+    insertClass.run(classRplId, "RPL-1A", "RPL1A-2026", lecturerId, 1, now);
+    insertClass.run(classTiId, "TI-1B", "TI1B-2026", lecturerId, 1, now);
 
-  const insertProgress = db.prepare(
-    `INSERT INTO step_progress
-      (user_id, course_id, step_id, status, xp_earned, last_code, attempts, paste_blocked_count, viewed_answer, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  );
+    const sariId = randomUUID();
+    insertUser.run(
+      sariId,
+      "Sari Wulandari",
+      "sari@student.ac.id",
+      hashPassword(studentPass),
+      "student",
+      "2401001",
+      "RPL-1A",
+      classRplId,
+      now
+    );
 
-  // Sample realistic progress for Sari across HTML & JS
-  const sariHtmlDone = [
-    ["h1", 10],
-    ["h2", 10],
-    ["h3", 30],
-    ["h4", 10],
-    ["h5", 30],
-    ["h6", 20],
-  ] as const;
-  for (const [stepId, xp] of sariHtmlDone) {
-    insertProgress.run(sariId, "html-dasar", stepId, "done", xp, null, 1, 0, 0, now);
+    const andiId = randomUUID();
+    insertUser.run(
+      andiId,
+      "Andi Pratama",
+      "andi@student.ac.id",
+      hashPassword(studentPass),
+      "student",
+      "2401002",
+      "RPL-1A",
+      classRplId,
+      now
+    );
+
+    const citraId = randomUUID();
+    insertUser.run(
+      citraId,
+      "Citra Lestari",
+      "citra@student.ac.id",
+      hashPassword(studentPass),
+      "student",
+      "2401003",
+      "TI-1B",
+      classTiId,
+      now
+    );
+
+    const insertProgress = db.prepare(
+      `INSERT INTO step_progress
+        (user_id, course_id, step_id, status, xp_earned, last_code, attempts, paste_blocked_count, viewed_answer, hint_used, suspicious_bursts, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)`
+    );
+
+    // Sari: HTML Lesson 1-2 + JS Lesson 1
+    for (const [stepId, xp] of [
+      ["h1", 0],
+      ["h2", 0],
+      ["h3", 30],
+      ["h4", 0],
+      ["h5", 30],
+      ["h6", 20],
+    ] as const) {
+      insertProgress.run(sariId, "html-dasar", stepId, "done", xp, null, 1, 0, 0, now);
+    }
+
+    for (const [stepId, xp] of [
+      ["v1", 0],
+      ["v2", 0],
+      ["v3", 30],
+      ["v4", 0],
+      ["v5", 30],
+      ["o1", 0],
+      ["o2", 30],
+    ] as const) {
+      insertProgress.run(sariId, "javascript-pemula", stepId, "done", xp, null, 2, 1, 0, now);
+    }
+
+    // Andi: HTML completed + CSS Lesson 1-2
+    for (const [stepId, xp] of [
+      ["h1", 0],
+      ["h2", 0],
+      ["h3", 30],
+      ["h4", 0],
+      ["h5", 30],
+      ["h6", 20],
+      ["h7", 0],
+      ["h8", 30],
+      ["h9", 0],
+      ["h10", 30],
+      ["h11", 20],
+      ["h12", 20],
+    ] as const) {
+      insertProgress.run(andiId, "html-dasar", stepId, "done", xp, null, 1, 0, 0, now);
+    }
+    for (const [stepId, xp] of [
+      ["c1", 0],
+      ["c2", 30],
+      ["c3", 0],
+      ["c4", 30],
+    ] as const) {
+      insertProgress.run(andiId, "css-dasar", stepId, "done", xp, null, 2, 0, 0, now);
+    }
+
+    // Citra: just started JS
+    insertProgress.run(citraId, "javascript-pemula", "v1", "done", 0, null, 1, 0, 0, now);
+    insertProgress.run(citraId, "javascript-pemula", "v2", "done", 0, null, 1, 0, 0, now);
+    insertProgress.run(citraId, "javascript-pemula", "v3", "skipped", 0, null, 1, 3, 1, now);
+
+    // Seed sample announcement
+    db.prepare(
+      `INSERT INTO announcements (id, class_id, title, body, author_id, created_at)
+       VALUES (?, NULL, ?, ?, ?, ?)`
+    ).run(
+      randomUUID(),
+      "Selamat Datang di Praktikum Pemrograman Fundamental",
+      "Kerjakan materi secara berurutan mulai dari HTML5 Semantik, CSS3 Layout, lalu JavaScript. Ketik semua kode secara manual tanpa menyalin dari luar.",
+      lecturerId,
+      now
+    );
+  } else {
+    // Rotate legacy compromised passwords ('dosen123' / 'mahasiswa123') if still present on volume
+    const updatePwd = db.prepare("UPDATE users SET password_hash = ? WHERE id = ?");
+    for (const u of existingUsers) {
+      if (u.role === "lecturer" && verifyPassword("dosen123", u.password_hash)) {
+        const nextPass = lecturerPwdEnv || randomBytes(12).toString("base64url");
+        updatePwd.run(hashPassword(nextPass), u.id);
+      } else if (u.role === "student" && verifyPassword("mahasiswa123", u.password_hash)) {
+        const nextPass = studentPwdEnv || randomBytes(12).toString("base64url");
+        updatePwd.run(hashPassword(nextPass), u.id);
+      }
+    }
+
+    // Ensure classes exist and link existing students without class_id
+    const classCount = db.prepare("SELECT COUNT(*) as cnt FROM classes").get() as { cnt: number };
+    const firstLecturer = existingUsers.find((u) => u.role === "lecturer");
+    if (classCount.cnt === 0 && firstLecturer) {
+      const uniqueClasses = Array.from(
+        new Set(existingUsers.map((u) => u.class_name).filter((c): c is string => Boolean(c)))
+      );
+      if (uniqueClasses.length === 0) uniqueClasses.push("RPL-1A");
+
+      const insertClass = db.prepare(
+        `INSERT INTO classes (id, name, code, lecturer_id, require_approval, created_at)
+         VALUES (?, ?, ?, ?, 1, ?)`
+      );
+      const linkUsers = db.prepare("UPDATE users SET class_id = ? WHERE class_name = ?");
+      for (const clsName of uniqueClasses) {
+        const cid = randomUUID();
+        const code = `${clsName.replace(/[^A-Z0-9]/gi, "").toUpperCase()}-2026`;
+        insertClass.run(cid, clsName, code, firstLecturer.id, now);
+        linkUsers.run(cid, clsName);
+      }
+    }
   }
-  const sariJsDone = [
-    ["v1", 10],
-    ["v2", 10],
-    ["v3", 30],
-    ["v4", 10],
-    ["v5", 30],
-    ["o1", 10],
-    ["o2", 30],
-  ] as const;
-  for (const [stepId, xp] of sariJsDone) {
-    insertProgress.run(sariId, "javascript-pemula", stepId, "done", xp, null, 2, 1, 0, now);
-  }
-
-  // Sample progress for Andi across HTML, CSS & JS
-  const andiHtmlDone = [
-    ["h1", 10],
-    ["h2", 10],
-    ["h3", 30],
-    ["h4", 10],
-    ["h5", 30],
-    ["h6", 20],
-    ["h7", 10],
-    ["h8", 30],
-    ["h9", 10],
-    ["h10", 30],
-    ["h11", 20],
-    ["h12", 20],
-  ] as const;
-  for (const [stepId, xp] of andiHtmlDone) {
-    insertProgress.run(andiId, "html-dasar", stepId, "done", xp, null, 1, 0, 0, now);
-  }
-  const andiCssDone = [
-    ["c1", 10],
-    ["c2", 30],
-    ["c3", 10],
-    ["c4", 30],
-  ] as const;
-  for (const [stepId, xp] of andiCssDone) {
-    insertProgress.run(andiId, "css-dasar", stepId, "done", xp, null, 2, 0, 0, now);
-  }
-
-  // Sample progress for Citra (just started JS)
-  insertProgress.run(citraId, "javascript-pemula", "v1", "done", 10, null, 1, 0, 0, now);
-  insertProgress.run(citraId, "javascript-pemula", "v2", "done", 10, null, 1, 0, 0, now);
-  insertProgress.run(citraId, "javascript-pemula", "v3", "skipped", 0, null, 1, 3, 1, now);
 
   globalThis.__ytcodeSeeded = true;
 }

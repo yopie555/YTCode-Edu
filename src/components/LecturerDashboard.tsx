@@ -1342,6 +1342,10 @@ export function LecturerDashboard({
                 </button>
               </form>
 
+              <p className="text-xs text-[var(--muted)]">
+                Keterangan: angka <strong>X/Y bukti</strong> di bawah menunjukkan jumlah latihan &amp; kuis pembukti kompetensi yang telah selesai tanpa dilewati (terpisah dari langkah teori bacaan).
+              </p>
+
               {courses.map((course) => {
                 const cs = selectedStudent.courses.find((x) => x.courseId === course.id);
                 const doneIds = new Set(

@@ -114,6 +114,44 @@ export const cssCourse: CourseDefinition = {
     <li><strong>Pseudo-class &amp; Variabel</strong>: gunakan <code>:hover</code> dan <code>:focus-visible</code> untuk umpan balik interaksi, serta custom property <code>--warna-utama: #2563eb;</code> yang dipanggil via <code>var(--warna-utama)</code>.</li>
   </ul>`,
         },
+        {
+          id: "c2c",
+          jenis: "latihan",
+          fileName: "posisi.css",
+          judul: "Latihan: variabel CSS, pseudo-class & position sticky",
+          isi: `<p>Praktikkan variabel CSS (<code>var(--...)</code>), <code>position: sticky</code>, dan pseudo-class <code>:hover</code> dalam satu latihan.</p>`,
+          starterHtml: `<header class="header-sticky">\n  <strong>Portal</strong>\n  <button class="tombol">Masuk</button>\n</header>`,
+          tugas: [
+            `Definisikan variabel <code>--warna-aksen: #2563eb;</code> di <code>:root</code>.`,
+            `Pada <code>.header-sticky</code>: atur <code>position: sticky;</code>, <code>top: 0;</code>, dan <code>background-color: var(--warna-aksen);</code>.`,
+            `Tambahkan aturan <code>.tombol:hover</code> yang mengubah <code>opacity: 0.85;</code>.`,
+          ],
+          kodeAwal: `:root {\n  /* definisikan --warna-aksen */\n  \n}\n\n.header-sticky {\n  color: #ffffff;\n  padding: 12px;\n  /* atur position sticky, top 0, dan background-color */\n  \n}\n\n/* Tambahkan .tombol:hover di sini */\n`,
+          domAssertions: [
+            {
+              selector: ".header-sticky",
+              style: { prop: "position", expected: "sticky" },
+              description: ".header-sticky memakai position: sticky",
+            },
+            {
+              selector: ".header-sticky",
+              style: { prop: "top", expected: "0px" },
+              description: ".header-sticky memiliki top: 0",
+            },
+            {
+              selector: ".header-sticky",
+              style: { prop: "background-color", expected: "rgb(37, 99, 235)" },
+              description: ".header-sticky memakai warna var(--warna-aksen)",
+            },
+          ],
+          pola: [
+            { pola: "--warna-aksen\\s*:\\s*#2563eb", pesan: "Mendefinisikan variabel --warna-aksen: #2563eb" },
+            { pola: "var\\(\\s*--warna-aksen\\s*\\)", pesan: "Menggunakan var(--warna-aksen)" },
+            { pola: "\\.tombol:hover", pesan: "Menambahkan aturan pseudo-class .tombol:hover" },
+          ],
+          petunjuk: `Isi <code>:root { --warna-aksen: #2563eb; }</code>, lalu pada <code>.header-sticky</code> tulis <code>position: sticky; top: 0; background-color: var(--warna-aksen);</code>, dan tambahkan <code>.tombol:hover { opacity: 0.85; }</code>.`,
+          jawaban: `:root {\n  --warna-aksen: #2563eb;\n}\n\n.header-sticky {\n  color: #ffffff;\n  padding: 12px;\n  position: sticky;\n  top: 0;\n  background-color: var(--warna-aksen);\n}\n\n.tombol:hover {\n  opacity: 0.85;\n}`,
+        },
       ],
     },
     {

@@ -74,11 +74,6 @@ export const javascriptCourse: CourseDefinition = {
       bisa: "Membangun logika tambah, toggle, saring, dan cari tugas secara immutable — siap jadi aplikasi pertamamu.",
       langkah: ["p2", "p3"],
     },
-    {
-      judul: "Ujian akhir",
-      bisa: "Menjawab 10 soal fondasi JavaScript sebagai bukti akhir kesiapan.",
-      langkah: ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10"],
-    },
   ],
   lessons: [
     {
@@ -101,8 +96,8 @@ export const javascriptCourse: CourseDefinition = {
           judul: "const dan let",
           isi: `<p>Variabel adalah nama untuk sebuah nilai. Di JavaScript modern ada dua cara utama:</p>
   <ul>
-    <li><code>const</code> — nilainya <strong>tidak akan diubah</strong>.</li>
-    <li><code>let</code> — nilainya <strong>boleh berubah</strong>.</li>
+    <li><code>const</code> — nama variabelnya <strong>tidak boleh diisi ulang (reassignment)</strong>; namun isi di dalam object/array tetap dapat dimutasi.</li>
+    <li><code>let</code> — variabelnya <strong>boleh diisi ulang</strong> nilainya.</li>
   </ul>
   <p>Aturan praktisnya: selalu mulai dengan <code>const</code>, ganti menjadi <code>let</code> hanya jika variabel perlu <strong>diisi ulang (reassignment)</strong>. Catatan penting: <code>const</code> melarang mengisi ulang nama variabelnya, tetapi isi di dalam object/array nanti masih dapat dimutasi — sebab itu di Pelajaran 5 kita mempelajari pembaruan <em>immutable</em>.</p>
   <p>Coba jalankan contohnya, lalu coba hilangkan tanda <code>//</code> pada baris terakhir dan jalankan lagi — kamu akan melihat error pertamamu.</p>`,
@@ -163,6 +158,19 @@ export const javascriptCourse: CourseDefinition = {
           ],
           petunjuk: `Template literal diawali dan diakhiri backtick, bukan tanda kutip biasa. Di dalamnya, <code>\${produk}</code> akan diganti dengan isi variabel produk.`,
           jawaban: `const produk = "Kopi Susu";\nconst harga = 18000;\n\nconsole.log(\`\${produk}: Rp\${harga}\`);`,
+        },
+        {
+          id: "v6",
+          jenis: "materi",
+          judul: "String method, format angka, Date & JSON",
+          isi: `<p>Empat utilitas bawaan JavaScript yang langsung dipakai di aplikasi nyata dan React Native:</p>
+  <ul>
+    <li><strong>String method</strong>: <code>trim()</code> menghapus spasi tepi, <code>toLowerCase()</code> menyeragamkan huruf kecil, dan <code>includes()</code> mengecek kecocokan kata.</li>
+    <li><strong>Format angka</strong>: <code>angka.toLocaleString("id-ID")</code> memformat ribuan (<code>25000</code> → <code>"25.000"</code>).</li>
+    <li><strong>Tanggal (<code>Date</code>)</strong>: <code>new Date().toLocaleDateString("id-ID")</code> mengambil tanggal saat ini dalam format Indonesia.</li>
+    <li><strong>JSON</strong>: <code>JSON.stringify(obj)</code> mengubah data ke teks JSON (untuk disimpan/dikirim), dan <code>JSON.parse(teks)</code> mengembalikannya — bungkus dengan <code>try/catch</code> bila teks berasal dari luar.</li>
+  </ul>`,
+          kode: `const kata = "  Belajar JS  ".trim().toLowerCase();\nconsole.log(kata, kata.includes("js")); // "belajar js" true\n\nconst harga = 25000;\nconsole.log("Rp" + harga.toLocaleString("id-ID"));\n\nconst sekarang = new Date();\nconsole.log(sekarang.toLocaleDateString("id-ID"));\n\nconst teksJson = JSON.stringify({ kursus: "JS", aktif: true });\nconsole.log(teksJson);\ntry {\n  const objek = JSON.parse(teksJson);\n  console.log(objek.kursus);\n} catch (err) {\n  console.log("JSON tidak valid:", err.message);\n}`,
         },
       ],
     },
@@ -266,10 +274,11 @@ export const javascriptCourse: CourseDefinition = {
           id: "f1",
           jenis: "materi",
           judul: "Perulangan for, for...of, while",
-          isi: `<p>Perulangan menjalankan blok kode berkali-kali:</p>
+          isi: `<p><strong>Pengantar singkat Array:</strong> sebelum mencoba <code>for...of</code>, kenali dulu <strong>array</strong> — daftar nilai berurutan di dalam kurung siku, misalnya <code>const buah = ["Apel", "Mangga", "Jeruk"];</code>. Array akan dibahas lengkap di Pelajaran 4.</p>
+  <p>Perulangan menjalankan blok kode berkali-kali:</p>
   <ul>
     <li><code>for</code> klasik — cocok jika butuh nomor urut/indeks.</li>
-    <li><code>for...of</code> — cocok untuk mengunjungi isi <strong>array</strong> (daftar nilai dalam kurung siku <code>[...]</code>, yang akan dikupas tuntas di Pelajaran 4) satu per satu.</li>
+    <li><code>for...of</code> — cocok untuk mengunjungi isi array satu per satu.</li>
     <li><code>while</code> — ulangi selama kondisi masih benar.</li>
   </ul>
   <p>Jalankan contohnya dan perhatikan urutan outputnya.</p>`,
@@ -905,129 +914,7 @@ const styles = StyleSheet.create({                      // Pelajaran 5: object
     <li>Tambahkan properti <code>prioritas</code> ("tinggi"/"rendah") dan fungsi mengurutkan prioritas tinggi di atas. Petunjuk: <code>[...daftar].sort(...)</code>.</li>
     <li>Simpan dan muat data sebagai JSON: <code>JSON.stringify(daftar)</code> dan <code>JSON.parse(teks)</code> — bekal untuk penyimpanan lokal di aplikasi.</li>
   </ul>
-  <p>Terakhir: ujian akhir untuk memastikan fondasimu kuat sebelum masuk React.</p>`,
-        },
-      ],
-    },
-    {
-      id: "ujian",
-      judul: "Latihan Kuis Penutup (10 Soal)",
-      ringkas: "Sepuluh soal latihan penutup sebelum masuk ke Ujian Akhir 20 soal.",
-      langkah: [
-        {
-          id: "q1",
-          jenis: "kuis",
-          judul: "Soal 1 dari 10",
-          pertanyaan: `Manakah deklarasi yang tepat untuk nilai yang tidak akan berubah?`,
-          pilihan: [
-            `<code>var nama = "Sari"</code>`,
-            `<code>const nama = "Sari"</code>`,
-            `<code>let nama == "Sari"</code>`,
-            `<code>nama := "Sari"</code>`,
-          ],
-          jawabanBenar: 1,
-          penjelasan: `const untuk nilai tetap; let hanya jika nilainya memang berubah.`,
-        },
-        {
-          id: "q2",
-          jenis: "kuis",
-          judul: "Soal 2 dari 10",
-          pertanyaan: `Apa hasil dari <code>"5" === 5</code>?`,
-          pilihan: [`<code>true</code>`, `<code>false</code>`, `<code>"55"</code>`, `Error`],
-          jawabanBenar: 1,
-          penjelasan: `=== membandingkan nilai dan tipe. String "5" berbeda tipe dari number 5.`,
-        },
-        {
-          id: "q3",
-          jenis: "kuis",
-          judul: "Soal 3 dari 10",
-          pertanyaan: `<code>const label = stok &gt; 0 ? "Ada" : "Habis";</code> — jika stok = 0, label berisi…`,
-          pilihan: [`"Ada"`, `"Habis"`, `<code>0</code>`, `<code>undefined</code>`],
-          jawabanBenar: 1,
-          penjelasan: `Kondisi stok > 0 salah, jadi diambil nilai setelah tanda titik dua.`,
-        },
-        {
-          id: "q4",
-          jenis: "kuis",
-          judul: "Soal 4 dari 10",
-          pertanyaan: `Manakah arrow function yang benar untuk menggandakan angka?`,
-          pilihan: [
-            `<code>const f = n =&gt; n * 2</code>`,
-            `<code>const f = (n) -&gt; n * 2</code>`,
-            `<code>const f = n =&gt; { n * 2 }</code>`,
-            `<code>function f =&gt; n * 2</code>`,
-          ],
-          jawabanBenar: 0,
-          penjelasan: `Satu parameter boleh tanpa kurung, dan tanpa kurung kurawal hasilnya langsung di-return. Pilihan ketiga salah karena kurung kurawal tanpa return menghasilkan undefined.`,
-        },
-        {
-          id: "q5",
-          jenis: "kuis",
-          judul: "Soal 5 dari 10",
-          pertanyaan: `Method array apa yang dipakai untuk mengubah setiap item menjadi bentuk baru?`,
-          pilihan: [`<code>filter</code>`, `<code>find</code>`, `<code>map</code>`, `<code>push</code>`],
-          jawabanBenar: 2,
-          penjelasan: `map mengubah setiap item; filter menyaring, find mengambil satu item pertama yang cocok.`,
-        },
-        {
-          id: "q6",
-          jenis: "kuis",
-          judul: "Soal 6 dari 10",
-          pertanyaan: `<code>const { nama, harga } = produk;</code> — teknik ini disebut…`,
-          pilihan: ["Spread", "Destructuring", "Template literal", "Chaining"],
-          jawabanBenar: 1,
-          penjelasan: `Destructuring membongkar properti object menjadi variabel tersendiri.`,
-        },
-        {
-          id: "q7",
-          jenis: "kuis",
-          judul: "Soal 7 dari 10",
-          pertanyaan: `Cara benar memperbarui object tanpa mengubah data asli adalah…`,
-          pilihan: [
-            `<code>pengguna.nama = "Baru"</code>`,
-            `<code>const baru = { ...pengguna, nama: "Baru" }</code>`,
-            `<code>const baru = pengguna; baru.nama = "Baru"</code>`,
-            `<code>delete pengguna.nama</code>`,
-          ],
-          jawabanBenar: 1,
-          penjelasan: `Spread membuat object baru. Pilihan ketiga hanya menyalin referensi, jadi data asli ikut berubah.`,
-        },
-        {
-          id: "q8",
-          jenis: "kuis",
-          judul: "Soal 8 dari 10",
-          pertanyaan: `Baris <code>import { View, Text } from "react-native";</code> menunjukkan View dan Text adalah…`,
-          pilihan: ["Export default", "Export bernama", "Variabel global", "Komponen bawaan browser"],
-          jawabanBenar: 1,
-          penjelasan: `Kurung kurawal pada import berarti export bernama; namanya harus sama persis.`,
-        },
-        {
-          id: "q9",
-          jenis: "kuis",
-          judul: "Soal 9 dari 10",
-          pertanyaan: `Kenapa <code>fetch</code> perlu <code>await</code>?`,
-          pilihan: [
-            "Agar kode lebih singkat",
-            "Karena hasilnya (Promise) baru tersedia setelah data tiba dari jaringan",
-            "Karena fetch hanya jalan di fungsi async",
-            "Agar tidak perlu try/catch",
-          ],
-          jawabanBenar: 1,
-          penjelasan: `fetch mengembalikan Promise. await menunggu hasilnya, dan try/catch tetap perlu untuk menangani kegagalan.`,
-        },
-        {
-          id: "q10",
-          jenis: "kuis",
-          judul: "Soal 10 dari 10",
-          pertanyaan: `Di React Native, menampilkan daftar produk dari array data umumnya memakai…`,
-          pilihan: [
-            "Perulangan while yang mencetak teks",
-            "map atau FlatList",
-            "document.querySelector",
-            "alert untuk setiap item",
-          ],
-          jawabanBenar: 1,
-          penjelasan: `map mengubah data menjadi komponen; FlatList adalah komponen daftar bawaan React Native yang efisien.`,
+  <p>Sekarang kamu siap menguji pemahamanmu lewat <strong>Ujian Akhir Kursus (20 Soal)</strong> pada halaman ringkasan jalur belajar.</p>`,
         },
       ],
     },

@@ -1,0 +1,103 @@
+export type LanguageId = "javascript" | "html" | "css" | "python";
+
+export type StepKind =
+  | "materi"
+  | "materi-teks"
+  | "latihan"
+  | "latihan-teks"
+  | "kuis";
+
+export interface PatternRule {
+  pola: string;
+  pesan: string;
+}
+
+export interface DomAssertion {
+  selector: string;
+  exists?: boolean;
+  minCount?: number;
+  textIncludes?: string;
+  attr?: {
+    name: string;
+    value?: string;
+    includes?: string;
+  };
+  style?: {
+    prop: string;
+    expected: string;
+    alt?: string[];
+  };
+  description: string;
+}
+
+export interface CourseStep {
+  id: string;
+  jenis: StepKind;
+  judul: string;
+  isi?: string;
+  kode?: string;
+  kodeAwal?: string;
+  starterHtml?: string;
+  fileName?: string;
+  tugas?: string[];
+  output?: string[];
+  pola?: PatternRule[];
+  uji?: string;
+  domAssertions?: DomAssertion[];
+  petunjuk?: string;
+  jawaban?: string;
+  pertanyaan?: string;
+  pilihan?: string[];
+  jawabanBenar?: number;
+  penjelasan?: string;
+}
+
+export interface CourseLesson {
+  id: string;
+  judul: string;
+  ringkas: string;
+  langkah: CourseStep[];
+}
+
+export interface ReadinessItem {
+  judul: string;
+  bisa: string;
+  langkah: string[];
+}
+
+export interface CourseDefinition {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  language: LanguageId;
+  levelLabel: string;
+  estimatedMeetings: string;
+  accentColor: string;
+  badgeText: string;
+  roadmap: string[];
+  lessons: CourseLesson[];
+  readiness: ReadinessItem[];
+  glossary?: Array<{ term: string; meaning: string }>;
+}
+
+export interface UserPublic {
+  id: string;
+  name: string;
+  email: string;
+  role: "student" | "lecturer";
+  nim: string | null;
+  className: string | null;
+}
+
+export interface StepProgressRecord {
+  courseId: string;
+  stepId: string;
+  status: "in_progress" | "done" | "skipped";
+  xpEarned: number;
+  attempts: number;
+  pasteBlockedCount: number;
+  viewedAnswer: boolean;
+  updatedAt: string;
+}

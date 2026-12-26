@@ -2,6 +2,7 @@ import { HelpCircle } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { getCurrentUser } from "@/lib/auth";
+import { EXAM_DURATION_MINUTES, EXAM_MAX_ATTEMPTS, EXAM_PASS_PERCENT, EXAM_PASS_XP } from "@/lib/course-utils";
 import { getStudentProgressData } from "@/lib/progress";
 import { ensureSeeded } from "@/lib/seed";
 
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 const FAQS = [
   {
     q: "Bagaimana cara kerja sistem XP dan Tingkat?",
-    a: "Materi teori bernilai 0 XP agar XP mencerminkan latihan nyata. Latihan kode bernilai 30 XP (15 XP bila membuka Lihat Jawaban setelah 2x percobaan gagal), Kuis bernilai 20 XP, dan Ujian Akhir bernilai 100 XP saat lulus (minimal 70%). Tingkat naik setiap kelipatan 180 XP.",
+    a: `Materi teori bernilai 0 XP agar XP mencerminkan latihan nyata. Latihan kode bernilai 30 XP (15 XP bila membuka Lihat Jawaban setelah 2x percobaan gagal), Kuis bernilai 20 XP, dan Ujian Akhir bernilai ${EXAM_PASS_XP} XP saat lulus (minimal ${EXAM_PASS_PERCENT}%, batas waktu ${EXAM_DURATION_MINUTES} menit, maks ${EXAM_MAX_ATTEMPTS}x percobaan). Tingkat naik setiap kelipatan 180 XP.`,
   },
   {
     q: "Apa arti label 'Siap' pada Cek Kesiapan Kompetensi?",

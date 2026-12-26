@@ -59,8 +59,8 @@ export function ensureSeeded(): void {
       `INSERT INTO classes (id, name, code, lecturer_id, require_approval, created_at)
        VALUES (?, ?, ?, ?, ?, ?)`
     );
-    insertClass.run(classRplId, "RPL-1A", "RPL1A-2026", lecturerId, 1, now);
-    insertClass.run(classTiId, "TI-1B", "TI1B-2026", lecturerId, 1, now);
+    insertClass.run(classRplId, "RPL-1A", `RPL1A-${randomBytes(3).toString("hex").toUpperCase()}`, lecturerId, 1, now);
+    insertClass.run(classTiId, "TI-1B", `TI1B-${randomBytes(3).toString("hex").toUpperCase()}`, lecturerId, 1, now);
 
     const sariId = randomUUID();
     insertUser.run(
@@ -202,7 +202,8 @@ export function ensureSeeded(): void {
       const linkUsers = db.prepare("UPDATE users SET class_id = ? WHERE class_name = ?");
       for (const clsName of uniqueClasses) {
         const cid = randomUUID();
-        const code = `${clsName.replace(/[^A-Z0-9]/gi, "").toUpperCase()}-2026`;
+        const prefix = clsName.replace(/[^A-Z0-9]/gi, "").toUpperCase();
+        const code = `${prefix}-${randomBytes(3).toString("hex").toUpperCase()}`;
         insertClass.run(cid, clsName, code, firstLecturer.id, now);
         linkUsers.run(cid, clsName);
       }

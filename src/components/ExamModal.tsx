@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Award, CheckCircle2, Clock, Lock, Play, X, XCircle } from "lucide-react";
+import {
+  EXAM_DURATION_MINUTES,
+  EXAM_MAX_ATTEMPTS,
+  EXAM_PASS_PERCENT,
+  EXAM_PASS_XP,
+} from "@/lib/course-utils";
 
 interface SanitizedQuestion {
   id: string;
@@ -200,7 +206,10 @@ export function ExamPanel({
         Ujian Akhir Kursus (Bank Soal Teracak)
       </h2>
       <p className="text-sm text-[var(--muted)] mt-0.5 mb-4">
-        20 soal diacak urutan dan pilihannya, batas waktu 20 menit, maksimal 3 percobaan, nilai kelulusan minimal 70% (+100 XP).
+        {status?.totalQuestions ?? 20} soal diacak urutan dan pilihannya, batas waktu{" "}
+        {status?.durationMinutes ?? EXAM_DURATION_MINUTES} menit, maksimal{" "}
+        {status?.maxAttempts ?? EXAM_MAX_ATTEMPTS} percobaan, nilai kelulusan minimal{" "}
+        {status?.passPercent ?? EXAM_PASS_PERCENT}% (+{EXAM_PASS_XP} XP).
       </p>
 
       <div className="bg-[var(--surface)] border border-[var(--line)] rounded-2xl p-5 sm:p-6 shadow-sm">
@@ -359,8 +368,8 @@ export function ExamPanel({
                       </div>
                       <div className="text-xs text-[var(--muted)]">
                         {result.passed
-                          ? "Selamat! Anda lulus ujian akhir (+100 XP)."
-                          : "Belum mencapai batas minimal 70%. Pelajari pembahasannya lalu coba lagi."}
+                          ? `Selamat! Anda lulus ujian akhir (+${EXAM_PASS_XP} XP).`
+                          : `Belum mencapai batas minimal ${EXAM_PASS_PERCENT}%. Pelajari pembahasannya lalu coba lagi.`}
                       </div>
                     </div>
                   </div>

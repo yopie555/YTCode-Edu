@@ -182,7 +182,7 @@ export default function RegisterPage() {
                   required
                   value={classCode}
                   onChange={(e) => setClassCode(e.target.value.toUpperCase())}
-                  placeholder="RPL1A-2026"
+                  placeholder="KODE-KELAS"
                   aria-describedby="class-code-hint"
                   className="w-full min-h-12 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-base font-mono uppercase"
                 />

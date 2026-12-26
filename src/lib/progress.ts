@@ -410,9 +410,12 @@ export function getLecturerOverviewData() {
       }
     }
 
+    const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
     const riskReasons: string[] = [];
     if (!lastActiveAt) {
-      riskReasons.push("Belum mulai mengerjakan");
+      if (nowMs - new Date(st.created_at).getTime() > threeDaysMs) {
+        riskReasons.push("Belum mulai (> 3 hari sejak daftar)");
+      }
     } else if (nowMs - new Date(lastActiveAt).getTime() > sevenDaysMs && overallPercent < 100) {
       riskReasons.push("Tidak aktif > 7 hari");
     }

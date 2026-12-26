@@ -1387,7 +1387,7 @@ export function LecturerDashboard({
                           />
                           <span className="font-semibold flex-1">{item.judul}</span>
                           <span className="font-mono text-[var(--muted)]">
-                            {item.doneCount}/{item.totalSteps}
+                            {item.doneCount}/{item.totalSteps} bukti
                           </span>
                         </div>
                       ))}

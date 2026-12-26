@@ -1,0 +1,16 @@
+import { NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  try {
+    const db = getDb();
+    db.prepare("SELECT 1").get();
+    return NextResponse.json({ status: "ok" });
+  } catch (err) {
+    console.error("Healthcheck error:", err);
+    return NextResponse.json({ status: "error" }, { status: 500 });
+  }
+}

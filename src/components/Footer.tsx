@@ -32,7 +32,7 @@ export function Footer({ user = null }: FooterProps) {
             </div>
 
             <p className="mt-3 text-sm text-[#dbe5ff] max-w-md leading-relaxed">
-              Belajar HTML5, CSS3, dan JavaScript langkah demi langkah dengan editor anti copy-paste, uji otomatis, dan pemantauan kelas untuk dosen.
+              Belajar Pemrograman langkah demi langkah dengan editor anti copy-paste, uji otomatis, dan pemantauan kelas untuk dosen.
             </p>
 
             <div className="mt-3 text-xs text-[#c7d6fa]">

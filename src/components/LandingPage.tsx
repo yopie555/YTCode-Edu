@@ -524,7 +524,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                   width={420}
                   height={724}
                   loading="lazy"
-                  className="w-56 sm:w-64 h-auto drop-shadow-[0_14px_20px_rgba(22,46,90,0.16)]"
+                  className="w-56 sm:w-64 h-auto [clip-path:inset(0_4%_0_4%)] drop-shadow-[0_14px_20px_rgba(22,46,90,0.16)]"
                 />
               </div>
               <div className="px-6 pb-4 text-center">
@@ -703,9 +703,9 @@ export function LandingPage({ courses }: LandingPageProps) {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
             {/* Yoti Card */}
-            <article className="rounded-[2rem] bg-gradient-to-br from-[#FFF7EC] to-white dark:from-[#162E5A] dark:to-[#132140] border border-[#E9B44C]/45 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6">
+            <article className="rounded-[2rem] bg-gradient-to-br from-[#FFF7EC] to-white dark:from-[#162E5A] dark:to-[#132140] border border-[#E9B44C]/45 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
               <img
                 src="/assets/yoti-semangat.webp"
                 srcSet="/assets/yoti-semangat-200.webp 200w, /assets/yoti-semangat-400.webp 400w, /assets/yoti-semangat-800.webp 800w"
@@ -714,9 +714,9 @@ export function LandingPage({ courses }: LandingPageProps) {
                 width={451}
                 height={734}
                 loading="lazy"
-                className="w-40 sm:w-44 h-auto shrink-0 drop-shadow-md"
+                className="w-40 sm:w-44 h-auto shrink-0 [clip-path:inset(0_0_0_4%)] drop-shadow-md"
               />
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#162E5A] text-[#E9B44C] text-xs font-extrabold">
                   <Award className="w-3.5 h-3.5" aria-hidden="true" />
                   Sahabat Belajar · YOTI
@@ -731,7 +731,7 @@ export function LandingPage({ courses }: LandingPageProps) {
             </article>
 
             {/* Kukuk Card */}
-            <article className="rounded-[2rem] bg-gradient-to-br from-[#EEF2FA] to-white dark:from-[#1a2c54] dark:to-[#132140] border border-[#162E5A]/20 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6">
+            <article className="rounded-[2rem] bg-gradient-to-br from-[#EEF2FA] to-white dark:from-[#1a2c54] dark:to-[#132140] border border-[#162E5A]/20 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
               <img
                 src="/assets/kukuk-jahil.webp"
                 srcSet="/assets/kukuk-jahil-200.webp 200w, /assets/kukuk-jahil-400.webp 400w, /assets/kukuk-jahil-800.webp 800w"
@@ -740,9 +740,9 @@ export function LandingPage({ courses }: LandingPageProps) {
                 width={437}
                 height={617}
                 loading="lazy"
-                className="w-40 sm:w-44 h-auto shrink-0 drop-shadow-md"
+                className="w-40 sm:w-44 h-auto shrink-0 [clip-path:inset(0_0_3%_0)] drop-shadow-md"
               />
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF7F5C] text-[#162E5A] text-xs font-extrabold">
                   <Bug className="w-3.5 h-3.5" aria-hidden="true" />
                   Pengganggu Kode · KUKUK
@@ -753,7 +753,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                 <p className="mt-2 text-sm text-[var(--body-ink)] dark:text-[#dbe4f7] leading-relaxed">
                   Burung hantu kecil bertanjak ini suka menyembunyikan typo, lupa tanda kutip, atau mutasi array. Begitu tes otomatis lolos, Kukuk langsung pusing dan kabur!
                 </p>
-                <div className="mt-4 flex items-center gap-3">
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <img
                     src="/assets/kukuk-bingung.webp"
                     srcSet="/assets/kukuk-bingung-200.webp 200w, /assets/kukuk-bingung-400.webp 400w"
@@ -867,7 +867,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                 </div>
               </div>
 
-              <div className="flex justify-center">
+              <div className="flex justify-center overflow-hidden">
                 <img
                   src="/assets/yoti-yes.webp"
                   srcSet="/assets/yoti-yes-200.webp 200w, /assets/yoti-yes-400.webp 400w, /assets/yoti-yes-800.webp 800w"
@@ -876,7 +876,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                   width={490}
                   height={748}
                   loading="lazy"
-                  className="w-52 sm:w-64 h-auto drop-shadow-[0_18px_24px_rgba(0,0,0,0.35)]"
+                  className="w-52 sm:w-64 h-auto [clip-path:inset(0_16%_0_0)] translate-x-[8%] drop-shadow-[0_18px_24px_rgba(0,0,0,0.35)]"
                 />
               </div>
             </div>

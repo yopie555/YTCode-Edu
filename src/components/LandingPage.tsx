@@ -7,7 +7,6 @@ import {
   BookOpen,
   Bug,
   CalendarClock,
-  CheckCircle2,
   Code2,
   FileCode2,
   FileSpreadsheet,
@@ -34,7 +33,7 @@ function AwanLaratBackdrop() {
     <svg
       aria-hidden="true"
       viewBox="0 0 600 420"
-      className="pointer-events-none absolute -right-10 -top-6 w-[115%] max-w-none text-[#162E5A]/[0.06] dark:text-[#E9B44C]/[0.09]"
+      className="pointer-events-none absolute -right-8 -top-4 w-[112%] max-w-none text-[#162E5A]/[0.07]"
       fill="none"
     >
       <path
@@ -49,11 +48,11 @@ function AwanLaratBackdrop() {
         strokeWidth="2.5"
         strokeLinecap="round"
       />
-      <circle cx="145" cy="96" r="24" stroke="#E9B44C" strokeOpacity="0.35" strokeWidth="2.5" />
+      <circle cx="145" cy="96" r="24" stroke="#E9B44C" strokeOpacity="0.45" strokeWidth="2.5" />
       <path
         d="M412 88c18-16 46-12 58 8 10 18 2 40-18 46-16 5-32-5-34-21"
         stroke="#FF7F5C"
-        strokeOpacity="0.32"
+        strokeOpacity="0.4"
         strokeWidth="2.5"
         strokeLinecap="round"
       />
@@ -66,53 +65,53 @@ const FEATURES = [
     icon: BookOpen,
     title: "Materi Pendek Satu Topik",
     desc: "Penjelasan ringkas dalam bahasa Indonesia yang langsung ke inti konsep, tanpa paragraf bertele-tele.",
-    tone: "bg-[#FFF1EA] text-[#C24121] dark:bg-[#2a1c24] dark:text-[#FF9E82]",
+    tone: "bg-[#FFE7DC] text-[#c24e2e]",
   },
   {
     icon: Terminal,
     title: "Editor Langsung di Browser",
     desc: "Tulis HTML, CSS, dan JavaScript langsung di editor interaktif berpelindung anti copy-paste.",
-    tone: "bg-[#EEF2FA] text-[#162E5A] dark:bg-[#1a2c54] dark:text-[#dbe4f7]",
+    tone: "bg-[#EEF2FA] text-[#162E5A]",
   },
   {
     icon: ShieldCheck,
     title: "Pemeriksaan Otomatis",
     desc: "Output konsol, struktur DOM, style CSS, dan unit test JavaScript di Piston langsung dicek otomatis.",
-    tone: "bg-[#FDF6E4] text-[#9A6506] dark:bg-[#2b2416] dark:text-[#E9B44C]",
+    tone: "bg-[#FFF3DC] text-[#9A6506]",
   },
   {
     icon: Lightbulb,
     title: "Petunjuk Saat Belum Benar",
     desc: "Belum tepat bukan berarti buntu — baca petunjuk bertahap sebelum membuka kunci jawaban.",
-    tone: "bg-[#FFF1EA] text-[#C24121] dark:bg-[#2a1c24] dark:text-[#FF9E82]",
+    tone: "bg-[#FFE7DC] text-[#c24e2e]",
   },
   {
     icon: Sparkles,
     title: "XP dan Naik Level",
     desc: "Kumpulkan XP di setiap latihan serta kuis, pantau level belajarmu, lalu taklukkan ujian akhir.",
-    tone: "bg-[#FDF6E4] text-[#9A6506] dark:bg-[#2b2416] dark:text-[#E9B44C]",
+    tone: "bg-[#FFF3DC] text-[#9A6506]",
   },
   {
     icon: Users,
     title: "Progres Terpantau Dosen",
     desc: "Capaian langkah, percobaan, dan skor ujian langsung terhubung ke dashboard dosen pengampu.",
-    tone: "bg-[#EEF2FA] text-[#162E5A] dark:bg-[#1a2c54] dark:text-[#dbe4f7]",
+    tone: "bg-[#EEF2FA] text-[#162E5A]",
   },
 ];
 
 const HOW_IT_WORKS = [
   {
-    step: "01",
+    step: "1",
     title: "Daftar dengan Kode Kelas",
     desc: "Masukkan nama, NIM, dan kode kelas resmi dari dosen pengampu agar progresmu masuk ke kelas yang tepat.",
   },
   {
-    step: "02",
+    step: "2",
     title: "Kerjakan Langkah demi Langkah",
     desc: "Ketik sintaks langsung tanpa copy-paste, uji kode secara otomatis, dan ikuti pelajaran secara berurutan.",
   },
   {
-    step: "03",
+    step: "3",
     title: "Kumpulkan XP & Lulus Ujian Akhir",
     desc: "Selesaikan seluruh topik hingga 100%, kumpulkan XP, dan kerjakan ujian akhir 20 soal berbatas waktu.",
   },
@@ -130,24 +129,24 @@ const COURSE_META: Record<
 > = {
   "html-dasar": {
     icon: FileCode2,
-    levelBadge: "Dasar · Mulai di sini",
+    levelBadge: "Pemula · Mulai di sini",
     barWidth: "100%",
     accentHex: "#FF7F5C",
-    softBg: "bg-[#FFF1EA] text-[#C24121] dark:bg-[#2a1c24] dark:text-[#FF9E82]",
+    softBg: "bg-[#FFE7DC] text-[#c24e2e]",
   },
   "css-dasar": {
     icon: Palette,
-    levelBadge: "Dasar · Tata Letak",
+    levelBadge: "Pemula · Tata Letak",
     barWidth: "78%",
     accentHex: "#162E5A",
-    softBg: "bg-[#EEF2FA] text-[#162E5A] dark:bg-[#1a2c54] dark:text-[#dbe4f7]",
+    softBg: "bg-[#EEF2FA] text-[#162E5A]",
   },
   "javascript-pemula": {
     icon: Code2,
     levelBadge: "Dasar → Menengah",
     barWidth: "62%",
     accentHex: "#E9B44C",
-    softBg: "bg-[#FDF6E4] text-[#9A6506] dark:bg-[#2b2416] dark:text-[#E9B44C]",
+    softBg: "bg-[#FFF3DC] text-[#9A6506]",
   },
 };
 
@@ -177,112 +176,97 @@ export function LandingPage({ courses }: LandingPageProps) {
   const totalSteps = courses.reduce((acc, c) => acc + flattenCourseSteps(c).length, 0);
 
   return (
-    <main id="main-content" className="flex-1 w-full overflow-x-clip">
-      {/* Section 2: Hero */}
-      <section className="relative bg-gradient-to-b from-[#FFF7EC] via-[#FFFBF5] to-white dark:from-[#0d1830] dark:via-[#0b1428] dark:to-[#0b1428] pt-8 pb-14 sm:pt-12 sm:pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] items-center">
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E9B44C]/60 bg-[#FDF6E4] dark:bg-[#1a2c54] px-3.5 py-1.5 text-xs font-extrabold text-[#162E5A] dark:text-[#E9B44C]">
-              <Sparkles className="w-3.5 h-3.5 text-[#C24121] dark:text-[#FF7F5C]" aria-hidden="true" />
-              <span>Platform Praktikum Coding Mahasiswa</span>
-            </div>
+    <main id="main-content" className="flex-1 w-full overflow-x-clip bg-[#FFF9F2] text-[#162E5A]">
+      {/* Songket accent strip directly beneath sticky navbar (matches mockup) */}
+      <div className="songket-divider" aria-hidden="true" />
 
+      {/* Section 2: Warm Peach/Cream Hero */}
+      <section className="relative bg-gradient-to-br from-[#FFF3E2] via-[#FFF0E2] to-[#FFE7DC] pt-10 pb-12 sm:pt-14 sm:pb-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-center">
+          <div className="relative z-10">
             <h1
-              className="mt-4 font-display font-extrabold tracking-tight text-[#162E5A] dark:text-white leading-[1.12] text-balance"
-              style={{ fontSize: "clamp(2.1rem, 1.35rem + 3.2vw, 3.5rem)" }}
+              className="font-display font-extrabold tracking-tight text-[#162E5A] leading-[1.09] text-balance"
+              style={{ fontSize: "clamp(2.2rem, 1.4rem + 3.2vw, 3.6rem)" }}
             >
-              Ngoding dari Nol,{" "}
-              <span className="relative inline-block text-[#162E5A] dark:text-[#FF7F5C]">
-                Dibimbing Sampai Bisa
-                <span
-                  aria-hidden="true"
-                  className="block h-2 w-full rounded-full bg-[#FF7F5C]/55 -mt-1.5"
-                />
-              </span>
+              Ngoding dari Nol,
+              <br />
+              <span className="text-[#C24E2E]">Dibimbing Sampai Bisa</span>
             </h1>
 
-            <p className="mt-5 text-base sm:text-lg text-[var(--body-ink)] dark:text-[#dbe4f7] max-w-xl leading-relaxed text-pretty">
-              Pelajari fondasi <strong>HTML</strong>, <strong>CSS</strong>, dan{" "}
-              <strong>JavaScript</strong> langkah demi langkah dalam bahasa Indonesia. Ketik kode
-              sendiri di browser tanpa copy-paste, dapatkan umpan balik otomatis, dan kumpulkan XP
-              sampai siap masuk ke proyek nyata.
+            <p className="mt-5 text-base sm:text-lg text-[#3c4c6e] max-w-xl leading-relaxed text-pretty">
+              Belajar <strong>HTML</strong>, <strong>CSS</strong>, dan <strong>JavaScript</strong>{" "}
+              langkah demi langkah dalam bahasa Indonesia. Baca materi singkat, langsung praktik di
+              browser tanpa copy-paste, dan dapatkan pemeriksaan otomatis — tanpa takut salah.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <Link
                 href="/register"
-                className="min-h-12 px-6 py-3 rounded-2xl bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm sm:text-base shadow-md inline-flex items-center gap-2 transition-colors"
+                className="min-h-12 px-7 py-3 rounded-full bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm sm:text-base shadow-md inline-flex items-center gap-2 transition-colors"
               >
                 Mulai Belajar
                 <ArrowRight className="w-4.5 h-4.5" aria-hidden="true" />
               </Link>
               <a
                 href="#kursus"
-                className="min-h-12 px-6 py-3 rounded-2xl border-2 border-[#162E5A]/25 dark:border-white/25 bg-white/80 dark:bg-[#132140] hover:border-[#162E5A] text-[#162E5A] dark:text-white font-extrabold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
+                className="min-h-12 px-7 py-3 rounded-full border-2 border-[#162E5A] bg-white hover:bg-[#FFF9F2] text-[#162E5A] font-extrabold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
               >
                 Lihat Kursus
               </a>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-bold text-[#162E5A]/80 dark:text-[#dbe4f7]">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#C24121] dark:text-[#FF7F5C]" aria-hidden="true" />
-                Gratis untuk kelas terdaftar
+            <div className="mt-7 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-bold text-[#162E5A]">
+              <span className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-[0_3px_10px_rgba(22,46,90,0.08)]">
+                <GraduationCap className="w-4 h-4 text-[#C24E2E]" aria-hidden="true" />
+                Universitas Universal Batam
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#C24121] dark:text-[#FF7F5C]" aria-hidden="true" />
-                Langsung jalan tanpa instalasi
+              <span className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-[0_3px_10px_rgba(22,46,90,0.08)]">
+                <Sparkles className="w-4 h-4 text-[#b57a0d]" aria-hidden="true" />
+                XP &amp; Naik Level
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#C24121] dark:text-[#FF7F5C]" aria-hidden="true" />
-                Sandbox server Piston untuk JS
+              <span className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-[0_3px_10px_rgba(22,46,90,0.08)]">
+                <Award className="w-4 h-4 text-[#C24E2E]" aria-hidden="true" />
+                Ditemani Yoti &amp; Kukuk
               </span>
             </div>
           </div>
 
-          {/* Hero visual with Yoti */}
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="relative rounded-[2rem] bg-gradient-to-br from-[#FFF1DF] via-[#FFF9F2] to-white dark:from-[#162E5A] dark:to-[#112042] border border-[#E9B44C]/45 p-6 sm:p-8 shadow-xl overflow-hidden">
-              <AwanLaratBackdrop />
+          {/* Hero visual: Yoti standing cleanly on warm cream/peach without dark box */}
+          <div className="relative mx-auto w-full max-w-md flex justify-center items-center py-2">
+            <AwanLaratBackdrop />
 
-              {/* Floating code-bracket decoration */}
-              <div
-                aria-hidden="true"
-                className="absolute top-5 left-5 z-10 inline-flex items-center gap-2 rounded-2xl bg-[#162E5A] text-white px-3.5 py-2 shadow-lg border border-[#E9B44C]/40"
-              >
-                <span className="font-mono text-xs font-extrabold text-[#FF7F5C]">&lt;/&gt;</span>
-                <span className="text-xs font-bold">Ketik Langsung</span>
-              </div>
-
-              {/* Floating XP badge decoration */}
-              <div
-                aria-hidden="true"
-                className="absolute bottom-6 right-5 z-10 inline-flex items-center gap-1.5 rounded-2xl bg-white dark:bg-[#0f1b35] text-[#162E5A] dark:text-white px-3.5 py-2 shadow-lg border border-[#FF7F5C]/50"
-              >
-                <Sparkles className="w-4 h-4 text-[#E9B44C]" />
-                <span className="text-xs font-extrabold">+30 XP · Naik Level</span>
-              </div>
-
-              <div className="relative z-0 flex justify-center pt-6 pb-2">
-                <img
-                  src="/assets/yoti-halo.webp"
-                  srcSet="/assets/yoti-halo-200.webp 200w, /assets/yoti-halo-400.webp 400w, /assets/yoti-halo-800.webp 800w"
-                  sizes="(max-width: 768px) 240px, 320px"
-                  alt="Yoti, maskot YTCode Edu berbaju teluk belanga navy dengan tanjak dan samping songket emas, melambaikan tangan menyapa mahasiswa"
-                  width={453}
-                  height={736}
-                  fetchPriority="high"
-                  className="w-56 sm:w-68 h-auto drop-shadow-[0_18px_24px_rgba(22,46,90,0.18)]"
-                />
-              </div>
+            <div
+              aria-hidden="true"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white text-[#162E5A] px-3.5 py-2 shadow-md border border-[#E9B44C]/45 absolute top-6 left-2 z-10"
+            >
+              <span className="font-mono text-xs font-extrabold text-[#C24E2E]">&lt;/&gt;</span>
+              <span className="text-xs font-extrabold">Ketik Langsung</span>
             </div>
+
+            <div
+              aria-hidden="true"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#162E5A] text-white px-3.5 py-2 shadow-md absolute bottom-8 right-2 z-10"
+            >
+              <Sparkles className="w-4 h-4 text-[#E9B44C]" />
+              <span className="text-xs font-extrabold">+30 XP · Naik Level</span>
+            </div>
+
+            <img
+              src="/assets/yoti-halo.webp"
+              srcSet="/assets/yoti-halo-200.webp 200w, /assets/yoti-halo-400.webp 400w, /assets/yoti-halo-800.webp 800w"
+              sizes="(max-width: 768px) 250px, 340px"
+              alt="Yoti, maskot YTCode Edu berbaju teluk belanga navy dengan tanjak dan samping songket emas, melambaikan tangan menyapa mahasiswa"
+              width={453}
+              height={736}
+              fetchPriority="high"
+              className="relative z-0 w-60 sm:w-76 h-auto drop-shadow-[0_18px_24px_rgba(22,46,90,0.18)]"
+            />
           </div>
         </div>
       </section>
 
-      {/* Section 3: Trust Strip + Songket Pattern Divider */}
-      <div className="songket-divider" aria-hidden="true" />
-      <section aria-label="Statistik penggunaan platform" className="bg-[#162E5A] text-white py-8">
+      {/* Section 3: Navy Trust Strip */}
+      <section aria-label="Statistik penggunaan platform" className="bg-[#162E5A] text-white py-7">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="flex items-center gap-3">
             <span className="w-11 h-11 rounded-2xl bg-[#FF7F5C] text-[#162E5A] grid place-items-center shrink-0">
@@ -298,51 +282,50 @@ export function LandingPage({ courses }: LandingPageProps) {
             </div>
           </div>
 
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5">
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3">
-              <dt className="text-xs font-semibold text-[#dbe5ff]">Kursus Inti</dt>
-              <dd className="font-display text-xl sm:text-2xl font-extrabold text-[#E9B44C]">
-                {totalCourses} Kursus
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-8 text-center">
+            <div>
+              <dd className="font-display text-2xl sm:text-3xl font-extrabold text-[#E9B44C]">
+                {totalCourses}
               </dd>
+              <dt className="text-xs sm:text-sm font-semibold text-[#dbe5ff]">Kursus</dt>
             </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3">
-              <dt className="text-xs font-semibold text-[#dbe5ff]">Kurikulum Aktif</dt>
-              <dd className="font-display text-xl sm:text-2xl font-extrabold text-[#FF7F5C]">
-                {totalSteps}+ Langkah
+            <div>
+              <dd className="font-display text-2xl sm:text-3xl font-extrabold text-[#E9B44C]">
+                {totalSteps}+
               </dd>
+              <dt className="text-xs sm:text-sm font-semibold text-[#dbe5ff]">Langkah Latihan</dt>
             </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3">
-              <dt className="text-xs font-semibold text-[#dbe5ff]">Evaluasi Akhir</dt>
-              <dd className="font-display text-xl sm:text-2xl font-extrabold text-white">
-                Ujian 20 Soal
+            <div>
+              <dd className="font-display text-2xl sm:text-3xl font-extrabold text-[#E9B44C]">
+                20
               </dd>
+              <dt className="text-xs sm:text-sm font-semibold text-[#dbe5ff]">Soal Ujian Akhir</dt>
             </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3">
-              <dt className="text-xs font-semibold text-[#dbe5ff]">Akademik</dt>
-              <dd className="font-display text-xl sm:text-2xl font-extrabold text-[#E9B44C]">
-                Pantauan Dosen
+            <div>
+              <dd className="font-display text-2xl sm:text-3xl font-extrabold text-[#E9B44C]">
+                100%
               </dd>
+              <dt className="text-xs sm:text-sm font-semibold text-[#dbe5ff]">Terpantau Dosen</dt>
             </div>
           </dl>
         </div>
       </section>
-      <div className="songket-divider" aria-hidden="true" />
 
-      {/* Section 4: Kenapa YTCode Edu */}
-      <section id="fitur" className="py-14 sm:py-20 bg-white dark:bg-[#0b1428]">
+      {/* Section 4: Kenapa YTCode Edu (#FFF9F2 cream canvas + crisp #FFFFFF cards) */}
+      <section id="fitur" className="py-14 sm:py-20 bg-[#FFF9F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24121] dark:text-[#FF7F5C]">
-              Kenapa YTCode Edu
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
+              Kenapa YTCode Edu?
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] dark:text-white tracking-tight text-balance"
-              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem)" }}
+              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Dirancang Supaya Mahasiswa Benar-Benar Paham, Bukan Sekadar Copy-Paste
             </h2>
-            <p className="mt-3 text-base text-[var(--muted)] leading-relaxed">
-              Setiap fitur dibangun dari kebutuhan nyata kelas pemrograman dasar: latihan singkat yang konsisten, umpan balik cepat, dan visibilitas penuh bagi dosen.
+            <p className="mt-3 text-base text-[#3c4c6e] leading-relaxed">
+              Materi pendek, praktik langsung di editor anti tempel, dan umpan balik otomatis yang jelas di setiap langkah.
             </p>
           </div>
 
@@ -352,19 +335,15 @@ export function LandingPage({ courses }: LandingPageProps) {
               return (
                 <article
                   key={feat.title}
-                  className="rounded-3xl bg-[#FFFBF5] dark:bg-[#132140] border border-[var(--line)] p-6 shadow-sm hover:shadow-md transition-shadow"
+                  className="rounded-[22px] bg-white border border-[#edf1f7] p-7 shadow-[0_8px_26px_rgba(22,46,90,0.08)]"
                 >
-                  <span
-                    className={`w-12 h-12 rounded-2xl grid place-items-center ${feat.tone}`}
-                  >
+                  <span className={`w-12 h-12 rounded-2xl grid place-items-center ${feat.tone}`}>
                     <Icon className="w-6 h-6" aria-hidden="true" />
                   </span>
-                  <h3 className="mt-4 font-display text-lg font-extrabold text-[#162E5A] dark:text-white">
+                  <h3 className="mt-4 font-display text-lg font-extrabold text-[#162E5A]">
                     {feat.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[var(--body-ink)] dark:text-[#dbe4f7] leading-relaxed">
-                    {feat.desc}
-                  </p>
+                  <p className="mt-2 text-sm text-[#3c4c6e] leading-relaxed">{feat.desc}</p>
                 </article>
               );
             })}
@@ -372,41 +351,32 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 5: Course Cards */}
-      <section id="kursus" className="py-14 sm:py-20 bg-[#FFF7EC] dark:bg-[#101c36] border-y border-[var(--line)]">
+      {/* Section 5: Course Cards (Crisp #FFFFFF section) */}
+      <section id="kursus" className="py-14 sm:py-20 bg-white border-y border-[#edf1f7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24121] dark:text-[#FF7F5C]">
-                Jalur Belajar Terstruktur
-              </span>
-              <h2
-                className="mt-2 font-display font-extrabold text-[#162E5A] dark:text-white tracking-tight text-balance"
-                style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem)" }}
-              >
-                Tiga Kursus Inti Fondasi Web &amp; Logika
-              </h2>
-              <p className="mt-2 text-base text-[var(--muted)]">
-                Mulai dari struktur halaman HTML5, tata letak CSS3, hingga logika JavaScript untuk bekal React dan React Native.
-              </p>
-            </div>
-            <Link
-              href="/register"
-              className="self-start md:self-auto min-h-11 px-5 py-2.5 rounded-2xl bg-[#162E5A] text-white font-extrabold text-sm inline-flex items-center gap-2 hover:opacity-95"
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
+              Kursus yang Tersedia
+            </span>
+            <h2
+              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
-              Daftar Kelas Sekarang
-              <ArrowRight className="w-4 h-4 text-[#E9B44C]" aria-hidden="true" />
-            </Link>
+              Tiga Fondasi Web &amp; Logika Sebelum Masuk Proyek Nyata
+            </h2>
+            <p className="mt-2 text-base text-[#3c4c6e]">
+              Berurutan dari HTML5, CSS3, hingga JavaScript dengan sandbox server Piston.
+            </p>
           </div>
 
-          <div className="mt-9 grid gap-6 md:grid-cols-3">
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
             {courses.map((course, index) => {
               const meta = COURSE_META[course.id] ?? {
                 icon: Layers,
                 levelBadge: course.levelLabel,
                 barWidth: "70%",
                 accentHex: "#FF7F5C",
-                softBg: "bg-[#EEF2FA] text-[#162E5A]",
+                softBg: "bg-[#FFE7DC] text-[#c24e2e]",
               };
               const Icon = meta.icon;
               const stepsCount = flattenCourseSteps(course).length;
@@ -414,24 +384,24 @@ export function LandingPage({ courses }: LandingPageProps) {
               return (
                 <article
                   key={course.id}
-                  className="flex flex-col rounded-3xl bg-white dark:bg-[#132140] border border-[var(--line)] p-6 shadow-sm hover:shadow-lg transition-shadow"
+                  className="flex flex-col rounded-[22px] bg-[#FFF9F2] border border-[#f2e8da] p-7 shadow-[0_8px_26px_rgba(22,46,90,0.06)]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className={`w-12 h-12 rounded-2xl grid place-items-center shrink-0 ${meta.softBg}`}>
                       <Icon className="w-6 h-6" aria-hidden="true" />
                     </span>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FDF6E4] dark:bg-[#1a2c54] border border-[#E9B44C]/50 text-xs font-extrabold text-[#162E5A] dark:text-[#E9B44C]">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FFE7DC] text-[#c24e2e] text-xs font-extrabold">
                       {meta.levelBadge}
                     </span>
                   </div>
 
-                  <div className="mt-4 text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
+                  <div className="mt-4 text-xs font-extrabold uppercase tracking-wider text-[#4b5d82]">
                     Kursus {index + 1} · {course.estimatedMeetings}
                   </div>
-                  <h3 className="mt-1 font-display text-xl font-extrabold text-[#162E5A] dark:text-white">
+                  <h3 className="mt-1 font-display text-xl font-extrabold text-[#162E5A]">
                     {course.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[var(--body-ink)] dark:text-[#dbe4f7] flex-1 leading-relaxed">
+                  <p className="mt-2 text-sm text-[#3c4c6e] flex-1 leading-relaxed">
                     {course.description}
                   </p>
 
@@ -439,21 +409,20 @@ export function LandingPage({ courses }: LandingPageProps) {
                     {course.topics.map((topic) => (
                       <span
                         key={topic}
-                        className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FFF7EC] dark:bg-[#1a2c54] border border-[var(--line)] text-[#162E5A] dark:text-[#dbe4f7]"
+                        className="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-[#e2e8f2] text-[#162E5A]"
                       >
                         {topic}
                       </span>
                     ))}
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-[var(--line)]">
-                    <div className="flex items-center justify-between text-xs font-extrabold text-[#162E5A] dark:text-white mb-2">
+                  <div className="mt-5 pt-4 border-t border-[#e8dfd2]">
+                    <div className="flex items-center justify-between text-xs font-extrabold text-[#162E5A] mb-2">
                       <span>{course.lessons.length} Pelajaran</span>
                       <span>{stepsCount} Langkah + Ujian Akhir</span>
                     </div>
-                    {/* Decorative curriculum progress bar */}
                     <div
-                      className="h-2.5 rounded-full bg-[#EEF2FA] dark:bg-[#1a2c54] overflow-hidden"
+                      className="h-2.5 rounded-full bg-white border border-[#e2e8f2] overflow-hidden"
                       aria-hidden="true"
                     >
                       <div
@@ -464,10 +433,10 @@ export function LandingPage({ courses }: LandingPageProps) {
 
                     <Link
                       href="/register"
-                      className="mt-5 w-full min-h-11 rounded-2xl bg-[#FFF7EC] dark:bg-[#1a2c54] hover:bg-[#FF7F5C] text-[#162E5A] dark:text-white hover:text-[#162E5A] border border-[#162E5A]/15 font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                      className="mt-5 w-full min-h-11 rounded-full bg-[#162E5A] hover:bg-[#1f3d73] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                     >
                       Pelajari {course.badgeText}
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      <ArrowRight className="w-4 h-4 text-[#FF7F5C]" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>
@@ -477,16 +446,16 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 6: Cara Kerja (3 steps + Yoti thinking) */}
-      <section id="cara-kerja" className="py-14 sm:py-20 bg-white dark:bg-[#0b1428]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] items-center">
+      {/* Section 6: Cara Kerja (#FFF9F2 cream background + salmon step numbers + Yoti thinking) */}
+      <section id="cara-kerja" className="py-14 sm:py-20 bg-[#FFF9F2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-center">
           <div>
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24121] dark:text-[#FF7F5C]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
               Cara Kerja
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] dark:text-white tracking-tight text-balance"
-              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem)" }}
+              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Tiga Langkah Praktikum dari Awal Semester Sampai Lulus
             </h2>
@@ -495,90 +464,78 @@ export function LandingPage({ courses }: LandingPageProps) {
               {HOW_IT_WORKS.map((item) => (
                 <li
                   key={item.step}
-                  className="flex items-start gap-4 rounded-3xl bg-[#FFFBF5] dark:bg-[#132140] border border-[var(--line)] p-5 shadow-sm"
+                  className="flex items-start gap-4 rounded-[22px] bg-white border border-[#edf1f7] p-5 shadow-[0_8px_26px_rgba(22,46,90,0.06)]"
                 >
-                  <span className="w-12 h-12 rounded-2xl bg-[#162E5A] text-[#E9B44C] font-display font-extrabold text-lg grid place-items-center shrink-0">
+                  <span className="w-11 h-11 rounded-full bg-[#FF7F5C] text-[#162E5A] font-display font-extrabold text-lg grid place-items-center shrink-0">
                     {item.step}
                   </span>
                   <div>
-                    <h3 className="font-display text-lg font-extrabold text-[#162E5A] dark:text-white">
+                    <h3 className="font-display text-lg font-extrabold text-[#162E5A]">
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-sm text-[var(--body-ink)] dark:text-[#dbe4f7] leading-relaxed">
-                      {item.desc}
-                    </p>
+                    <p className="mt-1 text-sm text-[#3c4c6e] leading-relaxed">{item.desc}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
 
-          <div className="mx-auto w-full max-w-sm lg:max-w-md">
-            <div className="rounded-[2rem] bg-gradient-to-b from-[#FFF7EC] to-[#FDF1DE] dark:from-[#162E5A] dark:to-[#101c36] border border-[#E9B44C]/50 shadow-lg overflow-hidden">
-              <div className="px-6 pt-7 pb-3 flex justify-center">
-                <img
-                  src="/assets/yoti-berpikir.webp"
-                  srcSet="/assets/yoti-berpikir-200.webp 200w, /assets/yoti-berpikir-400.webp 400w, /assets/yoti-berpikir-800.webp 800w"
-                  sizes="(max-width: 768px) 220px, 280px"
-                  alt="Yoti sedang berpikir sambil memegang laptop bertanda kurung sudut kode"
-                  width={420}
-                  height={724}
-                  loading="lazy"
-                  className="w-56 sm:w-64 h-auto [clip-path:inset(0_4%_0_4%)] drop-shadow-[0_14px_20px_rgba(22,46,90,0.16)]"
-                />
-              </div>
-              <div className="px-6 pb-4 text-center">
-                <p className="text-sm font-bold text-[#162E5A] dark:text-white">
-                  &ldquo;Salah ketik itu biasa — baca petunjuknya, perbaiki kodenya, dan ulangi sampai lulus!&rdquo;
-                </p>
-              </div>
-              <div className="pucuk-rebung-trim" aria-hidden="true" />
-            </div>
+          <div className="mx-auto w-full max-w-sm lg:max-w-md flex flex-col items-center">
+            <img
+              src="/assets/yoti-berpikir.webp"
+              srcSet="/assets/yoti-berpikir-200.webp 200w, /assets/yoti-berpikir-400.webp 400w, /assets/yoti-berpikir-800.webp 800w"
+              sizes="(max-width: 768px) 220px, 300px"
+              alt="Yoti sedang berpikir sambil memegang laptop bertanda kurung sudut kode"
+              width={420}
+              height={724}
+              loading="lazy"
+              className="w-56 sm:w-72 h-auto [clip-path:inset(0_4%_0_4%)] drop-shadow-[0_14px_20px_rgba(22,46,90,0.16)]"
+            />
+            <p className="mt-3 rounded-2xl bg-white border border-[#E9B44C]/45 px-5 py-3 text-center text-sm font-bold text-[#162E5A] shadow-sm max-w-sm">
+              &ldquo;Salah ketik itu biasa — baca petunjuknya, perbaiki kodenya, dan ulangi sampai lulus!&rdquo;
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Section 7: Untuk Dosen + Dashboard Mockup */}
-      <section
-        id="untuk-dosen"
-        className="py-14 sm:py-20 bg-[#FFF7EC] dark:bg-[#101c36] border-y border-[var(--line)]"
-      >
+      {/* Section 7: Untuk Dosen (Crisp #FFFFFF section + bright Dashboard Mockup) */}
+      <section id="untuk-dosen" className="py-14 sm:py-20 bg-white border-y border-[#edf1f7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-10 lg:grid-cols-[0.95fr_1.05fr] items-center">
           <div>
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24121] dark:text-[#FF7F5C]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
               Untuk Dosen Pengampu
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] dark:text-white tracking-tight text-balance"
-              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem)" }}
+              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
-              Pantau Kelas, Nilai, dan Titik Sulit Mahasiswa Tanpa Cek Satu per Satu
+              Pantau Kelas, Nilai, dan Titik Sulit Mahasiswa dalam Satu Dashboard
             </h2>
-            <p className="mt-3 text-base text-[var(--body-ink)] dark:text-[#dbe4f7] leading-relaxed">
+            <p className="mt-3 text-base text-[#3c4c6e] leading-relaxed">
               Setiap kelas dilengkapi kode pendaftaran terkendali dan persetujuan dosen. Setelah kelas berjalan, Anda bisa langsung membaca progres riil seluruh mahasiswa.
             </p>
 
-            <ul className="mt-6 space-y-3.5 text-sm font-semibold text-[#162E5A] dark:text-[#eef3ff]">
+            <ul className="mt-6 space-y-3.5 text-sm font-semibold text-[#162E5A]">
               <li className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#1a2c54] border border-[var(--line)] grid place-items-center shrink-0 text-[#C24121] dark:text-[#FF7F5C]">
+                <span className="w-8 h-8 rounded-xl bg-[#FFE7DC] grid place-items-center shrink-0 text-[#c24e2e]">
                   <Users className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>Pantau progres per mahasiswa &amp; penanda mahasiswa berisiko tertinggal.</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#1a2c54] border border-[var(--line)] grid place-items-center shrink-0 text-[#162E5A] dark:text-[#E9B44C]">
+                <span className="w-8 h-8 rounded-xl bg-[#EEF2FA] grid place-items-center shrink-0 text-[#162E5A]">
                   <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>Buku nilai (gradebook) per kursus dan ekspor CSV siap olah untuk penilaian kampus.</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#1a2c54] border border-[var(--line)] grid place-items-center shrink-0 text-[#9A6506] dark:text-[#E9B44C]">
+                <span className="w-8 h-8 rounded-xl bg-[#FFF3DC] grid place-items-center shrink-0 text-[#9A6506]">
                   <BarChart3 className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>Analitik per langkah: lihat soal mana yang paling banyak percobaan &amp; butuh petunjuk.</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#1a2c54] border border-[var(--line)] grid place-items-center shrink-0 text-[#C24121] dark:text-[#FF7F5C]">
+                <span className="w-8 h-8 rounded-xl bg-[#FFE7DC] grid place-items-center shrink-0 text-[#c24e2e]">
                   <Bell className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>Pengumuman kelas, tenggat tugas per kursus, dan catatan umpan balik dosen.</span>
@@ -588,7 +545,7 @@ export function LandingPage({ courses }: LandingPageProps) {
             <div className="mt-7">
               <Link
                 href="/login"
-                className="min-h-11 px-5 py-2.5 rounded-2xl bg-[#162E5A] text-white font-extrabold text-sm inline-flex items-center gap-2 hover:opacity-95"
+                className="min-h-11 px-6 py-2.5 rounded-full bg-[#162E5A] hover:bg-[#1f3d73] text-white font-extrabold text-sm inline-flex items-center gap-2 transition-colors"
               >
                 Masuk ke Portal Dosen
                 <ArrowRight className="w-4 h-4 text-[#E9B44C]" aria-hidden="true" />
@@ -596,12 +553,12 @@ export function LandingPage({ courses }: LandingPageProps) {
             </div>
           </div>
 
-          {/* Dashboard preview mockup */}
+          {/* Crisp light-framed Dashboard Mockup with navy header bar */}
           <div
             aria-label="Pratinjau antarmuka dashboard dosen"
-            className="rounded-[2rem] bg-[#162E5A] text-white p-5 sm:p-7 shadow-2xl border border-[#2c4a82]"
+            className="rounded-[26px] bg-[#FFF9F2] border border-[#e6decb] shadow-[0_14px_34px_rgba(22,46,90,0.12)] overflow-hidden"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/15">
+            <div className="bg-[#162E5A] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FF7F5C]" aria-hidden="true" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#E9B44C]" aria-hidden="true" />
@@ -610,74 +567,76 @@ export function LandingPage({ courses }: LandingPageProps) {
                   Dashboard Dosen · Kelas RPL-1A
                 </span>
               </div>
-              <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-[#E9B44C]">
+              <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold text-[#E9B44C]">
                 Ekspor Gradebook CSV
               </span>
             </div>
 
-            <div className="mt-5 grid grid-cols-3 gap-3">
-              <div className="rounded-2xl bg-white/10 p-3.5">
-                <div className="text-[11px] text-[#c7d6fa]">Mahasiswa Aktif</div>
-                <div className="mt-1 font-display text-xl font-extrabold">32</div>
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-2xl bg-white border border-[#e8edf5] p-3.5 shadow-xs">
+                  <div className="text-[11px] font-bold text-[#4b5d82]">Mahasiswa Aktif</div>
+                  <div className="mt-1 font-display text-xl font-extrabold text-[#162E5A]">32</div>
+                </div>
+                <div className="rounded-2xl bg-white border border-[#e8edf5] p-3.5 shadow-xs">
+                  <div className="text-[11px] font-bold text-[#4b5d82]">Rata-rata Tuntas</div>
+                  <div className="mt-1 font-display text-xl font-extrabold text-[#9A6506]">84%</div>
+                </div>
+                <div className="rounded-2xl bg-[#FFE7DC] border border-[#FF7F5C]/40 p-3.5">
+                  <div className="text-[11px] font-bold text-[#c24e2e]">Perlu Perhatian</div>
+                  <div className="mt-1 font-display text-xl font-extrabold text-[#c24e2e]">3 Mhs</div>
+                </div>
               </div>
-              <div className="rounded-2xl bg-white/10 p-3.5">
-                <div className="text-[11px] text-[#c7d6fa]">Rata-rata Tuntas</div>
-                <div className="mt-1 font-display text-xl font-extrabold text-[#E9B44C]">84%</div>
-              </div>
-              <div className="rounded-2xl bg-[#FF7F5C]/20 border border-[#FF7F5C]/45 p-3.5">
-                <div className="text-[11px] text-[#ffd4c7]">Perlu Perhatian</div>
-                <div className="mt-1 font-display text-xl font-extrabold text-[#FF7F5C]">3 Mhs</div>
-              </div>
-            </div>
 
-            {/* Mockup Gradebook rows */}
-            <div className="mt-5 rounded-2xl bg-white text-[#162E5A] p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs font-extrabold border-b border-[#e5ebf5] pb-2">
-                <span>Ringkasan Buku Nilai</span>
-                <span className="text-[#4b5d82]">HTML · CSS · JS · Ujian</span>
+              <div className="rounded-2xl bg-white border border-[#e8edf5] p-4 space-y-3 shadow-xs">
+                <div className="flex items-center justify-between text-xs font-extrabold border-b border-[#eef2fa] pb-2 text-[#162E5A]">
+                  <span>Ringkasan Buku Nilai</span>
+                  <span className="text-[#4b5d82]">HTML · CSS · JS · Ujian</span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-extrabold text-[#162E5A]">Sari Dewi</div>
+                    <div className="text-[#4b5d82]">20250101 · 540 XP</div>
+                  </div>
+                  <div className="flex items-center gap-2 font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#EEF2FA] text-[#162E5A]">100%</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF3DC] text-[#9A6506]">
+                      Ujian 90
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-xs border-t border-[#eef2fa] pt-2.5">
+                  <div>
+                    <div className="font-extrabold text-[#162E5A]">Budi Pratama</div>
+                    <div className="text-[#4b5d82]">20250104 · 360 XP</div>
+                  </div>
+                  <div className="flex items-center gap-2 font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#FFE7DC] text-[#c24e2e]">72%</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FA] text-[#162E5A]">
+                      Siap Ujian
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center justify-between text-xs">
-                <div>
-                  <div className="font-extrabold">Sari Dewi</div>
-                  <div className="text-[#4b5d82]">20250101 · 540 XP</div>
-                </div>
-                <div className="flex items-center gap-2 font-bold">
-                  <span className="px-2 py-0.5 rounded-full bg-[#EEF2FA]">100%</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FDF6E4] text-[#9A6506]">
-                    Ujian 90
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between text-xs border-t border-[#eef2fa] pt-2.5">
-                <div>
-                  <div className="font-extrabold">Budi Pratama</div>
-                  <div className="text-[#4b5d82]">20250104 · 360 XP</div>
-                </div>
-                <div className="flex items-center gap-2 font-bold">
-                  <span className="px-2 py-0.5 rounded-full bg-[#FFF1EA] text-[#C24121]">72%</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FA]">Siap Ujian</span>
-                </div>
-              </div>
-            </div>
 
-            {/* Mockup Step Analytics & Deadlines */}
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 text-xs">
-              <div className="rounded-2xl bg-white/10 p-3.5">
-                <div className="font-bold text-[#E9B44C] flex items-center gap-1.5">
-                  <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-                  Langkah Paling Menantang
+              <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                <div className="rounded-2xl bg-white border border-[#e8edf5] p-3.5 shadow-xs">
+                  <div className="font-extrabold text-[#9A6506] flex items-center gap-1.5">
+                    <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Langkah Paling Menantang
+                  </div>
+                  <div className="mt-1 font-semibold text-[#162E5A]">
+                    JS · Spread &amp; Immutability (rata-rata 3,2x uji)
+                  </div>
                 </div>
-                <div className="mt-1.5 font-semibold text-white">
-                  JS · Spread &amp; Immutability (rata-rata 3,2x uji)
-                </div>
-              </div>
-              <div className="rounded-2xl bg-white/10 p-3.5">
-                <div className="font-bold text-[#FF7F5C] flex items-center gap-1.5">
-                  <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
-                  Tenggat &amp; Pengumuman
-                </div>
-                <div className="mt-1.5 font-semibold text-white">
-                  Ujian Akhir JS ditutup Minggu, 23:59 WIB
+                <div className="rounded-2xl bg-white border border-[#e8edf5] p-3.5 shadow-xs">
+                  <div className="font-extrabold text-[#c24e2e] flex items-center gap-1.5">
+                    <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
+                    Tenggat &amp; Pengumuman
+                  </div>
+                  <div className="mt-1 font-semibold text-[#162E5A]">
+                    Ujian Akhir JS ditutup Minggu, 23:59 WIB
+                  </div>
                 </div>
               </div>
             </div>
@@ -685,27 +644,26 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 8: Meet the Mascots — Yoti & Kukuk */}
-      <section className="py-14 sm:py-20 bg-white dark:bg-[#0b1428]">
+      {/* Section 8: Meet the Mascots — Yoti & Kukuk (#FFF9F2 cream section + white cards) */}
+      <section className="py-14 sm:py-20 bg-[#FFF9F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24121] dark:text-[#FF7F5C]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
               Kenalan dengan Maskot YTCode Edu
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] dark:text-white tracking-tight text-balance"
-              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem)" }}
+              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Belajar Bareng Yoti, Kalahkan Bug Usilnya Kukuk!
             </h2>
-            <p className="mt-3 text-base text-[var(--muted)]">
-              Pemrograman terasa lebih bersahabat saat setiap error berubah jadi tantangan seru yang bisa dipecahkan.
+            <p className="mt-3 text-base text-[#3c4c6e]">
+              Yoti menemanimu belajar. Kukuk si burung hantu kecil suka menyembunyikan bug di kodemu — tugasmu mengalahkannya.
             </p>
           </div>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            {/* Yoti Card */}
-            <article className="rounded-[2rem] bg-gradient-to-br from-[#FFF7EC] to-white dark:from-[#162E5A] dark:to-[#132140] border border-[#E9B44C]/45 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
+            <article className="rounded-[24px] bg-white border border-[#edf1f7] p-6 sm:p-8 shadow-[0_8px_26px_rgba(22,46,90,0.08)] flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
               <img
                 src="/assets/yoti-semangat.webp"
                 srcSet="/assets/yoti-semangat-200.webp 200w, /assets/yoti-semangat-400.webp 400w, /assets/yoti-semangat-800.webp 800w"
@@ -721,17 +679,16 @@ export function LandingPage({ courses }: LandingPageProps) {
                   <Award className="w-3.5 h-3.5" aria-hidden="true" />
                   Sahabat Belajar · YOTI
                 </span>
-                <h3 className="mt-3 font-display text-2xl font-extrabold text-[#162E5A] dark:text-white">
+                <h3 className="mt-3 font-display text-2xl font-extrabold text-[#162E5A]">
                   Yoti Si Pembimbing Ceria
                 </h3>
-                <p className="mt-2 text-sm text-[var(--body-ink)] dark:text-[#dbe4f7] leading-relaxed">
+                <p className="mt-2 text-sm text-[#3c4c6e] leading-relaxed">
                   Berbaju teluk belanga navy beraksen salmon dan tanjak songket emas, Yoti menemani kamu dari baris <code>console.log</code> pertama hingga merayakan setiap kenaikan level.
                 </p>
               </div>
             </article>
 
-            {/* Kukuk Card */}
-            <article className="rounded-[2rem] bg-gradient-to-br from-[#EEF2FA] to-white dark:from-[#1a2c54] dark:to-[#132140] border border-[#162E5A]/20 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
+            <article className="rounded-[24px] bg-white border border-[#edf1f7] p-6 sm:p-8 shadow-[0_8px_26px_rgba(22,46,90,0.08)] flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
               <img
                 src="/assets/kukuk-jahil.webp"
                 srcSet="/assets/kukuk-jahil-200.webp 200w, /assets/kukuk-jahil-400.webp 400w, /assets/kukuk-jahil-800.webp 800w"
@@ -747,10 +704,10 @@ export function LandingPage({ courses }: LandingPageProps) {
                   <Bug className="w-3.5 h-3.5" aria-hidden="true" />
                   Pengganggu Kode · KUKUK
                 </span>
-                <h3 className="mt-3 font-display text-2xl font-extrabold text-[#162E5A] dark:text-white">
+                <h3 className="mt-3 font-display text-2xl font-extrabold text-[#162E5A]">
                   Kukuk Si Penggoda Bug
                 </h3>
-                <p className="mt-2 text-sm text-[var(--body-ink)] dark:text-[#dbe4f7] leading-relaxed">
+                <p className="mt-2 text-sm text-[#3c4c6e] leading-relaxed">
                   Burung hantu kecil bertanjak ini suka menyembunyikan typo, lupa tanda kutip, atau mutasi array. Begitu tes otomatis lolos, Kukuk langsung pusing dan kabur!
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -762,7 +719,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                     width={450}
                     height={597}
                     loading="lazy"
-                    className="w-12 h-auto rounded-xl bg-white/80 p-1 border border-[var(--line)]"
+                    className="w-12 h-auto rounded-xl bg-[#FFF9F2] p-1 border border-[#e2e8f2]"
                   />
                   <img
                     src="/assets/kukuk-pusing.webp"
@@ -772,7 +729,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                     width={450}
                     height={583}
                     loading="lazy"
-                    className="w-12 h-auto rounded-xl bg-white/80 p-1 border border-[var(--line)]"
+                    className="w-12 h-auto rounded-xl bg-[#FFF9F2] p-1 border border-[#e2e8f2]"
                   />
                   <img
                     src="/assets/kukuk-kabur.webp"
@@ -782,7 +739,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                     width={394}
                     height={556}
                     loading="lazy"
-                    className="w-12 h-auto rounded-xl bg-white/80 p-1 border border-[var(--line)]"
+                    className="w-12 h-auto rounded-xl bg-[#FFF9F2] p-1 border border-[#e2e8f2]"
                   />
                 </div>
               </div>
@@ -791,16 +748,16 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 9: Testimonials / Quotes */}
-      <section className="py-14 sm:py-20 bg-[#FFF7EC] dark:bg-[#101c36] border-t border-[var(--line)]">
+      {/* Section 9: Testimonials (Crisp #FFFFFF section) */}
+      <section className="py-14 sm:py-20 bg-white border-t border-[#edf1f7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24121] dark:text-[#FF7F5C]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
               Cerita dari Kelas
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] dark:text-white tracking-tight text-balance"
-              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem)" }}
+              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Pengalaman Belajar di Universitas Universal Batam
             </h2>
@@ -810,19 +767,19 @@ export function LandingPage({ courses }: LandingPageProps) {
             {TESTIMONIALS.map((item) => (
               <figure
                 key={item.name}
-                className="flex flex-col justify-between rounded-3xl bg-white dark:bg-[#132140] border border-[var(--line)] p-6 shadow-sm"
+                className="flex flex-col justify-between rounded-[22px] bg-[#FFF9F2] border border-[#f2e8da] p-6 shadow-xs"
               >
                 <div>
                   <Quote className="w-7 h-7 text-[#FF7F5C]" aria-hidden="true" />
-                  <blockquote className="mt-3 text-sm sm:text-base text-[var(--body-ink)] dark:text-[#dbe4f7] leading-relaxed">
+                  <blockquote className="mt-3 text-sm sm:text-base text-[#3c4c6e] leading-relaxed">
                     &ldquo;{item.quote}&rdquo;
                   </blockquote>
                 </div>
-                <figcaption className="mt-5 pt-4 border-t border-[var(--line)]">
-                  <div className="font-display font-extrabold text-sm text-[#162E5A] dark:text-white">
+                <figcaption className="mt-5 pt-4 border-t border-[#e8dfd2]">
+                  <div className="font-display font-extrabold text-sm text-[#162E5A]">
                     {item.name}
                   </div>
-                  <div className="text-xs text-[var(--muted)]">{item.role}</div>
+                  <div className="text-xs text-[#4b5d82]">{item.role}</div>
                 </figcaption>
               </figure>
             ))}
@@ -831,9 +788,9 @@ export function LandingPage({ courses }: LandingPageProps) {
       </section>
 
       {/* Section 10: Final CTA Band in Navy with Yoti Celebrating */}
-      <section className="py-14 sm:py-16 bg-white dark:bg-[#0b1428]">
+      <section className="py-14 sm:py-16 bg-[#FFF9F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="relative rounded-[2.25rem] bg-[#162E5A] text-white overflow-hidden shadow-2xl border border-[#2c4a82]">
+          <div className="relative rounded-[28px] bg-[#162E5A] text-white overflow-hidden shadow-xl">
             <div className="pucuk-rebung-trim opacity-80" aria-hidden="true" />
             <div className="px-6 py-10 sm:px-12 sm:py-12 grid gap-8 md:grid-cols-[1.2fr_0.8fr] items-center">
               <div>
@@ -845,22 +802,22 @@ export function LandingPage({ courses }: LandingPageProps) {
                   className="mt-4 font-display font-extrabold tracking-tight text-white text-balance"
                   style={{ fontSize: "clamp(1.85rem, 1.35rem + 2.2vw, 2.8rem)" }}
                 >
-                  Siap mulai ngoding?
+                  Siap Mulai Ngoding?
                 </h2>
                 <p className="mt-3 text-base text-[#dbe5ff] max-w-xl leading-relaxed">
-                  Siapkan kode kelas dari dosen pengampu, buat akun dalam satu menit, dan mulai kerjakan langkah pertama bersama Yoti hari ini.
+                  Minta kode kelas ke dosenmu, buat akun dalam satu menit, lalu mulai langkah pertamamu bersama Yoti hari ini.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3.5">
                   <Link
                     href="/register"
-                    className="min-h-12 px-7 py-3 rounded-2xl bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm sm:text-base shadow-lg inline-flex items-center gap-2 transition-colors"
+                    className="min-h-12 px-7 py-3 rounded-full bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm sm:text-base shadow-lg inline-flex items-center gap-2 transition-colors"
                   >
                     Daftar Sekarang
                     <ArrowRight className="w-4.5 h-4.5" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/login"
-                    className="min-h-12 px-6 py-3 rounded-2xl border border-white/30 text-white hover:bg-white/10 font-bold text-sm sm:text-base inline-flex items-center"
+                    className="min-h-12 px-6 py-3 rounded-full border border-white/30 text-white hover:bg-white/10 font-bold text-sm sm:text-base inline-flex items-center"
                   >
                     Sudah punya akun? Masuk
                   </Link>

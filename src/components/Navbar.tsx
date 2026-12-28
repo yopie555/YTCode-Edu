@@ -108,21 +108,21 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
         ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0f1b35]/95 backdrop-blur border-b border-[var(--line)] text-[#162E5A] dark:text-white shadow-sm">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-[#e5eaf4] text-[#162E5A] shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center gap-3">
         <Link
           href={user?.role === "lecturer" ? "/dosen" : "/"}
-          className="flex items-center gap-2.5 font-display font-extrabold tracking-tight text-lg text-[#162E5A] dark:text-white hover:opacity-90 shrink-0"
+          className="flex items-center gap-2.5 font-display font-extrabold tracking-tight text-lg text-[#162E5A] hover:opacity-90 shrink-0"
         >
           <img
             src="/assets/logo-yt-monogram.png"
             alt=""
-            width={36}
-            height={36}
-            className="w-9 h-9 rounded-full bg-white p-0.5 object-contain shrink-0 ring-1 ring-[#162E5A]/15"
+            width={40}
+            height={40}
+            className="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0"
           />
           <span>
-            YTCode <span className="text-[#C24121] dark:text-[#FF7F5C]">Edu</span>
+            YTCode <span className="text-[#C24E2E]">Edu</span>
           </span>
         </Link>
 
@@ -199,13 +199,13 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
           <div className="hidden md:flex items-center gap-2.5">
             <Link
               href="/login"
-              className="min-h-10 px-4 py-2 rounded-xl border border-[#162E5A]/25 dark:border-white/25 text-sm font-bold text-[#162E5A] dark:text-white hover:bg-[#eef2fa] dark:hover:bg-[#1a2c54] inline-flex items-center"
+              className="min-h-10 px-4 py-2 rounded-full border border-[#162E5A]/25 text-sm font-bold text-[#162E5A] hover:bg-[#FFF3E2] inline-flex items-center transition-colors"
             >
               Masuk
             </Link>
             <Link
               href="/register"
-              className="min-h-10 px-4 py-2 rounded-xl bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] text-sm font-extrabold shadow-sm inline-flex items-center transition-colors"
+              className="min-h-10 px-5 py-2 rounded-full bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] text-sm font-extrabold shadow-sm inline-flex items-center transition-colors"
             >
               Daftar
             </Link>

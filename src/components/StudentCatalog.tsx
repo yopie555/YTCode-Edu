@@ -56,47 +56,47 @@ export function StudentCatalog({
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 w-full">
       {/* Hero */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-[#162E5A] via-[#1b3668] to-[#23437d] text-[#eef3ff] p-6 sm:p-9 shadow-xl overflow-hidden border border-[#2c4a82]">
+      <section className="relative rounded-3xl bg-gradient-to-br from-[#FFF3E2] via-[#FFF0E2] to-[#FFE7DC] text-[#162E5A] p-6 sm:p-9 shadow-md overflow-hidden border border-[#f2dec5]">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_0.95fr_auto] items-center">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9B44C] text-[#162E5A] text-xs font-extrabold tracking-wide uppercase">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE7DC] border border-[#FF7F5C]/45 text-[#c24e2e] text-xs font-extrabold tracking-wide uppercase">
               <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
               Praktik Ketik Langsung · Anti Tempel Kode
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mt-4 leading-[1.15] text-white">
+            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mt-4 leading-[1.15] text-[#162E5A]">
               Kuasai Fondasi Pemrograman{" "}
-              <span className="text-[#FF7F5C]">Selangkah demi Selangkah.</span>
+              <span className="text-[#C24E2E]">Selangkah demi Selangkah.</span>
             </h1>
-            <p className="text-[#dbe5ff] mt-3 max-w-xl text-sm sm:text-base leading-relaxed">
+            <p className="text-[#3c4c6e] mt-3 max-w-xl text-sm sm:text-base leading-relaxed">
               Baca materi singkat, ketik sintaksnya langsung di editor tanpa copy-paste, jalankan di sandbox, dan dapatkan umpan balik otomatis. Semua progresmu tercatat untuk evaluasi dosen.
             </p>
-            <div className="flex flex-wrap gap-2.5 mt-5 text-xs font-semibold text-[#eef3ff]">
-              <span className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full">
-                <Code2 className="w-4 h-4 text-[#E9B44C]" aria-hidden="true" />
+            <div className="flex flex-wrap gap-2.5 mt-5 text-xs font-bold text-[#162E5A]">
+              <span className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full shadow-xs">
+                <Code2 className="w-4 h-4 text-[#C24E2E]" aria-hidden="true" />
                 HTML5 · CSS3 · JavaScript (Piston)
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full">
-                <Lock className="w-4 h-4 text-[#FF7F5C]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full shadow-xs">
+                <Lock className="w-4 h-4 text-[#162E5A]" aria-hidden="true" />
                 Editor Blokir Paste
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full">
-                <ShieldCheck className="w-4 h-4 text-[#E9B44C]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full shadow-xs">
+                <ShieldCheck className="w-4 h-4 text-[#9A6506]" aria-hidden="true" />
                 Uji Output &amp; DOM Otomatis
               </span>
             </div>
           </div>
 
-          <div className="bg-white/10 border border-white/15 rounded-2xl p-5 sm:p-6 backdrop-blur-xs">
+          <div className="bg-white border border-[#e6decb] rounded-2xl p-5 sm:p-6 shadow-sm">
             {user ? (
               user.role === "lecturer" ? (
                 <div>
-                  <h2 className="font-display text-lg font-extrabold text-white">Halo, {user.name}</h2>
-                  <p className="text-sm text-[#dbe5ff] mt-1">
+                  <h2 className="font-display text-lg font-extrabold text-[#162E5A]">Halo, {user.name}</h2>
+                  <p className="text-sm text-[#3c4c6e] mt-1">
                     Anda masuk sebagai <strong>Dosen Pengampu</strong>. Pantau capaian belajar mahasiswa per kelas dan kursus.
                   </p>
                   <Link
                     href="/dosen"
-                    className="mt-4 w-full min-h-11 rounded-xl bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                    className="mt-4 w-full min-h-11 rounded-full bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                   >
                     Buka Dashboard Monitoring Dosen
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -105,55 +105,55 @@ export function StudentCatalog({
               ) : (
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#d1ddf7]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#4b5d82]">
                       Progres Mahasiswa
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#E9B44C]">
+                    <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#9A6506] bg-[#FFF3DC] px-2.5 py-0.5 rounded-full">
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       Tingkat {level.level} · {level.title}
                     </span>
                   </div>
-                  <div className="mt-2 font-display text-xl sm:text-2xl font-extrabold text-white">
+                  <div className="mt-2 font-display text-xl sm:text-2xl font-extrabold text-[#162E5A]">
                     {user.name}
                   </div>
-                  <div className="text-xs text-[#d1ddf7]">
+                  <div className="text-xs text-[#4b5d82]">
                     NIM {user.nim} · Kelas {user.className}
                   </div>
                   <div className="mt-4">
-                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                    <div className="flex justify-between text-xs font-bold mb-1.5 text-[#162E5A]">
                       <span>Ketuntasan Semua Kursus</span>
-                      <span className="text-[#E9B44C]">{overallPercent}%</span>
+                      <span className="text-[#c24e2e]">{overallPercent}%</span>
                     </div>
-                    <div className="h-2.5 rounded-full bg-[#0f2144] overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-[#FFF3E2] border border-[#e6decb] overflow-hidden">
                       <div
                         className="h-full bg-[#FF7F5C] rounded-full transition-all"
                         style={{ width: `${overallPercent}%` }}
                       />
                     </div>
-                    <div className="flex justify-between text-xs text-[#d1ddf7] mt-2">
+                    <div className="flex justify-between text-xs text-[#4b5d82] mt-2">
                       <span>{totalStepsDone}/{totalStepsAll} langkah tuntas</span>
-                      <span className="font-bold text-[#E9B44C]">{totalXp} Total XP</span>
+                      <span className="font-extrabold text-[#162E5A]">{totalXp} Total XP</span>
                     </div>
                   </div>
                 </div>
               )
             ) : (
               <div>
-                <h2 className="font-display text-lg font-extrabold text-white">Mulai Praktikum</h2>
-                <p className="text-sm text-[#dbe5ff] mt-1">
+                <h2 className="font-display text-lg font-extrabold text-[#162E5A]">Mulai Praktikum</h2>
+                <p className="text-sm text-[#3c4c6e] mt-1">
                   Masuk dengan akun mahasiswa untuk menyimpan progres otomatis, atau daftar dengan kode kelas resmi dari dosen.
                 </p>
                 <div className="grid gap-2.5 mt-4">
                   <Link
                     href="/login"
-                    className="w-full min-h-11 rounded-xl bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                    className="w-full min-h-11 rounded-full bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                   >
                     Masuk ke Akun
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/register"
-                    className="w-full min-h-11 rounded-xl border border-white/25 text-white font-bold text-sm inline-flex items-center justify-center hover:bg-white/10"
+                    className="w-full min-h-11 rounded-full border-2 border-[#162E5A] text-[#162E5A] font-bold text-sm inline-flex items-center justify-center hover:bg-[#FFF9F2]"
                   >
                     Daftar dengan Kode Kelas
                   </Link>
@@ -174,7 +174,7 @@ export function StudentCatalog({
               width={160}
               height={260}
               fetchPriority="high"
-              className={`w-36 h-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.3)] ${
+              className={`w-36 h-auto drop-shadow-[0_14px_20px_rgba(22,46,90,0.18)] ${
                 overallPercent === 100
                   ? "[clip-path:inset(0_16%_0_0)] translate-x-[8%]"
                   : "[clip-path:inset(0_0_0_4%)]"

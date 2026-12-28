@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail, Terminal } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -37,12 +37,22 @@ export default function ForgotPasswordPage() {
   return (
     <div className="min-h-dvh flex flex-col justify-center items-center px-4 py-10 bg-[var(--bg)]">
       <div className="w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-2xl shadow-lg p-6 sm:p-8">
-        <div className="flex items-center gap-2.5 mb-6">
-          <span className="w-9 h-9 rounded-xl bg-[var(--navy)] text-[#f7df1e] grid place-items-center shrink-0">
-            <Terminal className="w-5 h-5" aria-hidden="true" />
-          </span>
+        <div className="flex items-center gap-3 mb-6">
+          <Link
+            href="/"
+            className="w-10 h-10 rounded-full bg-white p-0.5 ring-1 ring-[#162E5A]/20 grid place-items-center shrink-0"
+            aria-label="Kembali ke beranda"
+          >
+            <img
+              src="/assets/logo-yt-monogram.png"
+              alt=""
+              width={36}
+              height={36}
+              className="w-9 h-9 object-contain"
+            />
+          </Link>
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight">Lupa Kata Sandi</h1>
+            <h1 className="font-display text-xl font-extrabold tracking-tight">Lupa Kata Sandi</h1>
             <p className="text-xs text-[var(--muted)]">
               Masukkan email kampus untuk mengatur ulang kata sandi Anda
             </p>

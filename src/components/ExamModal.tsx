@@ -333,38 +333,68 @@ export function ExamPanel({
               </div>
 
               {!isLecturer && (
-                <button
-                  type="button"
-                  disabled={
-                    !unlocked ||
-                    loading ||
-                    (status ? status.attemptsUsed >= status.maxAttempts : false)
-                  }
-                  onClick={() => void handleStart()}
-                  className="min-h-11 px-5 rounded-xl bg-[var(--navy)] text-[#f7df1e] font-extrabold text-sm inline-flex items-center gap-2 hover:opacity-95 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                >
-                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                  {status && status.attemptsUsed >= status.maxAttempts
-                    ? "Batas Percobaan Habis"
-                    : status && status.attemptsUsed > 0
-                    ? "Ulangi Ujian (20 Soal)"
-                    : "Mulai Ujian (20 Soal)"}
-                </button>
+                <div className="flex items-center gap-3">
+                  {unlocked && !status?.passed && (
+                    <img
+                      src="/assets/kukuk-jahil-200.webp"
+                      alt="Kukuk menantang mahasiswa di ujian akhir"
+                      width={44}
+                      height={62}
+                      className="hidden sm:block w-11 h-auto [clip-path:inset(0_0_3%_0)] shrink-0"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    disabled={
+                      !unlocked ||
+                      loading ||
+                      (status ? status.attemptsUsed >= status.maxAttempts : false)
+                    }
+                    onClick={() => void handleStart()}
+                    className="min-h-11 px-5 rounded-xl bg-[var(--navy)] text-[#f7df1e] font-extrabold text-sm inline-flex items-center gap-2 hover:opacity-95 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                    {status && status.attemptsUsed >= status.maxAttempts
+                      ? "Batas Percobaan Habis"
+                      : status && status.attemptsUsed > 0
+                      ? "Ulangi Ujian (20 Soal)"
+                      : "Mulai Ujian (20 Soal)"}
+                  </button>
+                </div>
               )}
             </div>
 
             {result && (
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/60 p-5 space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     {result.passed ? (
-                      <CheckCircle2 className="w-6 h-6 text-emerald-600" aria-hidden="true" />
+                      <img
+                        src="/assets/yoti-yes-200.webp"
+                        alt="Yoti merayakan kelulusan ujian akhir"
+                        width={48}
+                        height={73}
+                        className="w-12 h-auto shrink-0 [clip-path:inset(0_16%_0_0)] translate-x-[8%]"
+                      />
                     ) : (
-                      <XCircle className="w-6 h-6 text-red-600" aria-hidden="true" />
+                      <img
+                        src="/assets/kukuk-bingung-200.webp"
+                        alt="Kukuk menunggu percobaan ujian berikutnya"
+                        width={48}
+                        height={64}
+                        className="w-12 h-auto shrink-0"
+                      />
                     )}
                     <div>
-                      <div className="font-extrabold text-lg">
-                        Skor Anda: {result.score}% ({result.correctCount}/{result.totalQuestions} benar)
+                      <div className="font-extrabold text-lg flex items-center gap-2">
+                        {result.passed ? (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <XCircle className="w-5 h-5 text-red-600 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>
+                          Skor Anda: {result.score}% ({result.correctCount}/{result.totalQuestions} benar)
+                        </span>
                       </div>
                       <div className="text-xs text-[var(--muted)]">
                         {result.passed

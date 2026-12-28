@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Eye, EyeOff, KeyRound, Terminal } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, KeyRound } from "lucide-react";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -48,12 +48,22 @@ function ResetPasswordForm() {
 
   return (
     <div className="w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-2xl shadow-lg p-6 sm:p-8">
-      <div className="flex items-center gap-2.5 mb-6">
-        <span className="w-9 h-9 rounded-xl bg-[var(--navy)] text-[#f7df1e] grid place-items-center shrink-0">
-          <Terminal className="w-5 h-5" aria-hidden="true" />
-        </span>
+      <div className="flex items-center gap-3 mb-6">
+        <Link
+          href="/"
+          className="w-10 h-10 rounded-full bg-white p-0.5 ring-1 ring-[#162E5A]/20 grid place-items-center shrink-0"
+          aria-label="Kembali ke beranda"
+        >
+          <img
+            src="/assets/logo-yt-monogram.png"
+            alt=""
+            width={36}
+            height={36}
+            className="w-9 h-9 object-contain"
+          />
+        </Link>
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight">Buat Kata Sandi Baru</h1>
+          <h1 className="font-display text-xl font-extrabold tracking-tight">Buat Kata Sandi Baru</h1>
           <p className="text-xs text-[var(--muted)]">Minimal 8 karakter dengan konfirmasi</p>
         </div>
       </div>

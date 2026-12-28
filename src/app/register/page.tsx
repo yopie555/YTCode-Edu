@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Eye, EyeOff, GraduationCap, Terminal } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, GraduationCap } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -76,20 +76,35 @@ export default function RegisterPage() {
   return (
     <div className="min-h-dvh flex flex-col justify-center items-center px-4 py-10 bg-[var(--bg)]">
       <div className="w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-2xl shadow-lg p-6 sm:p-8">
-        <div className="flex items-center gap-2.5 mb-6">
-          <Link
-            href="/"
-            className="w-9 h-9 rounded-xl bg-[var(--navy)] text-[#f7df1e] grid place-items-center shrink-0"
-            aria-label="Kembali ke beranda"
-          >
-            <Terminal className="w-5 h-5" aria-hidden="true" />
-          </Link>
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight">Daftar Akun Mahasiswa</h1>
-            <p className="text-xs text-[var(--muted)]">
-              Gunakan kode kelas resmi yang dibagikan dosen pengampu
-            </p>
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="w-10 h-10 rounded-full bg-white p-0.5 ring-1 ring-[#162E5A]/20 grid place-items-center shrink-0"
+              aria-label="Kembali ke beranda"
+            >
+              <img
+                src="/assets/logo-yt-monogram.png"
+                alt=""
+                width={36}
+                height={36}
+                className="w-9 h-9 object-contain"
+              />
+            </Link>
+            <div>
+              <h1 className="font-display text-xl font-extrabold tracking-tight">Daftar Akun Mahasiswa</h1>
+              <p className="text-xs text-[var(--muted)]">
+                Gunakan kode kelas resmi yang dibagikan dosen pengampu
+              </p>
+            </div>
           </div>
+          <img
+            src="/assets/yoti-halo-200.webp"
+            alt="Yoti menyambut mahasiswa baru"
+            width={56}
+            height={91}
+            className="w-12 h-auto shrink-0"
+          />
         </div>
 
         {error && (

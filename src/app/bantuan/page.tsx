@@ -40,16 +40,25 @@ export default async function BantuanPage() {
     <>
       <Navbar user={user} totalXp={progress?.totalXp ?? 0} />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 w-full flex-1">
-        <div className="flex items-center gap-3 mb-6">
-          <span className="w-10 h-10 rounded-xl bg-[var(--navy)] text-[#f7df1e] grid place-items-center">
-            <HelpCircle className="w-5 h-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Bantuan &amp; FAQ</h1>
-            <p className="text-sm text-[var(--muted)]">
-              Panduan aturan praktikum, penilaian, dan penggunaan platform YTCode Edu.
-            </p>
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-3">
+            <span className="w-11 h-11 rounded-2xl bg-[#162E5A] text-[#E9B44C] grid place-items-center shrink-0">
+              <HelpCircle className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Bantuan &amp; FAQ</h1>
+              <p className="text-sm text-[var(--muted)]">
+                Panduan aturan praktikum, penilaian, dan penggunaan platform YTCode Edu.
+              </p>
+            </div>
           </div>
+          <img
+            src="/assets/kukuk-netral-200.webp"
+            alt="Maskot Kukuk di halaman bantuan"
+            width={44}
+            height={83}
+            className="hidden sm:block w-11 h-auto shrink-0"
+          />
         </div>
 
         <div className="space-y-4">

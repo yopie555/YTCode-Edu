@@ -1319,15 +1319,24 @@ export function CoursePlayer({
                       </div>
 
                       {showHint && currentStep.petunjuk && (
-                        <div className="mt-3 rounded-xl bg-amber-500/15 border border-amber-500/35 p-3.5 text-sm">
-                          <strong className="flex items-center gap-1.5 font-extrabold mb-1">
-                            <Lightbulb className="w-4 h-4 text-amber-600" aria-hidden="true" />
-                            Petunjuk
-                          </strong>
-                          <div
-                            className="course-prose"
-                            dangerouslySetInnerHTML={{ __html: currentStep.petunjuk }}
+                        <div className="mt-3 rounded-xl bg-amber-500/15 border border-amber-500/35 p-3.5 text-sm flex items-start gap-3">
+                          <img
+                            src="/assets/yoti-berpikir-200.webp"
+                            alt="Yoti membantu berpikir memberi petunjuk latihan"
+                            width={52}
+                            height={90}
+                            className="w-12 h-auto shrink-0 [clip-path:inset(0_4%_0_4%)] hidden sm:block"
                           />
+                          <div className="min-w-0 flex-1">
+                            <strong className="flex items-center gap-1.5 font-extrabold mb-1">
+                              <Lightbulb className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                              Petunjuk Yoti
+                            </strong>
+                            <div
+                              className="course-prose"
+                              dangerouslySetInnerHTML={{ __html: currentStep.petunjuk }}
+                            />
+                          </div>
                         </div>
                       )}
 
@@ -1362,19 +1371,49 @@ export function CoursePlayer({
                           : "bg-red-500/10 border-red-500/50"
                       }`}
                     >
-                      <h4 className="font-extrabold flex items-center gap-1.5 mb-2">
-                        {evalResult.passed ? (
-                          <>
-                            <CheckCircle2 className="w-4.5 h-4.5 text-emerald-600" aria-hidden="true" />
-                            Berhasil! Jawabanmu benar.
-                          </>
-                        ) : (
-                          <>
-                            <AlertTriangle className="w-4.5 h-4.5 text-red-600" aria-hidden="true" />
-                            Belum tepat, coba periksa lagi
-                          </>
-                        )}
-                      </h4>
+                      <div className="flex items-start justify-between gap-3 mb-2">
+                        <h4 className="font-extrabold flex items-center gap-1.5">
+                          {evalResult.passed ? (
+                            <>
+                              <CheckCircle2 className="w-4.5 h-4.5 text-emerald-600" aria-hidden="true" />
+                              Berhasil! Jawabanmu benar &amp; bug Kukuk kabur.
+                            </>
+                          ) : (
+                            <>
+                              <AlertTriangle className="w-4.5 h-4.5 text-red-600" aria-hidden="true" />
+                              Belum tepat, coba periksa lagi
+                            </>
+                          )}
+                        </h4>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {evalResult.passed ? (
+                            <>
+                              <img
+                                src="/assets/kukuk-kabur-200.webp"
+                                alt="Kukuk kabur karena bug berhasil diperbaiki"
+                                width={38}
+                                height={54}
+                                className="w-9 h-auto"
+                              />
+                              <img
+                                src="/assets/yoti-yes-200.webp"
+                                alt="Yoti merayakan jawaban benar"
+                                width={42}
+                                height={64}
+                                className="w-10 h-auto [clip-path:inset(0_16%_0_0)] translate-x-[8%]"
+                              />
+                            </>
+                          ) : (
+                            <img
+                              src="/assets/kukuk-bingung-200.webp"
+                              alt="Kukuk bingung melihat kode yang belum tepat"
+                              width={42}
+                              height={56}
+                              className="w-10 h-auto"
+                            />
+                          )}
+                        </div>
+                      </div>
                       <ul className="space-y-1.5">
                         {evalResult.checks.map((c, idx) => (
                           <li key={idx} className="flex items-start gap-2">

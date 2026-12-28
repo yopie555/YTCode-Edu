@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   },
 };
 
+const COLOR_SCHEME_INIT = `try{var m=document.querySelector('meta[name="color-scheme"]');if(m){var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark")m.content=s;}}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -21,6 +23,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT }} />
+      </head>
       <body className="min-h-dvh flex flex-col antialiased">
         {children}
       </body>

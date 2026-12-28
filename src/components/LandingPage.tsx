@@ -33,7 +33,7 @@ function AwanLaratBackdrop() {
     <svg
       aria-hidden="true"
       viewBox="0 0 600 420"
-      className="pointer-events-none absolute -right-8 -top-4 w-[112%] max-w-none text-[#162E5A]/[0.07]"
+      className="pointer-events-none absolute -right-8 -top-4 w-[112%] max-w-none text-[var(--ink)]/[0.08]"
       fill="none"
     >
       <path
@@ -65,37 +65,37 @@ const FEATURES = [
     icon: BookOpen,
     title: "Materi Pendek Satu Topik",
     desc: "Penjelasan ringkas dalam bahasa Indonesia yang langsung ke inti konsep, tanpa paragraf bertele-tele.",
-    tone: "bg-[#FFE7DC] text-[#c24e2e]",
+    tone: "bg-[var(--tag-bg)] text-[var(--tag-fg)]",
   },
   {
     icon: Terminal,
     title: "Editor Langsung di Browser",
     desc: "Tulis HTML, CSS, dan JavaScript langsung di editor interaktif berpelindung anti copy-paste.",
-    tone: "bg-[#EEF2FA] text-[#162E5A]",
+    tone: "bg-[var(--surface-2)] text-[var(--ink)]",
   },
   {
     icon: ShieldCheck,
     title: "Pemeriksaan Otomatis",
     desc: "Output konsol, struktur DOM, style CSS, dan unit test JavaScript di Piston langsung dicek otomatis.",
-    tone: "bg-[#FFF3DC] text-[#9A6506]",
+    tone: "bg-[var(--gold-pill-bg)] text-[var(--gold-pill-fg)]",
   },
   {
     icon: Lightbulb,
     title: "Petunjuk Saat Belum Benar",
     desc: "Belum tepat bukan berarti buntu — baca petunjuk bertahap sebelum membuka kunci jawaban.",
-    tone: "bg-[#FFE7DC] text-[#c24e2e]",
+    tone: "bg-[var(--tag-bg)] text-[var(--tag-fg)]",
   },
   {
     icon: Sparkles,
     title: "XP dan Naik Level",
     desc: "Kumpulkan XP di setiap latihan serta kuis, pantau level belajarmu, lalu taklukkan ujian akhir.",
-    tone: "bg-[#FFF3DC] text-[#9A6506]",
+    tone: "bg-[var(--gold-pill-bg)] text-[var(--gold-pill-fg)]",
   },
   {
     icon: Users,
     title: "Progres Terpantau Dosen",
     desc: "Capaian langkah, percobaan, dan skor ujian langsung terhubung ke dashboard dosen pengampu.",
-    tone: "bg-[#EEF2FA] text-[#162E5A]",
+    tone: "bg-[var(--surface-2)] text-[var(--ink)]",
   },
 ];
 
@@ -132,21 +132,21 @@ const COURSE_META: Record<
     levelBadge: "Pemula · Mulai di sini",
     barWidth: "100%",
     accentHex: "#FF7F5C",
-    softBg: "bg-[#FFE7DC] text-[#c24e2e]",
+    softBg: "bg-[var(--tag-bg)] text-[var(--tag-fg)]",
   },
   "css-dasar": {
     icon: Palette,
     levelBadge: "Pemula · Tata Letak",
     barWidth: "78%",
-    accentHex: "#162E5A",
-    softBg: "bg-[#EEF2FA] text-[#162E5A]",
+    accentHex: "#3E6BBF",
+    softBg: "bg-[var(--surface-2)] text-[var(--ink)]",
   },
   "javascript-pemula": {
     icon: Code2,
     levelBadge: "Dasar → Menengah",
     barWidth: "62%",
     accentHex: "#E9B44C",
-    softBg: "bg-[#FFF3DC] text-[#9A6506]",
+    softBg: "bg-[var(--gold-pill-bg)] text-[var(--gold-pill-fg)]",
   },
 };
 
@@ -176,24 +176,24 @@ export function LandingPage({ courses }: LandingPageProps) {
   const totalSteps = courses.reduce((acc, c) => acc + flattenCourseSteps(c).length, 0);
 
   return (
-    <main id="main-content" className="flex-1 w-full overflow-x-clip bg-[#FFF9F2] text-[#162E5A]">
-      {/* Songket accent strip directly beneath sticky navbar (matches mockup) */}
+    <main id="main-content" className="flex-1 w-full overflow-x-clip bg-[var(--bg)] text-[var(--ink)]">
+      {/* Songket accent strip directly beneath sticky navbar */}
       <div className="songket-divider" aria-hidden="true" />
 
-      {/* Section 2: Warm Peach/Cream Hero */}
-      <section className="relative bg-gradient-to-br from-[#FFF3E2] via-[#FFF0E2] to-[#FFE7DC] pt-10 pb-12 sm:pt-14 sm:pb-16">
+      {/* Section 2: Warm Hero (Light: Cream->Peach | Dark: Brand Navy Gradient) */}
+      <section className="relative bg-gradient-to-br from-[var(--hero-from)] via-[var(--hero-via)] to-[var(--hero-to)] pt-10 pb-12 sm:pt-14 sm:pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-center">
           <div className="relative z-10">
             <h1
-              className="font-display font-extrabold tracking-tight text-[#162E5A] leading-[1.09] text-balance"
+              className="font-display font-extrabold tracking-tight text-[var(--ink)] leading-[1.09] text-balance"
               style={{ fontSize: "clamp(2.2rem, 1.4rem + 3.2vw, 3.6rem)" }}
             >
               Ngoding dari Nol,
               <br />
-              <span className="text-[#C24E2E]">Dibimbing Sampai Bisa</span>
+              <span className="text-[var(--salmon-fg)]">Dibimbing Sampai Bisa</span>
             </h1>
 
-            <p className="mt-5 text-base sm:text-lg text-[#3c4c6e] max-w-xl leading-relaxed text-pretty">
+            <p className="mt-5 text-base sm:text-lg text-[var(--body-ink)] max-w-xl leading-relaxed text-pretty">
               Belajar <strong>HTML</strong>, <strong>CSS</strong>, dan <strong>JavaScript</strong>{" "}
               langkah demi langkah dalam bahasa Indonesia. Baca materi singkat, langsung praktik di
               browser tanpa copy-paste, dan dapatkan pemeriksaan otomatis — tanpa takut salah.
@@ -209,43 +209,42 @@ export function LandingPage({ courses }: LandingPageProps) {
               </Link>
               <a
                 href="#kursus"
-                className="min-h-12 px-7 py-3 rounded-full border-2 border-[#162E5A] bg-white hover:bg-[#FFF9F2] text-[#162E5A] font-extrabold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
+                className="min-h-12 px-7 py-3 rounded-full border-2 border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-2)] text-[var(--ink)] font-extrabold text-sm sm:text-base inline-flex items-center gap-2 transition-colors"
               >
                 Lihat Kursus
               </a>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-bold text-[#162E5A]">
-              <span className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-[0_3px_10px_rgba(22,46,90,0.08)]">
-                <GraduationCap className="w-4 h-4 text-[#C24E2E]" aria-hidden="true" />
+            <div className="mt-7 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-bold text-[var(--ink)]">
+              <span className="inline-flex items-center gap-2 bg-[var(--surface)] border border-[var(--line)] px-4 py-2 rounded-full shadow-xs">
+                <GraduationCap className="w-4 h-4 text-[var(--salmon-fg)]" aria-hidden="true" />
                 Universitas Universal Batam
               </span>
-              <span className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-[0_3px_10px_rgba(22,46,90,0.08)]">
-                <Sparkles className="w-4 h-4 text-[#b57a0d]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 bg-[var(--surface)] border border-[var(--line)] px-4 py-2 rounded-full shadow-xs">
+                <Sparkles className="w-4 h-4 text-[var(--gold-fg)]" aria-hidden="true" />
                 XP &amp; Naik Level
               </span>
-              <span className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-[0_3px_10px_rgba(22,46,90,0.08)]">
-                <Award className="w-4 h-4 text-[#C24E2E]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 bg-[var(--surface)] border border-[var(--line)] px-4 py-2 rounded-full shadow-xs">
+                <Award className="w-4 h-4 text-[var(--salmon-fg)]" aria-hidden="true" />
                 Ditemani Yoti &amp; Kukuk
               </span>
             </div>
           </div>
 
-          {/* Hero visual: Yoti standing cleanly on warm cream/peach without dark box */}
           <div className="relative mx-auto w-full max-w-md flex justify-center items-center py-2">
             <AwanLaratBackdrop />
 
             <div
               aria-hidden="true"
-              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white text-[#162E5A] px-3.5 py-2 shadow-md border border-[#E9B44C]/45 absolute top-6 left-2 z-10"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[var(--surface)] text-[var(--ink)] px-3.5 py-2 shadow-md border border-[var(--line)] absolute top-6 left-2 z-10"
             >
-              <span className="font-mono text-xs font-extrabold text-[#C24E2E]">&lt;/&gt;</span>
+              <span className="font-mono text-xs font-extrabold text-[var(--salmon-fg)]">&lt;/&gt;</span>
               <span className="text-xs font-extrabold">Ketik Langsung</span>
             </div>
 
             <div
               aria-hidden="true"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#162E5A] text-white px-3.5 py-2 shadow-md absolute bottom-8 right-2 z-10"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#162E5A] border border-[#2d4c87] text-white px-3.5 py-2 shadow-md absolute bottom-8 right-2 z-10"
             >
               <Sparkles className="w-4 h-4 text-[#E9B44C]" />
               <span className="text-xs font-extrabold">+30 XP · Naik Level</span>
@@ -259,14 +258,14 @@ export function LandingPage({ courses }: LandingPageProps) {
               width={453}
               height={736}
               fetchPriority="high"
-              className="relative z-0 w-60 sm:w-76 h-auto drop-shadow-[0_18px_24px_rgba(22,46,90,0.18)]"
+              className="relative z-0 w-60 sm:w-76 h-auto drop-shadow-[0_18px_24px_rgba(15,33,66,0.28)]"
             />
           </div>
         </div>
       </section>
 
       {/* Section 3: Navy Trust Strip */}
-      <section aria-label="Statistik penggunaan platform" className="bg-[#162E5A] text-white py-7">
+      <section aria-label="Statistik penggunaan platform" className="bg-[#162E5A] text-white py-7 border-y border-[#2d4c87]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="flex items-center gap-3">
             <span className="w-11 h-11 rounded-2xl bg-[#FF7F5C] text-[#162E5A] grid place-items-center shrink-0">
@@ -311,20 +310,20 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 4: Kenapa YTCode Edu (#FFF9F2 cream canvas + crisp #FFFFFF cards) */}
-      <section id="fitur" className="py-14 sm:py-20 bg-[#FFF9F2]">
+      {/* Section 4: Kenapa YTCode Edu */}
+      <section id="fitur" className="py-14 sm:py-20 bg-[var(--bg)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[var(--salmon-fg)]">
               Kenapa YTCode Edu?
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              className="mt-2 font-display font-extrabold text-[var(--ink)] tracking-tight text-balance"
               style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Dirancang Supaya Mahasiswa Benar-Benar Paham, Bukan Sekadar Copy-Paste
             </h2>
-            <p className="mt-3 text-base text-[#3c4c6e] leading-relaxed">
+            <p className="mt-3 text-base text-[var(--body-ink)] leading-relaxed">
               Materi pendek, praktik langsung di editor anti tempel, dan umpan balik otomatis yang jelas di setiap langkah.
             </p>
           </div>
@@ -335,15 +334,15 @@ export function LandingPage({ courses }: LandingPageProps) {
               return (
                 <article
                   key={feat.title}
-                  className="rounded-[22px] bg-white border border-[#edf1f7] p-7 shadow-[0_8px_26px_rgba(22,46,90,0.08)]"
+                  className="rounded-[22px] bg-[var(--surface)] border border-[var(--line)] p-7 shadow-sm"
                 >
                   <span className={`w-12 h-12 rounded-2xl grid place-items-center ${feat.tone}`}>
                     <Icon className="w-6 h-6" aria-hidden="true" />
                   </span>
-                  <h3 className="mt-4 font-display text-lg font-extrabold text-[#162E5A]">
+                  <h3 className="mt-4 font-display text-lg font-extrabold text-[var(--ink)]">
                     {feat.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[#3c4c6e] leading-relaxed">{feat.desc}</p>
+                  <p className="mt-2 text-sm text-[var(--body-ink)] leading-relaxed">{feat.desc}</p>
                 </article>
               );
             })}
@@ -351,20 +350,20 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 5: Course Cards (Crisp #FFFFFF section) */}
-      <section id="kursus" className="py-14 sm:py-20 bg-white border-y border-[#edf1f7]">
+      {/* Section 5: Course Cards */}
+      <section id="kursus" className="py-14 sm:py-20 bg-[var(--surface)] border-y border-[var(--line)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[var(--salmon-fg)]">
               Kursus yang Tersedia
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              className="mt-2 font-display font-extrabold text-[var(--ink)] tracking-tight text-balance"
               style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Tiga Fondasi Web &amp; Logika Sebelum Masuk Proyek Nyata
             </h2>
-            <p className="mt-2 text-base text-[#3c4c6e]">
+            <p className="mt-2 text-base text-[var(--body-ink)]">
               Berurutan dari HTML5, CSS3, hingga JavaScript dengan sandbox server Piston.
             </p>
           </div>
@@ -376,7 +375,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                 levelBadge: course.levelLabel,
                 barWidth: "70%",
                 accentHex: "#FF7F5C",
-                softBg: "bg-[#FFE7DC] text-[#c24e2e]",
+                softBg: "bg-[var(--tag-bg)] text-[var(--tag-fg)]",
               };
               const Icon = meta.icon;
               const stepsCount = flattenCourseSteps(course).length;
@@ -384,24 +383,24 @@ export function LandingPage({ courses }: LandingPageProps) {
               return (
                 <article
                   key={course.id}
-                  className="flex flex-col rounded-[22px] bg-[#FFF9F2] border border-[#f2e8da] p-7 shadow-[0_8px_26px_rgba(22,46,90,0.06)]"
+                  className="flex flex-col rounded-[22px] bg-[var(--card-alt)] border border-[var(--line-warm)] p-7 shadow-sm"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className={`w-12 h-12 rounded-2xl grid place-items-center shrink-0 ${meta.softBg}`}>
                       <Icon className="w-6 h-6" aria-hidden="true" />
                     </span>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FFE7DC] text-[#c24e2e] text-xs font-extrabold">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--tag-bg)] text-[var(--tag-fg)] text-xs font-extrabold">
                       {meta.levelBadge}
                     </span>
                   </div>
 
-                  <div className="mt-4 text-xs font-extrabold uppercase tracking-wider text-[#4b5d82]">
+                  <div className="mt-4 text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
                     Kursus {index + 1} · {course.estimatedMeetings}
                   </div>
-                  <h3 className="mt-1 font-display text-xl font-extrabold text-[#162E5A]">
+                  <h3 className="mt-1 font-display text-xl font-extrabold text-[var(--ink)]">
                     {course.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[#3c4c6e] flex-1 leading-relaxed">
+                  <p className="mt-2 text-sm text-[var(--body-ink)] flex-1 leading-relaxed">
                     {course.description}
                   </p>
 
@@ -409,20 +408,20 @@ export function LandingPage({ courses }: LandingPageProps) {
                     {course.topics.map((topic) => (
                       <span
                         key={topic}
-                        className="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-[#e2e8f2] text-[#162E5A]"
+                        className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)]"
                       >
                         {topic}
                       </span>
                     ))}
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-[#e8dfd2]">
-                    <div className="flex items-center justify-between text-xs font-extrabold text-[#162E5A] mb-2">
+                  <div className="mt-5 pt-4 border-t border-[var(--line-warm)]">
+                    <div className="flex items-center justify-between text-xs font-extrabold text-[var(--ink)] mb-2">
                       <span>{course.lessons.length} Pelajaran</span>
                       <span>{stepsCount} Langkah + Ujian Akhir</span>
                     </div>
                     <div
-                      className="h-2.5 rounded-full bg-white border border-[#e2e8f2] overflow-hidden"
+                      className="h-2.5 rounded-full bg-[var(--surface)] border border-[var(--line)] overflow-hidden"
                       aria-hidden="true"
                     >
                       <div
@@ -433,7 +432,7 @@ export function LandingPage({ courses }: LandingPageProps) {
 
                     <Link
                       href="/register"
-                      className="mt-5 w-full min-h-11 rounded-full bg-[#162E5A] hover:bg-[#1f3d73] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                      className="mt-5 w-full min-h-11 rounded-full bg-[#162E5A] border border-[#2d4c87] hover:bg-[#1f3d73] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                     >
                       Pelajari {course.badgeText}
                       <ArrowRight className="w-4 h-4 text-[#FF7F5C]" aria-hidden="true" />
@@ -446,15 +445,15 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 6: Cara Kerja (#FFF9F2 cream background + salmon step numbers + Yoti thinking) */}
-      <section id="cara-kerja" className="py-14 sm:py-20 bg-[#FFF9F2]">
+      {/* Section 6: Cara Kerja */}
+      <section id="cara-kerja" className="py-14 sm:py-20 bg-[var(--bg)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-center">
           <div>
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[var(--salmon-fg)]">
               Cara Kerja
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              className="mt-2 font-display font-extrabold text-[var(--ink)] tracking-tight text-balance"
               style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Tiga Langkah Praktikum dari Awal Semester Sampai Lulus
@@ -464,16 +463,16 @@ export function LandingPage({ courses }: LandingPageProps) {
               {HOW_IT_WORKS.map((item) => (
                 <li
                   key={item.step}
-                  className="flex items-start gap-4 rounded-[22px] bg-white border border-[#edf1f7] p-5 shadow-[0_8px_26px_rgba(22,46,90,0.06)]"
+                  className="flex items-start gap-4 rounded-[22px] bg-[var(--surface)] border border-[var(--line)] p-5 shadow-sm"
                 >
                   <span className="w-11 h-11 rounded-full bg-[#FF7F5C] text-[#162E5A] font-display font-extrabold text-lg grid place-items-center shrink-0">
                     {item.step}
                   </span>
                   <div>
-                    <h3 className="font-display text-lg font-extrabold text-[#162E5A]">
+                    <h3 className="font-display text-lg font-extrabold text-[var(--ink)]">
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-sm text-[#3c4c6e] leading-relaxed">{item.desc}</p>
+                    <p className="mt-1 text-sm text-[var(--body-ink)] leading-relaxed">{item.desc}</p>
                   </div>
                 </li>
               ))}
@@ -489,53 +488,53 @@ export function LandingPage({ courses }: LandingPageProps) {
               width={420}
               height={724}
               loading="lazy"
-              className="w-56 sm:w-72 h-auto [clip-path:inset(0_4%_0_4%)] drop-shadow-[0_14px_20px_rgba(22,46,90,0.16)]"
+              className="w-56 sm:w-72 h-auto [clip-path:inset(0_4%_0_4%)] drop-shadow-[0_14px_20px_rgba(15,33,66,0.22)]"
             />
-            <p className="mt-3 rounded-2xl bg-white border border-[#E9B44C]/45 px-5 py-3 text-center text-sm font-bold text-[#162E5A] shadow-sm max-w-sm">
+            <p className="mt-3 rounded-2xl bg-[var(--surface)] border border-[var(--line)] px-5 py-3 text-center text-sm font-bold text-[var(--ink)] shadow-sm max-w-sm">
               &ldquo;Salah ketik itu biasa — baca petunjuknya, perbaiki kodenya, dan ulangi sampai lulus!&rdquo;
             </p>
           </div>
         </div>
       </section>
 
-      {/* Section 7: Untuk Dosen (Crisp #FFFFFF section + bright Dashboard Mockup) */}
-      <section id="untuk-dosen" className="py-14 sm:py-20 bg-white border-y border-[#edf1f7]">
+      {/* Section 7: Untuk Dosen */}
+      <section id="untuk-dosen" className="py-14 sm:py-20 bg-[var(--surface)] border-y border-[var(--line)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-10 lg:grid-cols-[0.95fr_1.05fr] items-center">
           <div>
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[var(--salmon-fg)]">
               Untuk Dosen Pengampu
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              className="mt-2 font-display font-extrabold text-[var(--ink)] tracking-tight text-balance"
               style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Pantau Kelas, Nilai, dan Titik Sulit Mahasiswa dalam Satu Dashboard
             </h2>
-            <p className="mt-3 text-base text-[#3c4c6e] leading-relaxed">
+            <p className="mt-3 text-base text-[var(--body-ink)] leading-relaxed">
               Setiap kelas dilengkapi kode pendaftaran terkendali dan persetujuan dosen. Setelah kelas berjalan, Anda bisa langsung membaca progres riil seluruh mahasiswa.
             </p>
 
-            <ul className="mt-6 space-y-3.5 text-sm font-semibold text-[#162E5A]">
+            <ul className="mt-6 space-y-3.5 text-sm font-semibold text-[var(--ink)]">
               <li className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#FFE7DC] grid place-items-center shrink-0 text-[#c24e2e]">
+                <span className="w-8 h-8 rounded-xl bg-[var(--tag-bg)] grid place-items-center shrink-0 text-[var(--tag-fg)]">
                   <Users className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>Pantau progres per mahasiswa &amp; penanda mahasiswa berisiko tertinggal.</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#EEF2FA] grid place-items-center shrink-0 text-[#162E5A]">
+                <span className="w-8 h-8 rounded-xl bg-[var(--surface-2)] grid place-items-center shrink-0 text-[var(--ink)]">
                   <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>Buku nilai (gradebook) per kursus dan ekspor CSV siap olah untuk penilaian kampus.</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#FFF3DC] grid place-items-center shrink-0 text-[#9A6506]">
+                <span className="w-8 h-8 rounded-xl bg-[var(--gold-pill-bg)] grid place-items-center shrink-0 text-[var(--gold-pill-fg)]">
                   <BarChart3 className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>Analitik per langkah: lihat soal mana yang paling banyak percobaan &amp; butuh petunjuk.</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#FFE7DC] grid place-items-center shrink-0 text-[#c24e2e]">
+                <span className="w-8 h-8 rounded-xl bg-[var(--tag-bg)] grid place-items-center shrink-0 text-[var(--tag-fg)]">
                   <Bell className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>Pengumuman kelas, tenggat tugas per kursus, dan catatan umpan balik dosen.</span>
@@ -545,7 +544,7 @@ export function LandingPage({ courses }: LandingPageProps) {
             <div className="mt-7">
               <Link
                 href="/login"
-                className="min-h-11 px-6 py-2.5 rounded-full bg-[#162E5A] hover:bg-[#1f3d73] text-white font-extrabold text-sm inline-flex items-center gap-2 transition-colors"
+                className="min-h-11 px-6 py-2.5 rounded-full bg-[#162E5A] border border-[#2d4c87] hover:bg-[#1f3d73] text-white font-extrabold text-sm inline-flex items-center gap-2 transition-colors"
               >
                 Masuk ke Portal Dosen
                 <ArrowRight className="w-4 h-4 text-[#E9B44C]" aria-hidden="true" />
@@ -553,12 +552,11 @@ export function LandingPage({ courses }: LandingPageProps) {
             </div>
           </div>
 
-          {/* Crisp light-framed Dashboard Mockup with navy header bar */}
           <div
             aria-label="Pratinjau antarmuka dashboard dosen"
-            className="rounded-[26px] bg-[#FFF9F2] border border-[#e6decb] shadow-[0_14px_34px_rgba(22,46,90,0.12)] overflow-hidden"
+            className="rounded-[26px] bg-[var(--card-alt)] border border-[var(--line-warm)] shadow-lg overflow-hidden"
           >
-            <div className="bg-[#162E5A] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-[#162E5A] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#2d4c87]">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FF7F5C]" aria-hidden="true" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#E9B44C]" aria-hidden="true" />
@@ -574,45 +572,45 @@ export function LandingPage({ courses }: LandingPageProps) {
 
             <div className="p-5 sm:p-6 space-y-4">
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-2xl bg-white border border-[#e8edf5] p-3.5 shadow-xs">
-                  <div className="text-[11px] font-bold text-[#4b5d82]">Mahasiswa Aktif</div>
-                  <div className="mt-1 font-display text-xl font-extrabold text-[#162E5A]">32</div>
+                <div className="rounded-2xl bg-[var(--surface)] border border-[var(--line)] p-3.5 shadow-xs">
+                  <div className="text-[11px] font-bold text-[var(--muted)]">Mahasiswa Aktif</div>
+                  <div className="mt-1 font-display text-xl font-extrabold text-[var(--ink)]">32</div>
                 </div>
-                <div className="rounded-2xl bg-white border border-[#e8edf5] p-3.5 shadow-xs">
-                  <div className="text-[11px] font-bold text-[#4b5d82]">Rata-rata Tuntas</div>
-                  <div className="mt-1 font-display text-xl font-extrabold text-[#9A6506]">84%</div>
+                <div className="rounded-2xl bg-[var(--surface)] border border-[var(--line)] p-3.5 shadow-xs">
+                  <div className="text-[11px] font-bold text-[var(--muted)]">Rata-rata Tuntas</div>
+                  <div className="mt-1 font-display text-xl font-extrabold text-[var(--gold-fg)]">84%</div>
                 </div>
-                <div className="rounded-2xl bg-[#FFE7DC] border border-[#FF7F5C]/40 p-3.5">
-                  <div className="text-[11px] font-bold text-[#c24e2e]">Perlu Perhatian</div>
-                  <div className="mt-1 font-display text-xl font-extrabold text-[#c24e2e]">3 Mhs</div>
+                <div className="rounded-2xl bg-[var(--tag-bg)] border border-[#FF7F5C]/40 p-3.5">
+                  <div className="text-[11px] font-bold text-[var(--tag-fg)]">Perlu Perhatian</div>
+                  <div className="mt-1 font-display text-xl font-extrabold text-[var(--tag-fg)]">3 Mhs</div>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white border border-[#e8edf5] p-4 space-y-3 shadow-xs">
-                <div className="flex items-center justify-between text-xs font-extrabold border-b border-[#eef2fa] pb-2 text-[#162E5A]">
+              <div className="rounded-2xl bg-[var(--surface)] border border-[var(--line)] p-4 space-y-3 shadow-xs">
+                <div className="flex items-center justify-between text-xs font-extrabold border-b border-[var(--line)] pb-2 text-[var(--ink)]">
                   <span>Ringkasan Buku Nilai</span>
-                  <span className="text-[#4b5d82]">HTML · CSS · JS · Ujian</span>
+                  <span className="text-[var(--muted)]">HTML · CSS · JS · Ujian</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <div>
-                    <div className="font-extrabold text-[#162E5A]">Sari Dewi</div>
-                    <div className="text-[#4b5d82]">20250101 · 540 XP</div>
+                    <div className="font-extrabold text-[var(--ink)]">Sari Dewi</div>
+                    <div className="text-[var(--muted)]">20250101 · 540 XP</div>
                   </div>
                   <div className="flex items-center gap-2 font-bold">
-                    <span className="px-2 py-0.5 rounded-full bg-[#EEF2FA] text-[#162E5A]">100%</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF3DC] text-[#9A6506]">
+                    <span className="px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--ink)]">100%</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--gold-pill-bg)] text-[var(--gold-pill-fg)]">
                       Ujian 90
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-xs border-t border-[#eef2fa] pt-2.5">
+                <div className="flex items-center justify-between text-xs border-t border-[var(--line)] pt-2.5">
                   <div>
-                    <div className="font-extrabold text-[#162E5A]">Budi Pratama</div>
-                    <div className="text-[#4b5d82]">20250104 · 360 XP</div>
+                    <div className="font-extrabold text-[var(--ink)]">Budi Pratama</div>
+                    <div className="text-[var(--muted)]">20250104 · 360 XP</div>
                   </div>
                   <div className="flex items-center gap-2 font-bold">
-                    <span className="px-2 py-0.5 rounded-full bg-[#FFE7DC] text-[#c24e2e]">72%</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FA] text-[#162E5A]">
+                    <span className="px-2 py-0.5 rounded-full bg-[var(--tag-bg)] text-[var(--tag-fg)]">72%</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--ink)]">
                       Siap Ujian
                     </span>
                   </div>
@@ -620,21 +618,21 @@ export function LandingPage({ courses }: LandingPageProps) {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2 text-xs">
-                <div className="rounded-2xl bg-white border border-[#e8edf5] p-3.5 shadow-xs">
-                  <div className="font-extrabold text-[#9A6506] flex items-center gap-1.5">
+                <div className="rounded-2xl bg-[var(--surface)] border border-[var(--line)] p-3.5 shadow-xs">
+                  <div className="font-extrabold text-[var(--gold-fg)] flex items-center gap-1.5">
                     <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                     Langkah Paling Menantang
                   </div>
-                  <div className="mt-1 font-semibold text-[#162E5A]">
+                  <div className="mt-1 font-semibold text-[var(--ink)]">
                     JS · Spread &amp; Immutability (rata-rata 3,2x uji)
                   </div>
                 </div>
-                <div className="rounded-2xl bg-white border border-[#e8edf5] p-3.5 shadow-xs">
-                  <div className="font-extrabold text-[#c24e2e] flex items-center gap-1.5">
+                <div className="rounded-2xl bg-[var(--surface)] border border-[var(--line)] p-3.5 shadow-xs">
+                  <div className="font-extrabold text-[var(--salmon-fg)] flex items-center gap-1.5">
                     <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
                     Tenggat &amp; Pengumuman
                   </div>
-                  <div className="mt-1 font-semibold text-[#162E5A]">
+                  <div className="mt-1 font-semibold text-[var(--ink)]">
                     Ujian Akhir JS ditutup Minggu, 23:59 WIB
                   </div>
                 </div>
@@ -644,26 +642,26 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 8: Meet the Mascots — Yoti & Kukuk (#FFF9F2 cream section + white cards) */}
-      <section className="py-14 sm:py-20 bg-[#FFF9F2]">
+      {/* Section 8: Meet the Mascots — Yoti & Kukuk */}
+      <section className="py-14 sm:py-20 bg-[var(--bg)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[var(--salmon-fg)]">
               Kenalan dengan Maskot YTCode Edu
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              className="mt-2 font-display font-extrabold text-[var(--ink)] tracking-tight text-balance"
               style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Belajar Bareng Yoti, Kalahkan Bug Usilnya Kukuk!
             </h2>
-            <p className="mt-3 text-base text-[#3c4c6e]">
+            <p className="mt-3 text-base text-[var(--body-ink)]">
               Yoti menemanimu belajar. Kukuk si burung hantu kecil suka menyembunyikan bug di kodemu — tugasmu mengalahkannya.
             </p>
           </div>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <article className="rounded-[24px] bg-white border border-[#edf1f7] p-6 sm:p-8 shadow-[0_8px_26px_rgba(22,46,90,0.08)] flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
+            <article className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
               <img
                 src="/assets/yoti-semangat.webp"
                 srcSet="/assets/yoti-semangat-200.webp 200w, /assets/yoti-semangat-400.webp 400w, /assets/yoti-semangat-800.webp 800w"
@@ -675,20 +673,20 @@ export function LandingPage({ courses }: LandingPageProps) {
                 className="w-40 sm:w-44 h-auto shrink-0 [clip-path:inset(0_0_0_4%)] drop-shadow-md"
               />
               <div className="min-w-0 flex-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#162E5A] text-[#E9B44C] text-xs font-extrabold">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#162E5A] border border-[#2d4c87] text-[#E9B44C] text-xs font-extrabold">
                   <Award className="w-3.5 h-3.5" aria-hidden="true" />
                   Sahabat Belajar · YOTI
                 </span>
-                <h3 className="mt-3 font-display text-2xl font-extrabold text-[#162E5A]">
+                <h3 className="mt-3 font-display text-2xl font-extrabold text-[var(--ink)]">
                   Yoti Si Pembimbing Ceria
                 </h3>
-                <p className="mt-2 text-sm text-[#3c4c6e] leading-relaxed">
+                <p className="mt-2 text-sm text-[var(--body-ink)] leading-relaxed">
                   Berbaju teluk belanga navy beraksen salmon dan tanjak songket emas, Yoti menemani kamu dari baris <code>console.log</code> pertama hingga merayakan setiap kenaikan level.
                 </p>
               </div>
             </article>
 
-            <article className="rounded-[24px] bg-white border border-[#edf1f7] p-6 sm:p-8 shadow-[0_8px_26px_rgba(22,46,90,0.08)] flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
+            <article className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6 overflow-hidden">
               <img
                 src="/assets/kukuk-jahil.webp"
                 srcSet="/assets/kukuk-jahil-200.webp 200w, /assets/kukuk-jahil-400.webp 400w, /assets/kukuk-jahil-800.webp 800w"
@@ -704,10 +702,10 @@ export function LandingPage({ courses }: LandingPageProps) {
                   <Bug className="w-3.5 h-3.5" aria-hidden="true" />
                   Pengganggu Kode · KUKUK
                 </span>
-                <h3 className="mt-3 font-display text-2xl font-extrabold text-[#162E5A]">
+                <h3 className="mt-3 font-display text-2xl font-extrabold text-[var(--ink)]">
                   Kukuk Si Penggoda Bug
                 </h3>
-                <p className="mt-2 text-sm text-[#3c4c6e] leading-relaxed">
+                <p className="mt-2 text-sm text-[var(--body-ink)] leading-relaxed">
                   Burung hantu kecil bertanjak ini suka menyembunyikan typo, lupa tanda kutip, atau mutasi array. Begitu tes otomatis lolos, Kukuk langsung pusing dan kabur!
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -719,7 +717,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                     width={450}
                     height={597}
                     loading="lazy"
-                    className="w-12 h-auto rounded-xl bg-[#FFF9F2] p-1 border border-[#e2e8f2]"
+                    className="w-12 h-auto rounded-xl bg-[var(--card-alt)] p-1 border border-[var(--line)]"
                   />
                   <img
                     src="/assets/kukuk-pusing.webp"
@@ -729,7 +727,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                     width={450}
                     height={583}
                     loading="lazy"
-                    className="w-12 h-auto rounded-xl bg-[#FFF9F2] p-1 border border-[#e2e8f2]"
+                    className="w-12 h-auto rounded-xl bg-[var(--card-alt)] p-1 border border-[var(--line)]"
                   />
                   <img
                     src="/assets/kukuk-kabur.webp"
@@ -739,7 +737,7 @@ export function LandingPage({ courses }: LandingPageProps) {
                     width={394}
                     height={556}
                     loading="lazy"
-                    className="w-12 h-auto rounded-xl bg-[#FFF9F2] p-1 border border-[#e2e8f2]"
+                    className="w-12 h-auto rounded-xl bg-[var(--card-alt)] p-1 border border-[var(--line)]"
                   />
                 </div>
               </div>
@@ -748,15 +746,15 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 9: Testimonials (Crisp #FFFFFF section) */}
-      <section className="py-14 sm:py-20 bg-white border-t border-[#edf1f7]">
+      {/* Section 9: Testimonials */}
+      <section className="py-14 sm:py-20 bg-[var(--surface)] border-t border-[var(--line)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#C24E2E]">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[var(--salmon-fg)]">
               Cerita dari Kelas
             </span>
             <h2
-              className="mt-2 font-display font-extrabold text-[#162E5A] tracking-tight text-balance"
+              className="mt-2 font-display font-extrabold text-[var(--ink)] tracking-tight text-balance"
               style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
               Pengalaman Belajar di Universitas Universal Batam
@@ -767,19 +765,19 @@ export function LandingPage({ courses }: LandingPageProps) {
             {TESTIMONIALS.map((item) => (
               <figure
                 key={item.name}
-                className="flex flex-col justify-between rounded-[22px] bg-[#FFF9F2] border border-[#f2e8da] p-6 shadow-xs"
+                className="flex flex-col justify-between rounded-[22px] bg-[var(--card-alt)] border border-[var(--line-warm)] p-6 shadow-xs"
               >
                 <div>
                   <Quote className="w-7 h-7 text-[#FF7F5C]" aria-hidden="true" />
-                  <blockquote className="mt-3 text-sm sm:text-base text-[#3c4c6e] leading-relaxed">
+                  <blockquote className="mt-3 text-sm sm:text-base text-[var(--body-ink)] leading-relaxed">
                     &ldquo;{item.quote}&rdquo;
                   </blockquote>
                 </div>
-                <figcaption className="mt-5 pt-4 border-t border-[#e8dfd2]">
-                  <div className="font-display font-extrabold text-sm text-[#162E5A]">
+                <figcaption className="mt-5 pt-4 border-t border-[var(--line-warm)]">
+                  <div className="font-display font-extrabold text-sm text-[var(--ink)]">
                     {item.name}
                   </div>
-                  <div className="text-xs text-[#4b5d82]">{item.role}</div>
+                  <div className="text-xs text-[var(--muted)]">{item.role}</div>
                 </figcaption>
               </figure>
             ))}
@@ -787,10 +785,10 @@ export function LandingPage({ courses }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 10: Final CTA Band in Navy with Yoti Celebrating */}
-      <section className="py-14 sm:py-16 bg-[#FFF9F2]">
+      {/* Section 10: Final CTA Band */}
+      <section className="py-14 sm:py-16 bg-[var(--bg)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="relative rounded-[28px] bg-[#162E5A] text-white overflow-hidden shadow-xl">
+          <div className="relative rounded-[28px] bg-[#162E5A] border border-[#2d4c87] text-white overflow-hidden shadow-xl">
             <div className="pucuk-rebung-trim opacity-80" aria-hidden="true" />
             <div className="px-6 py-10 sm:px-12 sm:py-12 grid gap-8 md:grid-cols-[1.2fr_0.8fr] items-center">
               <div>

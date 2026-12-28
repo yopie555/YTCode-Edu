@@ -2,27 +2,152 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --font-heading: "Nunito", "Quicksand", "Plus Jakarta Sans", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Brand palette base (Light defaults) */
   --bg: #fff9f2;
-  --cream: #fff3e2;
-  --peach: #ffe7dc;
   --surface: #ffffff;
   --surface-2: #fff4e8;
+  --card-alt: #fff9f2;
+  --hero-from: #fff3e2;
+  --hero-via: #fff0e2;
+  --hero-to: #ffe7dc;
+  --hero-border: #f2dec5;
   --ink: #162e5a;
   --body-ink: #3c4c6e;
   --muted: #4b5d82;
-  --line: #e2e8f2;
+  --line: #e4e9f2;
+  --line-warm: #ede3d5;
   --navy: #162e5a;
   --navy-2: #1f3d73;
   --salmon: #ff7f5c;
   --salmon-hover: #ff6c45;
-  --salmon-text: #c24e2e;
+  --salmon-fg: #c24e2e;
   --gold: #e9b44c;
+  --gold-fg: #9a6506;
+  --tag-bg: #ffe7dc;
+  --tag-fg: #c24e2e;
+  --gold-pill-bg: #fff3dc;
+  --gold-pill-fg: #9a6506;
+  --nav-bg: rgba(255, 255, 255, 0.95);
+  --nav-hover: #fff3e2;
   --accent: #162e5a;
   --accent-soft: #ffe7dc;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(#fff9f2, #0f2142);
+    --surface: light-dark(#ffffff, #162e5a);
+    --surface-2: light-dark(#fff4e8, #1d386b);
+    --card-alt: light-dark(#fff9f2, #193260);
+    --hero-from: light-dark(#fff3e2, #162e5a);
+    --hero-via: light-dark(#fff0e2, #1a3566);
+    --hero-to: light-dark(#ffe7dc, #203d73);
+    --hero-border: light-dark(#f2dec5, #2f4f8c);
+    --ink: light-dark(#162e5a, #fff9f2);
+    --body-ink: light-dark(#3c4c6e, #e2e9fa);
+    --muted: light-dark(#4b5d82, #c4d2f0);
+    --line: light-dark(#e4e9f2, #2d4c87);
+    --line-warm: light-dark(#ede3d5, #2d4c87);
+    --salmon-fg: light-dark(#c24e2e, #ff9477);
+    --gold-fg: light-dark(#9a6506, #e9b44c);
+    --tag-bg: light-dark(#ffe7dc, #3a2b3d);
+    --tag-fg: light-dark(#c24e2e, #ff9e82);
+    --gold-pill-bg: light-dark(#fff3dc, #322f3c);
+    --gold-pill-fg: light-dark(#9a6506, #e9b44c);
+    --nav-bg: light-dark(rgba(255, 255, 255, 0.95), rgba(15, 33, 66, 0.95));
+    --nav-hover: light-dark(#fff3e2, #1d386b);
+    --accent: light-dark(#162e5a, #ff9477);
+    --accent-soft: light-dark(#ffe7dc, #2b3459);
+  }
+}
+
+@supports not (color: light-dark(white, black)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+      --bg: #0f2142;
+      --surface: #162e5a;
+      --surface-2: #1d386b;
+      --card-alt: #193260;
+      --hero-from: #162e5a;
+      --hero-via: #1a3566;
+      --hero-to: #203d73;
+      --hero-border: #2f4f8c;
+      --ink: #fff9f2;
+      --body-ink: #e2e9fa;
+      --muted: #c4d2f0;
+      --line: #2d4c87;
+      --line-warm: #2d4c87;
+      --salmon-fg: #ff9477;
+      --gold-fg: #e9b44c;
+      --tag-bg: #3a2b3d;
+      --tag-fg: #ff9e82;
+      --gold-pill-bg: #322f3c;
+      --gold-pill-fg: #e9b44c;
+      --nav-bg: rgba(15, 33, 66, 0.95);
+      --nav-hover: #1d386b;
+      --accent: #ff9477;
+      --accent-soft: #2b3459;
+    }
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    --bg: #0f2142;
+    --surface: #162e5a;
+    --surface-2: #1d386b;
+    --card-alt: #193260;
+    --hero-from: #162e5a;
+    --hero-via: #1a3566;
+    --hero-to: #203d73;
+    --hero-border: #2f4f8c;
+    --ink: #fff9f2;
+    --body-ink: #e2e9fa;
+    --muted: #c4d2f0;
+    --line: #2d4c87;
+    --line-warm: #2d4c87;
+    --salmon-fg: #ff9477;
+    --gold-fg: #e9b44c;
+    --tag-bg: #3a2b3d;
+    --tag-fg: #ff9e82;
+    --gold-pill-bg: #322f3c;
+    --gold-pill-fg: #e9b44c;
+    --nav-bg: rgba(15, 33, 66, 0.95);
+    --nav-hover: #1d386b;
+    --accent: #ff9477;
+    --accent-soft: #2b3459;
+  }
+}
+
+/* Theme toggle branch visibility without FOUC */
+.theme-when-dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-when-light {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-when-dark {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-when-light {
+    display: none;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-when-dark {
+    display: inline-flex;
+  }
 }
 
 * {

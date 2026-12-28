@@ -16,10 +16,10 @@ export default function NotFoundPage() {
             className="w-36 h-auto drop-shadow-sm"
           />
         </div>
-        <div className="font-mono font-extrabold text-sm text-[#C24121] dark:text-[#FF7F5C]">
+        <div className="font-mono font-extrabold text-sm text-[var(--salmon-fg)]">
           404 · Halaman Tersesat
         </div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight mt-1 text-[#162E5A] dark:text-white">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight mt-1 text-[var(--ink)]">
           Halaman Tidak Ditemukan
         </h1>
         <p className="text-sm text-[var(--muted)] mt-2">

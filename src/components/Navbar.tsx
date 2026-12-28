@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { UserPublic } from "@/types/course";
 import { getLevelFromXp } from "@/lib/course-utils";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface NavbarProps {
   user: UserPublic | null;
@@ -108,11 +109,11 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
         ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-[#e5eaf4] text-[#162E5A] shadow-sm">
+    <header className="sticky top-0 z-50 bg-[var(--nav-bg)] backdrop-blur border-b border-[var(--line)] text-[var(--ink)] shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center gap-3">
         <Link
           href={user?.role === "lecturer" ? "/dosen" : "/"}
-          className="flex items-center gap-2.5 font-display font-extrabold tracking-tight text-lg text-[#162E5A] hover:opacity-90 shrink-0"
+          className="flex items-center gap-2.5 font-display font-extrabold tracking-tight text-lg text-[var(--ink)] hover:opacity-90 shrink-0"
         >
           <img
             src="/assets/logo-yt-monogram.png"
@@ -122,7 +123,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
             className="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0"
           />
           <span>
-            YTCode <span className="text-[#C24E2E]">Edu</span>
+            YTCode <span className="text-[var(--salmon-fg)]">Edu</span>
           </span>
         </Link>
 
@@ -139,7 +140,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
                     className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold transition-colors ${
                       active
                         ? "bg-[#162E5A] text-[#E9B44C]"
-                        : "text-[#162E5A] dark:text-[#dbe4f7] hover:bg-[#eef2fa] dark:hover:bg-[#1a2c54]"
+                        : "text-[var(--ink)] hover:bg-[var(--nav-hover)]"
                     }`}
                   >
                     <Icon className="w-4 h-4" aria-hidden="true" />
@@ -151,7 +152,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="px-3.5 py-2 rounded-xl text-sm font-bold text-[#162E5A] dark:text-[#dbe4f7] hover:bg-[#FFF7EC] dark:hover:bg-[#1a2c54] hover:text-[#C24121] dark:hover:text-[#FF7F5C] transition-colors"
+                  className="px-3.5 py-2 rounded-xl text-sm font-bold text-[var(--ink)] hover:bg-[var(--nav-hover)] hover:text-[var(--salmon-fg)] transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -160,11 +161,13 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
 
         <div className="flex-1" />
 
+        <ThemeToggle />
+
         {user ? (
           <div className="flex items-center gap-2">
             {user.role === "student" && (
               <div
-                className="inline-flex items-center gap-1.5 bg-[#162E5A] text-white rounded-full px-3 py-1 text-xs sm:text-sm font-bold shadow-xs"
+                className="inline-flex items-center gap-1.5 bg-[#162E5A] border border-[#2d4c87] text-white rounded-full px-3 py-1 text-xs sm:text-sm font-bold shadow-xs"
                 aria-label={`Total ${liveXp} XP, Tingkat ${levelInfo.level} ${levelInfo.title}`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#E9B44C]" aria-hidden="true" />
@@ -177,7 +180,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
 
             <div className="hidden lg:flex items-center gap-2 text-right pl-1">
               <div className="leading-tight">
-                <div className="text-sm font-bold text-[#162E5A] dark:text-white">{user.name}</div>
+                <div className="text-sm font-bold text-[var(--ink)]">{user.name}</div>
                 <div className="text-xs text-[var(--muted)]">
                   {user.role === "lecturer"
                     ? "Dosen Pengampu"
@@ -189,7 +192,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
             <button
               type="button"
               onClick={handleLogout}
-              className="hidden md:inline-flex items-center gap-1.5 min-h-10 px-3.5 py-1.5 rounded-xl border border-[var(--line)] text-xs sm:text-sm font-bold text-[#162E5A] dark:text-white hover:bg-[#eef2fa] dark:hover:bg-[#1a2c54] cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 min-h-10 px-3.5 py-1.5 rounded-xl border border-[var(--line)] text-xs sm:text-sm font-bold text-[var(--ink)] hover:bg-[var(--nav-hover)] cursor-pointer"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
               <span>Keluar</span>
@@ -199,7 +202,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
           <div className="hidden md:flex items-center gap-2.5">
             <Link
               href="/login"
-              className="min-h-10 px-4 py-2 rounded-full border border-[#162E5A]/25 text-sm font-bold text-[#162E5A] hover:bg-[#FFF3E2] inline-flex items-center transition-colors"
+              className="min-h-10 px-4 py-2 rounded-full border border-[var(--line)] text-sm font-bold text-[var(--ink)] hover:bg-[var(--nav-hover)] inline-flex items-center transition-colors"
             >
               Masuk
             </Link>
@@ -218,7 +221,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-          className="md:hidden min-w-11 min-h-11 grid place-items-center rounded-xl border border-[var(--line)] text-[#162E5A] dark:text-white cursor-pointer"
+          className="md:hidden min-w-11 min-h-11 grid place-items-center rounded-xl border border-[var(--line)] text-[var(--ink)] cursor-pointer"
         >
           {mobileMenuOpen ? (
             <X className="w-5 h-5" aria-hidden="true" />
@@ -232,7 +235,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
         <nav
           id="mobile-nav-drawer"
           aria-label="Navigasi seluler"
-          className="md:hidden border-t border-[var(--line)] bg-white dark:bg-[#0f1b35] px-4 py-3 space-y-1.5"
+          className="md:hidden border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 space-y-1.5"
         >
           {user
             ? authNavItems.map((item) => {
@@ -242,9 +245,9 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-[#162E5A] dark:text-white hover:bg-[#eef2fa] dark:hover:bg-[#1a2c54]"
+                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-[var(--ink)] hover:bg-[var(--nav-hover)]"
                   >
-                    <Icon className="w-4 h-4 text-[#C24121] dark:text-[#FF7F5C]" aria-hidden="true" />
+                    <Icon className="w-4 h-4 text-[var(--salmon-fg)]" aria-hidden="true" />
                     {item.label}
                   </Link>
                 );
@@ -254,7 +257,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2.5 rounded-xl text-sm font-bold text-[#162E5A] dark:text-white hover:bg-[#FFF7EC] dark:hover:bg-[#1a2c54]"
+                  className="block px-3 py-2.5 rounded-xl text-sm font-bold text-[var(--ink)] hover:bg-[var(--nav-hover)]"
                 >
                   {item.label}
                 </Link>
@@ -264,7 +267,7 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-[var(--salmon-fg)] hover:bg-[var(--nav-hover)] cursor-pointer"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
               Keluar ({user.name})
@@ -274,14 +277,14 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-center py-2.5 rounded-xl border border-[#162E5A]/30 dark:border-white/30 text-sm font-bold text-[#162E5A] dark:text-white"
+                className="text-center py-2.5 rounded-full border border-[var(--line)] text-sm font-bold text-[var(--ink)]"
               >
                 Masuk
               </Link>
               <Link
                 href="/register"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-center py-2.5 rounded-xl bg-[#FF7F5C] text-[#162E5A] text-sm font-extrabold"
+                className="text-center py-2.5 rounded-full bg-[#FF7F5C] text-[#162E5A] text-sm font-extrabold"
               >
                 Daftar
               </Link>

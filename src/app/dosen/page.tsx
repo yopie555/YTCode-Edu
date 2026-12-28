@@ -25,7 +25,7 @@ export default async function LecturerPage() {
     <>
       <Navbar user={user} />
       <LecturerDashboard courses={COURSES} initialOverview={overview} />
-      <Footer />
+      <Footer user={user} />
     </>
   );
 }

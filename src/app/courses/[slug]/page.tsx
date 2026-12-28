@@ -40,7 +40,7 @@ export default async function CoursePage({
         initialTotalXp={progress.totalXp}
         initialExamPassed={courseStat?.exam.passed ?? false}
       />
-      <Footer />
+      <Footer user={user} />
     </>
   );
 }

@@ -178,7 +178,7 @@ export default async function NilaiPage() {
           </section>
         </div>
       </main>
-      <Footer />
+      <Footer user={user} />
     </>
   );
 }

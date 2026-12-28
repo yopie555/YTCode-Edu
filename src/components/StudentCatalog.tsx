@@ -56,47 +56,47 @@ export function StudentCatalog({
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 w-full">
       {/* Hero */}
-      <section className="rounded-3xl bg-gradient-to-br from-[var(--navy)] via-[#121a42] to-[#1d2760] text-[#eef1ff] p-6 sm:p-10 shadow-xl">
-        <div className="grid gap-8 lg:grid-cols-[1.35fr_0.65fr] items-center">
+      <section className="relative rounded-3xl bg-gradient-to-br from-[#162E5A] via-[#1b3668] to-[#23437d] text-[#eef3ff] p-6 sm:p-9 shadow-xl overflow-hidden border border-[#2c4a82]">
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.95fr_auto] items-center">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f7df1e] text-[#2b2604] text-xs font-extrabold tracking-wide uppercase">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9B44C] text-[#162E5A] text-xs font-extrabold tracking-wide uppercase">
               <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
               Praktik Ketik Langsung · Anti Tempel Kode
             </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-4 leading-[1.15]">
+            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mt-4 leading-[1.15] text-white">
               Kuasai Fondasi Pemrograman{" "}
-              <span className="text-[#f7df1e]">Selangkah demi Selangkah.</span>
+              <span className="text-[#FF7F5C]">Selangkah demi Selangkah.</span>
             </h1>
-            <p className="text-[#dbe1ff] mt-3 max-w-2xl text-base sm:text-lg">
+            <p className="text-[#dbe5ff] mt-3 max-w-xl text-sm sm:text-base leading-relaxed">
               Baca materi singkat, ketik sintaksnya langsung di editor tanpa copy-paste, jalankan di sandbox, dan dapatkan umpan balik otomatis. Semua progresmu tercatat untuk evaluasi dosen.
             </p>
-            <div className="flex flex-wrap gap-3 mt-5 text-xs sm:text-sm font-semibold text-[#eef1ff]">
+            <div className="flex flex-wrap gap-2.5 mt-5 text-xs font-semibold text-[#eef3ff]">
               <span className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full">
-                <Code2 className="w-4 h-4 text-[#f7df1e]" aria-hidden="true" />
-                HTML5 · CSS3 · JavaScript
+                <Code2 className="w-4 h-4 text-[#E9B44C]" aria-hidden="true" />
+                HTML5 · CSS3 · JavaScript (Piston)
               </span>
               <span className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full">
-                <Lock className="w-4 h-4 text-[#f7df1e]" aria-hidden="true" />
+                <Lock className="w-4 h-4 text-[#FF7F5C]" aria-hidden="true" />
                 Editor Blokir Paste
               </span>
               <span className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full">
-                <ShieldCheck className="w-4 h-4 text-[#f7df1e]" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#E9B44C]" aria-hidden="true" />
                 Uji Output &amp; DOM Otomatis
               </span>
             </div>
           </div>
 
-          <div className="bg-white/5 border border-[#39437a] rounded-2xl p-5 sm:p-6">
+          <div className="bg-white/10 border border-white/15 rounded-2xl p-5 sm:p-6 backdrop-blur-xs">
             {user ? (
               user.role === "lecturer" ? (
                 <div>
-                  <h2 className="text-lg font-extrabold">Halo, {user.name}</h2>
-                  <p className="text-sm text-[#dbe1ff] mt-1">
+                  <h2 className="font-display text-lg font-extrabold text-white">Halo, {user.name}</h2>
+                  <p className="text-sm text-[#dbe5ff] mt-1">
                     Anda masuk sebagai <strong>Dosen Pengampu</strong>. Pantau capaian belajar mahasiswa per kelas dan kursus.
                   </p>
                   <Link
                     href="/dosen"
-                    className="mt-4 w-full min-h-11 rounded-xl bg-[#f7df1e] text-[#2b2604] font-extrabold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#ffe94a]"
+                    className="mt-4 w-full min-h-11 rounded-xl bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                   >
                     Buka Dashboard Monitoring Dosen
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -104,60 +104,82 @@ export function StudentCatalog({
                 </div>
               ) : (
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#d1d7f5]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#d1ddf7]">
                       Progres Mahasiswa
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#f7df1e]">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#E9B44C]">
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       Tingkat {level.level} · {level.title}
                     </span>
                   </div>
-                  <div className="mt-2 text-2xl font-extrabold">{user.name}</div>
-                  <div className="text-xs text-[#d1d7f5]">
+                  <div className="mt-2 font-display text-xl sm:text-2xl font-extrabold text-white">
+                    {user.name}
+                  </div>
+                  <div className="text-xs text-[#d1ddf7]">
                     NIM {user.nim} · Kelas {user.className}
                   </div>
                   <div className="mt-4">
                     <div className="flex justify-between text-xs font-bold mb-1.5">
                       <span>Ketuntasan Semua Kursus</span>
-                      <span className="text-[#f7df1e]">{overallPercent}%</span>
+                      <span className="text-[#E9B44C]">{overallPercent}%</span>
                     </div>
-                    <div className="h-2.5 rounded-full bg-[#242e61] overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-[#0f2144] overflow-hidden">
                       <div
-                        className="h-full bg-[#f7df1e] rounded-full transition-all"
+                        className="h-full bg-[#FF7F5C] rounded-full transition-all"
                         style={{ width: `${overallPercent}%` }}
                       />
                     </div>
-                    <div className="flex justify-between text-xs text-[#d1d7f5] mt-2">
+                    <div className="flex justify-between text-xs text-[#d1ddf7] mt-2">
                       <span>{totalStepsDone}/{totalStepsAll} langkah tuntas</span>
-                      <span>{totalXp} Total XP</span>
+                      <span className="font-bold text-[#E9B44C]">{totalXp} Total XP</span>
                     </div>
                   </div>
                 </div>
               )
             ) : (
               <div>
-                <h2 className="text-lg font-extrabold">Mulai Praktikum</h2>
-                <p className="text-sm text-[#dbe1ff] mt-1">
+                <h2 className="font-display text-lg font-extrabold text-white">Mulai Praktikum</h2>
+                <p className="text-sm text-[#dbe5ff] mt-1">
                   Masuk dengan akun mahasiswa untuk menyimpan progres otomatis, atau daftar dengan kode kelas resmi dari dosen.
                 </p>
                 <div className="grid gap-2.5 mt-4">
                   <Link
                     href="/login"
-                    className="w-full min-h-11 rounded-xl bg-[#f7df1e] text-[#2b2604] font-extrabold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#ffe94a]"
+                    className="w-full min-h-11 rounded-xl bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                   >
                     Masuk ke Akun
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/register"
-                    className="w-full min-h-11 rounded-xl border border-[#39437a] text-white font-bold text-sm inline-flex items-center justify-center hover:bg-white/10"
+                    className="w-full min-h-11 rounded-xl border border-white/25 text-white font-bold text-sm inline-flex items-center justify-center hover:bg-white/10"
                   >
                     Daftar dengan Kode Kelas
                   </Link>
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Yoti mascot companion visual inside dashboard hero */}
+          <div className="hidden lg:flex justify-center">
+            <img
+              src={overallPercent === 100 ? "/assets/yoti-yes-400.webp" : "/assets/yoti-semangat-400.webp"}
+              alt={
+                overallPercent === 100
+                  ? "Yoti merayakan ketuntasan seluruh kursus"
+                  : "Yoti menyemangati mahasiswa melanjutkan praktikum"
+              }
+              width={160}
+              height={260}
+              fetchPriority="high"
+              className={`w-36 h-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.3)] ${
+                overallPercent === 100
+                  ? "[clip-path:inset(0_16%_0_0)] translate-x-[8%]"
+                  : "[clip-path:inset(0_0_0_4%)]"
+              }`}
+            />
           </div>
         </div>
       </section>
@@ -321,7 +343,7 @@ export function StudentCatalog({
 
                   <Link
                     href={user ? `/courses/${course.slug}` : "/login"}
-                    className="w-full min-h-11 rounded-xl bg-[var(--navy)] text-[#f7df1e] font-extrabold text-sm inline-flex items-center justify-center gap-2 hover:opacity-95"
+                    className="w-full min-h-11 rounded-xl bg-[#162E5A] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#1f3d73] transition-colors"
                   >
                     {!user
                       ? "Masuk untuk Mulai"
@@ -330,32 +352,42 @@ export function StudentCatalog({
                       : doneCount > 0
                       ? "Lanjutkan Kursus"
                       : "Mulai Kursus"}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 text-[#FF7F5C]" aria-hidden="true" />
                   </Link>
                 </div>
               </article>
             );
           })}
+        </div>
 
-          {/* Extensibility card */}
-          <article className="flex flex-col justify-between bg-[var(--surface-2)] border border-dashed border-[var(--line)] rounded-2xl p-6">
+        {/* Full-width roadmap banner so the 3-column grid stays balanced with no orphan row */}
+        <article className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FFF7EC] dark:bg-[#132140] border border-dashed border-[#E9B44C]/65 rounded-2xl p-5 sm:px-6">
+          <div className="flex items-center gap-4">
+            <img
+              src="/assets/kukuk-netral-200.webp"
+              alt="Ikon maskot Kukuk bersiap untuk modul bahasa pemrograman berikutnya"
+              width={48}
+              height={90}
+              loading="lazy"
+              className="w-10 h-auto shrink-0"
+            />
             <div>
-              <span className="w-11 h-11 rounded-xl bg-[var(--surface)] border border-[var(--line)] text-[var(--muted)] grid place-items-center mb-3">
-                <Terminal className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#9A6506] dark:text-[#E9B44C]">
+                <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
                 Pengembangan Berikutnya
               </span>
-              <h3 className="text-lg font-extrabold mt-0.5">Python, SQL &amp; Algoritma</h3>
-              <p className="text-sm text-[var(--muted)] mt-2">
-                Arsitektur evaluator sudah modular. Bahasa pemrograman baru akan ditambahkan pada rilis semester berikutnya.
+              <h3 className="font-display text-base sm:text-lg font-extrabold text-[#162E5A] dark:text-white mt-0.5">
+                Python, SQL &amp; Algoritma
+              </h3>
+              <p className="text-xs sm:text-sm text-[var(--muted)] mt-0.5">
+                Server sandbox Piston sudah aktif dan arsitektur evaluator siap menampung bahasa pemrograman baru pada rilis semester berikutnya.
               </p>
             </div>
-            <div className="mt-5 text-xs font-bold text-[var(--muted)]">
-              Segera hadir
-            </div>
-          </article>
-        </div>
+          </div>
+          <span className="self-start sm:self-center shrink-0 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1a2c54] border border-[var(--line)] text-xs font-extrabold text-[#162E5A] dark:text-[#E9B44C]">
+            Segera hadir
+          </span>
+        </article>
       </section>
     </main>
   );

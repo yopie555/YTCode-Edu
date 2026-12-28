@@ -34,7 +34,7 @@ export default async function KetentuanPrivasiPage() {
           </p>
         </section>
       </main>
-      <Footer />
+      <Footer user={user} />
     </>
   );
 }

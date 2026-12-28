@@ -64,7 +64,7 @@ export default async function BantuanPage() {
           ))}
         </div>
       </main>
-      <Footer />
+      <Footer user={user} />
     </>
   );
 }

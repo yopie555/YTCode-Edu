@@ -20,7 +20,7 @@ export default async function ProfilePage() {
     <>
       <Navbar user={user} totalXp={progress?.totalXp ?? 0} />
       <ProfileClient user={user} />
-      <Footer />
+      <Footer user={user} />
     </>
   );
 }

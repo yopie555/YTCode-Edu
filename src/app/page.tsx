@@ -30,7 +30,7 @@ export default async function HomePage() {
       ) : (
         <LandingPage courses={COURSES} />
       )}
-      <Footer />
+      <Footer user={user} />
     </>
   );
 }

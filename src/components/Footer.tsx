@@ -1,6 +1,11 @@
 import Link from "next/link";
+import type { UserPublic } from "@/types/course";
 
-export function Footer() {
+interface FooterProps {
+  user?: UserPublic | null;
+}
+
+export function Footer({ user = null }: FooterProps) {
   return (
     <footer className="mt-auto bg-[#162E5A] text-[#eef3ff]">
       <div className="songket-divider" aria-hidden="true" />
@@ -33,10 +38,10 @@ export function Footer() {
             <div className="mt-3 text-xs text-[#c7d6fa]">
               Kontak akademik:{" "}
               <a
-                href="mailto:akademik@ytcode.my.id"
+                href="mailto:yopytribuana@uvers.ac.id"
                 className="font-bold text-[#E9B44C] hover:underline"
               >
-                akademik@ytcode.my.id
+                yopytribuana@uvers.ac.id
               </a>
             </div>
           </div>
@@ -52,12 +57,31 @@ export function Footer() {
               >
                 Privasi
               </Link>
-              <Link href="/login" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
-                Masuk
-              </Link>
-              <Link href="/register" className="text-[#FF7F5C] hover:underline">
-                Daftar
-              </Link>
+              {user ? (
+                <>
+                  {user.role === "lecturer" ? (
+                    <Link href="/dosen" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
+                      Dashboard Dosen
+                    </Link>
+                  ) : (
+                    <Link href="/nilai" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
+                      Nilai &amp; Riwayat
+                    </Link>
+                  )}
+                  <Link href="/profil" className="text-[#E9B44C] hover:underline">
+                    Profil
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
+                    Masuk
+                  </Link>
+                  <Link href="/register" className="text-[#FF7F5C] hover:underline">
+                    Daftar
+                  </Link>
+                </>
+              )}
             </nav>
 
             <p className="text-xs text-[#c7d6fa]">

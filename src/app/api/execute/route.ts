@@ -1,0 +1,194 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getStepXp, isLessonUnlocked } from "@/lib/course-utils";
+import { getDb } from "@/lib/db";
+import { ensureJsRuntime, executeOnPiston } from "@/lib/piston";
+import { findStepInCourse, getStudentProgressData } from "@/lib/progress";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { evaluateJsExercise, type ConsoleEntry } from "@/lib/runners";
+import { ensureSeeded } from "@/lib/seed";
+
+export const runtime = "nodejs";
+
+export async function POST(req: Request) {
+  ensureSeeded();
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const limit = checkRateLimit(`piston-exec:${user.id}`, 30, 60);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      {
+        error: `Terlalu banyak eksekusi kode berturut-turut. Tunggu ${limit.retryAfterSeconds} detik.`,
+      },
+      { status: 429 }
+    );
+  }
+
+  try {
+    const body = (await req.json()) as {
+      courseId?: string;
+      stepId?: string;
+      code?: string;
+      check?: boolean;
+    };
+
+    const courseId = body.courseId ?? "";
+    const stepId = body.stepId ?? "";
+    const code = typeof body.code === "string" ? body.code : "";
+    const shouldCheck = Boolean(body.check);
+
+    if (code.length > 50000) {
+      return NextResponse.json({ error: "Ukuran kode melebihi batas 50 KB." }, { status: 400 });
+    }
+
+    const found = findStepInCourse(courseId, stepId);
+    if (!found) {
+      return NextResponse.json({ error: "Kursus atau langkah tidak ditemukan." }, { status: 404 });
+    }
+
+    if (found.course.language !== "javascript") {
+      return NextResponse.json(
+        { error: "Endpoint Piston saat ini hanya untuk kursus berbasis runtime server (JavaScript)." },
+        { status: 400 }
+      );
+    }
+
+    const db = getDb();
+    const lessonIdx = found.course.lessons.findIndex((l) => l.id === found.lesson.id);
+
+    if (user.role === "student") {
+      const doneRows = db
+        .prepare(
+          "SELECT step_id FROM step_progress WHERE user_id = ? AND course_id = ? AND status = 'done'"
+        )
+        .all(user.id, courseId) as Array<{ step_id: string }>;
+      const doneSet = new Set(doneRows.map((r) => r.step_id));
+      if (!isLessonUnlocked(found.course, lessonIdx, doneSet)) {
+        return NextResponse.json(
+          { error: "Pelajaran ini masih terkunci. Selesaikan pelajaran sebelumnya terlebih dahulu." },
+          { status: 403 }
+        );
+      }
+    }
+
+    const jsRuntime = await ensureJsRuntime();
+    const fullCode =
+      shouldCheck && found.step.uji ? `${code}\n;\n${found.step.uji}` : code;
+
+    const pistonRes = await executeOnPiston({
+      language: jsRuntime.language,
+      version: jsRuntime.version,
+      filename: found.step.fileName ?? "main.js",
+      content: fullCode,
+      runTimeoutMs: 5000,
+    });
+
+    const logs: ConsoleEntry[] = [];
+    let unitPassed: boolean | null = null;
+
+    const rawStdout = pistonRes.run.stdout ?? "";
+    const stdoutLines = rawStdout.split(/\r?\n/);
+    // Drop single trailing empty line produced by final newline
+    if (stdoutLines.length > 0 && stdoutLines[stdoutLines.length - 1] === "") {
+      stdoutLines.pop();
+    }
+
+    for (const line of stdoutLines) {
+      if (line === "__UJI_LULUS__") {
+        unitPassed = true;
+        continue;
+      }
+      if (line === "__UJI_GAGAL__") {
+        unitPassed = false;
+        continue;
+      }
+      logs.push({ level: "log", text: line });
+    }
+
+    const rawStderr = (pistonRes.run.stderr ?? "").trim();
+    const hasError = Boolean(rawStderr) || (pistonRes.run.code !== null && pistonRes.run.code !== 0);
+
+    if (pistonRes.run.signal === "SIGKILL") {
+      logs.push({
+        level: "warn",
+        text: "Kode dihentikan karena melebihi batas waktu (5 detik) atau memori. Periksa apakah ada perulangan tanpa henti.",
+      });
+    } else if (rawStderr) {
+      logs.push({ level: "error", text: rawStderr });
+    }
+
+    let evaluation = null;
+    let updatedProgress = null;
+
+    if (shouldCheck) {
+      evaluation = evaluateJsExercise(found.step, code, logs, unitPassed, hasError);
+
+      if (user.role === "student") {
+        const now = new Date().toISOString();
+        const existing = db
+          .prepare(
+            "SELECT status, attempts, viewed_answer FROM step_progress WHERE user_id = ? AND course_id = ? AND step_id = ?"
+          )
+          .get(user.id, courseId, stepId) as
+          | { status: string; attempts: number; viewed_answer: number }
+          | undefined;
+
+        if (evaluation.passed) {
+          const usedAnswer = Boolean(existing?.viewed_answer);
+          const xp = getStepXp(found.step, usedAnswer);
+          db.prepare(
+            `INSERT INTO step_progress
+              (user_id, course_id, step_id, status, xp_earned, last_code, attempts, paste_blocked_count, viewed_answer, hint_used, suspicious_bursts, updated_at)
+             VALUES (?, ?, ?, 'done', ?, ?, 1, 0, ?, 0, 0, ?)
+             ON CONFLICT(user_id, course_id, step_id) DO UPDATE SET
+               status = 'done',
+               xp_earned = CASE
+                 WHEN step_progress.status = 'done' THEN step_progress.xp_earned
+                 ELSE excluded.xp_earned
+               END,
+               last_code = excluded.last_code,
+               attempts = step_progress.attempts + 1,
+               updated_at = excluded.updated_at`
+          ).run(user.id, courseId, stepId, xp, code, usedAnswer ? 1 : 0, now);
+          updatedProgress = getStudentProgressData(user.id);
+        } else {
+          if (existing) {
+            db.prepare(
+              `UPDATE step_progress SET attempts = attempts + 1, last_code = ?, updated_at = ?
+               WHERE user_id = ? AND course_id = ? AND step_id = ?`
+            ).run(code, now, user.id, courseId, stepId);
+          } else {
+            db.prepare(
+              `INSERT INTO step_progress
+                (user_id, course_id, step_id, status, xp_earned, last_code, attempts, paste_blocked_count, viewed_answer, hint_used, suspicious_bursts, updated_at)
+               VALUES (?, ?, ?, 'in_progress', 0, ?, 1, 0, 0, 0, 0, ?)`
+            ).run(user.id, courseId, stepId, code, now);
+          }
+          updatedProgress = getStudentProgressData(user.id);
+        }
+      }
+    }
+
+    return NextResponse.json({
+      engine: "piston",
+      runtime: `${jsRuntime.language} ${jsRuntime.version}`,
+      logs,
+      evaluation,
+      progress: updatedProgress,
+    });
+  } catch (err) {
+    console.error("Piston execute error:", err);
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error
+            ? `Layanan compiler Piston belum siap: ${err.message}`
+            : "Gagal mengeksekusi kode di Piston.",
+      },
+      { status: 502 }
+    );
+  }
+}

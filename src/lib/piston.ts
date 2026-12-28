@@ -1,0 +1,158 @@
+export interface PistonRuntime {
+  language: string;
+  version: string;
+  aliases: string[];
+  runtime?: string;
+}
+
+export interface PistonPackage {
+  language: string;
+  language_version: string;
+  installed: boolean;
+}
+
+export interface PistonExecuteResponse {
+  language: string;
+  version: string;
+  run: {
+    stdout: string;
+    stderr: string;
+    code: number | null;
+    signal: string | null;
+    output: string;
+  };
+  compile?: {
+    stdout: string;
+    stderr: string;
+    code: number | null;
+    output: string;
+  };
+}
+
+export function getPistonBaseUrl(): string {
+  return (process.env.PISTON_API_URL || "http://ytcode-piston:2000").replace(/\/+$/, "");
+}
+
+async function pistonFetch(path: string, init?: RequestInit, timeoutMs = 10000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(`${getPistonBaseUrl()}${path}`, {
+      ...init,
+      signal: controller.signal,
+      cache: "no-store",
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function getPistonRuntimes(): Promise<PistonRuntime[]> {
+  const res = await pistonFetch("/api/v2/runtimes", undefined, 5000);
+  if (!res.ok) {
+    throw new Error(`Piston runtimes error: HTTP ${res.status}`);
+  }
+  return (await res.json()) as PistonRuntime[];
+}
+
+export async function getPistonPackages(): Promise<PistonPackage[]> {
+  const res = await pistonFetch("/api/v2/packages", undefined, 8000);
+  if (!res.ok) {
+    throw new Error(`Piston packages error: HTTP ${res.status}`);
+  }
+  return (await res.json()) as PistonPackage[];
+}
+
+export async function installPistonPackage(language: string, version: string): Promise<void> {
+  const res = await pistonFetch(
+    "/api/v2/packages",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language, version }),
+    },
+    120000
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`Gagal memasang paket Piston ${language}@${version}: ${res.status} ${text}`);
+  }
+}
+
+let nodeInstallPromise: Promise<{ language: string; version: string }> | null = null;
+
+/**
+ * Ensures a JavaScript (Node.js) runtime is installed on the Piston instance.
+ */
+export async function ensureJsRuntime(): Promise<{ language: string; version: string }> {
+  const runtimes = await getPistonRuntimes();
+  const existing = runtimes.find(
+    (r) =>
+      r.language === "javascript" ||
+      r.language === "node" ||
+      r.aliases.includes("js") ||
+      r.aliases.includes("node-javascript")
+  );
+  if (existing) {
+    return { language: existing.language, version: existing.version };
+  }
+
+  if (!nodeInstallPromise) {
+    nodeInstallPromise = (async () => {
+      try {
+        const pkgs = await getPistonPackages();
+        const nodePkg = pkgs.find((p) => p.language === "node") || pkgs.find((p) => p.language === "javascript");
+        if (!nodePkg) {
+          throw new Error("Paket runtime Node/JavaScript tidak tersedia di indeks Piston.");
+        }
+        await installPistonPackage(nodePkg.language, nodePkg.language_version);
+        const updated = await getPistonRuntimes();
+        const installed = updated.find(
+          (r) =>
+            r.language === "javascript" ||
+            r.language === "node" ||
+            r.aliases.includes("js")
+        );
+        if (!installed) {
+          throw new Error("Runtime JavaScript belum muncul setelah instalasi paket Piston.");
+        }
+        return { language: installed.language, version: installed.version };
+      } finally {
+        nodeInstallPromise = null;
+      }
+    })();
+  }
+
+  return nodeInstallPromise;
+}
+
+export async function executeOnPiston(params: {
+  language: string;
+  version: string;
+  filename: string;
+  content: string;
+  runTimeoutMs?: number;
+}): Promise<PistonExecuteResponse> {
+  const res = await pistonFetch(
+    "/api/v2/execute",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        language: params.language,
+        version: params.version,
+        files: [{ name: params.filename, content: params.content }],
+        run_timeout: params.runTimeoutMs ?? 5000,
+        compile_timeout: 10000,
+      }),
+    },
+    15000
+  );
+
+  if (!res.ok) {
+    const msg = await res.text().catch(() => "");
+    throw new Error(`Piston execute gagal (${res.status}): ${msg}`);
+  }
+
+  return (await res.json()) as PistonExecuteResponse;
+}

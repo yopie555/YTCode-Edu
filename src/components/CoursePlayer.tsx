@@ -33,9 +33,7 @@ import {
   isLessonUnlocked,
 } from "@/lib/course-utils";
 import {
-  buildJsSandboxDocument,
   buildWebSandboxDocument,
-  evaluateJsExercise,
   evaluateTextExercise,
   evaluateWebExercise,
   getRunnerLabel,
@@ -99,6 +97,7 @@ export function CoursePlayer({
   const [quizFeedback, setQuizFeedback] = useState<{ ok: boolean; html: string } | null>(null);
 
   const [running, setRunning] = useState(false);
+  const [runtimeLabel, setRuntimeLabel] = useState<string>("");
   const [consoleLogs, setConsoleLogs] = useState<ConsoleEntry[]>([]);
   const [evalResult, setEvalResult] = useState<EvaluationResult | null>(null);
   const [previewSrcDoc, setPreviewSrcDoc] = useState<string>("");
@@ -552,93 +551,65 @@ export function CoursePlayer({
       return;
     }
 
-    // JavaScript Sandbox Runner
+    // Server-side Piston Runner (JavaScript & future compiled/interpreted languages)
     if (running) return;
     setRunning(true);
     setConsoleLogs([]);
     setEvalResult(null);
     setMobilePane("output");
 
-    const token = `js-${++runCounterRef.current}-${Date.now()}`;
-    const iframe = document.createElement("iframe");
-    iframe.setAttribute("sandbox", "allow-scripts");
-    iframe.setAttribute("title", "Sandbox eksekusi kode");
-    iframe.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
-    runnerContainerRef.current?.appendChild(iframe);
-
-    const { html, lineOffset } = buildJsSandboxDocument(
-      token,
-      code,
-      shouldCheck ? step.uji : undefined
-    );
-
-    const logs: ConsoleEntry[] = [];
-    let hasError = false;
-    let unitPassed: boolean | null = null;
-    let finished = false;
-
-    const finish = (timedOut: boolean) => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timeout);
-      window.removeEventListener("message", onMessage);
-      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-      setRunning(false);
-      if (timedOut && logs.length === 0) {
-        logs.push({
-          level: "warn",
-          text: "Kode berjalan terlalu lama dan dihentikan. Periksa apakah ada perulangan tanpa henti.",
+    void (async () => {
+      try {
+        const res = await fetch("/api/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            courseId: course.id,
+            stepId: step.id,
+            code,
+            check: shouldCheck,
+          }),
         });
-      }
-      setConsoleLogs([...logs]);
-      if (shouldCheck) {
-        const result = evaluateJsExercise(step, code, logs, unitPassed, hasError);
-        setEvalResult(result);
-        if (result.passed) {
-          void persistStepComplete(step, code);
-        } else {
-          recordFailedAttempt(step.id);
-        }
-      }
-    };
+        const data = (await res.json()) as {
+          error?: string;
+          runtime?: string;
+          logs?: ConsoleEntry[];
+          evaluation?: EvaluationResult | null;
+          progress?: { records: StepProgressRecord[]; totalXp: number } | null;
+        };
 
-    const onMessage = (ev: MessageEvent) => {
-      if (ev.source !== iframe.contentWindow) return;
-      const data = ev.data as {
-        token?: string;
-        tipe?: string;
-        data?: { level?: ConsoleEntry["level"]; teks?: string; pesan?: string; baris?: number };
-      };
-      if (!data || data.token !== token) return;
-
-      if (data.tipe === "log") {
-        const text = data.data?.teks ?? "";
-        if (text === "__UJI_LULUS__") {
-          unitPassed = true;
+        if (!res.ok) {
+          setConsoleLogs([
+            {
+              level: "error",
+              text: data.error ?? "Gagal mengeksekusi kode pada server Piston.",
+            },
+          ]);
           return;
         }
-        if (text === "__UJI_GAGAL__") {
-          unitPassed = false;
-          return;
-        }
-        logs.push({ level: data.data?.level ?? "log", text });
-        setConsoleLogs([...logs]);
-      } else if (data.tipe === "error") {
-        const raw = String(data.data?.pesan ?? "Error");
-        if (raw.includes("serviceWorker")) return;
-        hasError = true;
-        const line = data.data?.baris ? data.data.baris - lineOffset : 0;
-        const msg = line > 0 ? `${raw} (baris ${line})` : raw;
-        logs.push({ level: "error", text: `Error: ${msg}` });
-        setConsoleLogs([...logs]);
-      } else if (data.tipe === "idle") {
-        finish(false);
-      }
-    };
 
-    window.addEventListener("message", onMessage);
-    const timeout = setTimeout(() => finish(true), 9000);
-    iframe.srcdoc = html;
+        if (data.runtime) setRuntimeLabel(data.runtime);
+        setConsoleLogs(data.logs ?? []);
+
+        if (shouldCheck && data.evaluation) {
+          setEvalResult(data.evaluation);
+          if (data.progress) {
+            setRecords(data.progress.records);
+            emitXpUpdate(data.progress.totalXp);
+          }
+          if (data.evaluation.passed && !doneMap[step.id] && !isLecturer) {
+            const xp = getStepXp(step, !!viewedAnswerMap[step.id]);
+            showToast(xp > 0 ? `+${xp} XP — langkah selesai!` : "Materi ditandai selesai!");
+          }
+        }
+      } catch {
+        setConsoleLogs([
+          { level: "error", text: "Gagal menghubungi server eksekusi kode. Coba lagi." },
+        ]);
+      } finally {
+        setRunning(false);
+      }
+    })();
   }
 
   function handleCheckQuiz() {
@@ -1570,9 +1541,9 @@ export function CoursePlayer({
                       </div>
                     ) : (
                       <div className="border-t border-[var(--line)]">
-                        <div className="px-4 py-2 bg-[var(--surface-2)] border-b border-[var(--line)] flex items-center justify-between">
+                        <div className="px-4 py-2 bg-[var(--surface-2)] border-b border-[var(--line)] flex items-center justify-between gap-2">
                           <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
-                            Konsol
+                            Konsol · {runtimeLabel ? `Piston (${runtimeLabel})` : getRunnerLabel(course.language)}
                           </span>
                           <button
                             type="button"

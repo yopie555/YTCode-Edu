@@ -309,11 +309,13 @@ export function evaluateTextExercise(step: CourseStep, code: string): Evaluation
 export function getRunnerLabel(language: LanguageId): string {
   switch (language) {
     case "javascript":
-      return "JavaScript Sandbox Runner";
+      return "Piston Server Sandbox (Node.js)";
+    case "python":
+      return "Piston Server Sandbox (Python)";
     case "html":
-      return "HTML5 DOM & Preview Runner";
+      return "HTML5 DOM & Pratinjau Langsung";
     case "css":
-      return "CSS3 Computed-Style & Preview Runner";
+      return "CSS3 Computed-Style & Pratinjau";
     default:
       return "Code Runner";
   }

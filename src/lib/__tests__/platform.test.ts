@@ -9,12 +9,14 @@ import {
   isLessonUnlocked,
 } from "@/lib/course-utils";
 import { hashPassword, validatePasswordPolicy, verifyPassword } from "@/lib/auth";
+import { getPistonBaseUrl } from "@/lib/piston";
 import {
   buildJsSandboxDocument,
   buildWebSandboxDocument,
   evaluateJsExercise,
   evaluateTextExercise,
   evaluateWebExercise,
+  getRunnerLabel,
 } from "@/lib/runners";
 
 describe("Course curriculum & exam bank integrity", () => {
@@ -195,5 +197,21 @@ describe("Evaluators & sandbox builders", () => {
       `export const formatRupiah = angka => \`Rp\${angka.toLocaleString("id-ID")}\`;\nexport const PAJAK = 0.11;`
     );
     expect(res.passed).toBe(true);
+  });
+
+  it("reports Piston server sandbox runner labels and normalized base URL", () => {
+    expect(getRunnerLabel("javascript")).toBe("Piston Server Sandbox (Node.js)");
+    expect(getRunnerLabel("python")).toBe("Piston Server Sandbox (Python)");
+    expect(getRunnerLabel("html")).toBe("HTML5 DOM & Pratinjau Langsung");
+    expect(getRunnerLabel("css")).toBe("CSS3 Computed-Style & Pratinjau");
+
+    const prev = process.env.PISTON_API_URL;
+    process.env.PISTON_API_URL = "http://ytcode-piston:2000/";
+    expect(getPistonBaseUrl()).toBe("http://ytcode-piston:2000");
+    if (prev === undefined) {
+      delete process.env.PISTON_API_URL;
+    } else {
+      process.env.PISTON_API_URL = prev;
+    }
   });
 });

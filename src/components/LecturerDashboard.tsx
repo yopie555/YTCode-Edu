@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -10,6 +10,7 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
+  Cpu,
   Download,
   Eye,
   KeyRound,
@@ -144,6 +145,63 @@ export function LecturerDashboard({
   const [annClassId, setAnnClassId] = useState("");
   const [annTitle, setAnnTitle] = useState("");
   const [annBody, setAnnBody] = useState("");
+
+  // Piston status
+  const [pistonStatus, setPistonStatus] = useState<{
+    loading: boolean;
+    ok?: boolean;
+    url?: string;
+    runtimes?: Array<{ language: string; version: string }>;
+    error?: string;
+  }>({ loading: false });
+  const [installingLang, setInstallingLang] = useState<string | null>(null);
+
+  async function loadPistonStatus() {
+    setPistonStatus({ loading: true });
+    try {
+      const res = await fetch("/api/lecturer/piston");
+      const data = (await res.json()) as {
+        ok?: boolean;
+        url?: string;
+        runtimes?: Array<{ language: string; version: string }>;
+        error?: string;
+      };
+      setPistonStatus({ loading: false, ...data });
+    } catch {
+      setPistonStatus({ loading: false, ok: false, error: "Gagal memeriksa status Piston." });
+    }
+  }
+
+  async function installRuntime(language: string) {
+    setInstallingLang(language);
+    setActionMsg("");
+    try {
+      const res = await fetch("/api/lecturer/piston", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        runtimes?: Array<{ language: string; version: string }>;
+      };
+      if (!res.ok) {
+        setActionMsg(data.error ?? `Gagal memasang runtime ${language}.`);
+      } else {
+        setPistonStatus((prev) => ({ ...prev, ok: true, runtimes: data.runtimes }));
+        setActionMsg(`Runtime ${language} berhasil dipasang pada Piston.`);
+      }
+    } finally {
+      setInstallingLang(null);
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === "manage" && pistonStatus.ok === undefined && !pistonStatus.loading) {
+      void loadPistonStatus();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
 
   const filteredStudents = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -1175,6 +1233,59 @@ export function LecturerDashboard({
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="bg-[var(--surface)] border border-[var(--line)] rounded-2xl p-5 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-extrabold flex items-center gap-2">
+                  <Cpu className="w-4.5 h-4.5 text-[var(--accent)]" aria-hidden="true" />
+                  Compiler Server Piston
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => void loadPistonStatus()}
+                  className="px-3 py-1.5 rounded-lg border border-[var(--line)] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  Muat Ulang
+                </button>
+              </div>
+              {pistonStatus.loading ? (
+                <p className="text-xs text-[var(--muted)]">Memeriksa koneksi ke Piston...</p>
+              ) : pistonStatus.ok ? (
+                <div className="space-y-3 text-xs">
+                  <div className="text-emerald-700 dark:text-emerald-300 font-bold">
+                    Terhubung ke {pistonStatus.url} · {pistonStatus.runtimes?.length ?? 0} runtime terpasang
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(pistonStatus.runtimes ?? []).map((r) => (
+                      <span
+                        key={`${r.language}-${r.version}`}
+                        className="px-2.5 py-1 rounded-full bg-[var(--surface-2)] border border-[var(--line)] font-mono font-bold"
+                      >
+                        {r.language} {r.version}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {["node", "python", "gcc"].map((lang) => (
+                      <button
+                        key={lang}
+                        type="button"
+                        disabled={installingLang !== null}
+                        onClick={() => void installRuntime(lang)}
+                        className="px-3 py-1.5 rounded-lg border border-[var(--line)] font-bold hover:border-[var(--accent)] disabled:opacity-50 cursor-pointer"
+                      >
+                        {installingLang === lang ? `Memasang ${lang}...` : `Pasang / Cek ${lang}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-red-700 dark:text-red-300 font-semibold">
+                  {pistonStatus.error ?? "Piston belum terhubung."}
+                </p>
+              )}
             </div>
           </section>
         </div>

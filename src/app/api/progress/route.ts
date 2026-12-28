@@ -96,6 +96,15 @@ export async function POST(req: Request) {
       | undefined;
 
     if (body.action === "complete") {
+      if (
+        found.course.language === "javascript" &&
+        found.step.jenis === "latihan"
+      ) {
+        return NextResponse.json(
+          { error: "Latihan JavaScript dinilai otomatis di server melalui compiler Piston." },
+          { status: 403 }
+        );
+      }
       const usedAnswer = Boolean(body.viewedAnswer || existing?.viewed_answer);
       const xp = getStepXp(found.step, usedAnswer);
       const code = typeof body.code === "string" ? body.code : null;

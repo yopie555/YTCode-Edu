@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "YTCode Edu — Platform Belajar Programming Fundamental",
+  title: "YTCode Edu — Ngoding dari Nol, Dibimbing Sampai Bisa",
   description:
-    "Platform belajar pemrograman dasar interaktif untuk mahasiswa: ketik sintaks langsung tanpa copy-paste, uji kode otomatis, dan pantau progres kelas.",
+    "Platform belajar pemrograman dasar interaktif untuk mahasiswa: pelajari HTML, CSS, dan JavaScript langkah demi langkah tanpa copy-paste, uji kode otomatis, dan pantau progres kelas.",
+  icons: {
+    icon: [
+      { url: "/assets/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/assets/favicon-64.png", sizes: "64x64", type: "image/png" },
+    ],
+    apple: [{ url: "/assets/favicon-180.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({

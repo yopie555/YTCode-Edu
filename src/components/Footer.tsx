@@ -1,38 +1,70 @@
 import Link from "next/link";
-import { Terminal } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-14 border-t border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm">
-        <div className="flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-lg bg-[var(--navy)] text-[#f7df1e] grid place-items-center shrink-0">
-            <Terminal className="w-4 h-4" aria-hidden="true" />
-          </span>
+    <footer className="mt-auto bg-[#162E5A] text-[#eef3ff]">
+      <div className="songket-divider" aria-hidden="true" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] items-start">
           <div>
-            <div className="font-extrabold text-[var(--ink)]">
-              YTCode Edu — Program Studi Rekayasa Perangkat Lunak
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/logo-yt-monogram.png"
+                alt=""
+                width={40}
+                height={40}
+                loading="lazy"
+                className="w-10 h-10 rounded-full bg-white p-1 object-contain shrink-0"
+              />
+              <div>
+                <div className="font-display text-lg font-extrabold text-white tracking-tight">
+                  YTCode <span className="text-[#FF7F5C]">Edu</span>
+                </div>
+                <div className="text-xs text-[#d7e2ff]">
+                  Platform Belajar Pemrograman Dasar Mahasiswa
+                </div>
+              </div>
             </div>
-            <div>
+
+            <p className="mt-3 text-sm text-[#dbe5ff] max-w-md leading-relaxed">
+              Belajar HTML5, CSS3, dan JavaScript langkah demi langkah dengan editor anti copy-paste, uji otomatis, dan pemantauan kelas untuk dosen.
+            </p>
+
+            <div className="mt-3 text-xs text-[#c7d6fa]">
               Kontak akademik:{" "}
               <a
                 href="mailto:akademik@ytcode.my.id"
-                className="font-semibold text-[var(--accent)] hover:underline"
+                className="font-bold text-[#E9B44C] hover:underline"
               >
                 akademik@ytcode.my.id
               </a>
             </div>
           </div>
-        </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-4 font-semibold">
-          <Link href="/bantuan" className="hover:text-[var(--accent)]">
-            Bantuan &amp; FAQ
-          </Link>
-          <Link href="/ketentuan-privasi" className="hover:text-[var(--accent)]">
-            Ketentuan &amp; Privasi
-          </Link>
-        </nav>
+          <div className="md:justify-self-end space-y-4">
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
+              <Link href="/bantuan" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
+                Bantuan
+              </Link>
+              <Link
+                href="/ketentuan-privasi"
+                className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors"
+              >
+                Privasi
+              </Link>
+              <Link href="/login" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
+                Masuk
+              </Link>
+              <Link href="/register" className="text-[#FF7F5C] hover:underline">
+                Daftar
+              </Link>
+            </nav>
+
+            <p className="text-xs text-[#c7d6fa]">
+              Dibuat di Batam, Kepulauan Riau · Universitas Universal
+            </p>
+          </div>
+        </div>
       </div>
     </footer>
   );

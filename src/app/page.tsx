@@ -1,4 +1,5 @@
 import { Footer } from "@/components/Footer";
+import { LandingPage } from "@/components/LandingPage";
 import { Navbar } from "@/components/Navbar";
 import { StudentCatalog } from "@/components/StudentCatalog";
 import { COURSES } from "@/data/courses";
@@ -16,15 +17,19 @@ export default async function HomePage() {
   return (
     <>
       <Navbar user={user} totalXp={progress?.totalXp ?? 0} />
-      <StudentCatalog
-        user={user}
-        courses={COURSES}
-        totalXp={progress?.totalXp ?? 0}
-        perCourse={progress?.perCourse ?? []}
-        deadlines={progress?.deadlines ?? []}
-        announcements={progress?.announcements ?? []}
-        feedback={progress?.feedback ?? []}
-      />
+      {user ? (
+        <StudentCatalog
+          user={user}
+          courses={COURSES}
+          totalXp={progress?.totalXp ?? 0}
+          perCourse={progress?.perCourse ?? []}
+          deadlines={progress?.deadlines ?? []}
+          announcements={progress?.announcements ?? []}
+          feedback={progress?.feedback ?? []}
+        />
+      ) : (
+        <LandingPage courses={COURSES} />
+      )}
       <Footer />
     </>
   );

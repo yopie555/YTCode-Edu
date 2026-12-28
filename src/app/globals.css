@@ -1,37 +1,60 @@
 @import "tailwindcss";
 
 :root {
+  --font-heading: "Nunito", "Quicksand", "Plus Jakarta Sans", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --bg: #eef2f8;
+  --bg: #fffbf5;
+  --cream: #fff7ec;
   --surface: #ffffff;
-  --surface-2: #f1f5fc;
-  --ink: #0f172a;
-  --muted: #475569;
-  --line: #cbd5e1;
-  --navy: #0d1330;
-  --navy-2: #1a2350;
-  --accent: #2541e8;
-  --accent-soft: #e6ebff;
+  --surface-2: #f4f6fb;
+  --ink: #162e5a;
+  --body-ink: #24385e;
+  --muted: #4b5d82;
+  --line: #d6deed;
+  --navy: #162e5a;
+  --navy-2: #1f3d73;
+  --salmon: #ff7f5c;
+  --salmon-hover: #ff6c45;
+  --salmon-text: #c24121;
+  --gold: #e9b44c;
+  --accent: #162e5a;
+  --accent-soft: #eef2fa;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #080c1e;
-    --surface: #111732;
-    --surface-2: #192145;
-    --ink: #f1f5f9;
-    --muted: #cbd5e1;
-    --line: #334175;
-    --navy: #060919;
-    --navy-2: #141c44;
-    --accent: #93a8ff;
-    --accent-soft: #1d2760;
+    --bg: #0b1428;
+    --cream: #101c36;
+    --surface: #132140;
+    --surface-2: #1a2c54;
+    --ink: #f4f7ff;
+    --body-ink: #dbe4f7;
+    --muted: #b7c5e3;
+    --line: #2d4272;
+    --navy: #162e5a;
+    --navy-2: #1f3d73;
+    --salmon: #ff7f5c;
+    --salmon-hover: #ff9275;
+    --salmon-text: #ffa287;
+    --gold: #e9b44c;
+    --accent: #ff9a7e;
+    --accent-soft: #1d2e59;
   }
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -42,6 +65,14 @@ body {
   line-height: 1.6;
 }
 
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-heading);
+}
+
 code,
 kbd,
 pre {
@@ -49,8 +80,35 @@ pre {
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--salmon);
+  outline-offset: 3px;
+}
+
+/* Subtle Malay songket & pucuk rebung section dividers (never behind body text) */
+.songket-divider {
+  height: 14px;
+  width: 100%;
+  background-color: #162e5a;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='14' viewBox='0 0 56 14'%3E%3Cpath d='M7 1 L13 7 L7 13 L1 7 Z' fill='none' stroke='%23E9B44C' stroke-width='1.2' opacity='0.78'/%3E%3Ccircle cx='7' cy='7' r='1.8' fill='%23FF7F5C'/%3E%3Cpath d='M21 7 L28 1 L35 7 L28 13 Z' fill='%23E9B44C' opacity='0.28'/%3E%3Cpath d='M42 2 L47 7 L42 12 L37 7 Z' fill='none' stroke='%23FF7F5C' stroke-width='1.1' opacity='0.65'/%3E%3Cpath d='M53 7 L56 4 M53 7 L56 10' stroke='%23E9B44C' stroke-width='1.1' opacity='0.6'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+.pucuk-rebung-trim {
+  height: 14px;
+  width: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpolygon points='14,1 27,14 1,14' fill='%23E9B44C' opacity='0.35'/%3E%3Cpolygon points='14,5 22,14 6,14' fill='%23FF7F5C' opacity='0.32'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: bottom center;
+}
+
+@media (forced-colors: active) {
+  .songket-divider,
+  .pucuk-rebung-trim {
+    background-image: none;
+    border-top: 2px solid CanvasText;
+    height: 2px;
+  }
 }
 
 /* Lesson prose styling */

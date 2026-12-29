@@ -227,7 +227,8 @@ export function ensureSeeded(): void {
     }
 
     // Ensure at least one active superadmin exists on upgraded production volumes
-    if (!existingUsers.some((u) => u.role === "superadmin")) {
+    const existingSuperadmin = existingUsers.find((u) => u.role === "superadmin");
+    if (!existingSuperadmin) {
       const superadminPass = superadminPwdEnv || randomBytes(12).toString("base64url");
       db.prepare(
         `INSERT INTO users (id, name, email, password_hash, role, nim, class_name, status, class_id, email_verified, created_at)
@@ -239,6 +240,17 @@ export function ensureSeeded(): void {
         hashPassword(superadminPass),
         now
       );
+    } else if (superadminPwdEnv && !verifyPassword(superadminPwdEnv, existingSuperadmin.password_hash)) {
+      // If superadmin was auto-seeded before SUPERADMIN_INITIAL_PASSWORD was configured (0 logins/resets), sync once
+      const hasSession = db
+        .prepare("SELECT 1 FROM sessions WHERE user_id = ? LIMIT 1")
+        .get(existingSuperadmin.id);
+      const hasReset = db
+        .prepare("SELECT 1 FROM password_reset_tokens WHERE user_id = ? LIMIT 1")
+        .get(existingSuperadmin.id);
+      if (!hasSession && !hasReset) {
+        updatePwd.run(hashPassword(superadminPwdEnv), existingSuperadmin.id);
+      }
     }
   }
 

@@ -14,6 +14,7 @@ export default async function NilaiPage() {
   ensureSeeded();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.role === "superadmin") redirect("/admin");
   if (user.role === "lecturer") redirect("/dosen");
 
   const progress = getStudentProgressData(user.id);

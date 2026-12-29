@@ -88,7 +88,29 @@ export function StudentCatalog({
 
           <div className="bg-[var(--surface)] border border-[var(--line)] rounded-2xl p-5 sm:p-6 shadow-sm">
             {user ? (
-              user.role === "lecturer" ? (
+              user.role === "superadmin" ? (
+                <div>
+                  <h2 className="font-display text-lg font-extrabold text-[var(--ink)]">Halo, {user.name}</h2>
+                  <p className="text-sm text-[var(--body-ink)] mt-1">
+                    Anda masuk sebagai <strong>Superadmin</strong>. Kelola daftar dosen dan mahasiswa atau buka dashboard monitoring kelas.
+                  </p>
+                  <div className="grid gap-2.5 mt-4">
+                    <Link
+                      href="/admin"
+                      className="w-full min-h-11 rounded-full bg-[#FF7F5C] hover:bg-[#ff6c45] text-[#162E5A] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                    >
+                      Buka Panel Superadmin
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                    <Link
+                      href="/dosen"
+                      className="w-full min-h-11 rounded-full border-2 border-[var(--line)] text-[var(--ink)] font-bold text-sm inline-flex items-center justify-center hover:bg-[var(--surface-2)]"
+                    >
+                      Dashboard Monitoring Dosen
+                    </Link>
+                  </div>
+                </div>
+              ) : user.role === "lecturer" ? (
                 <div>
                   <h2 className="font-display text-lg font-extrabold text-[var(--ink)]">Halo, {user.name}</h2>
                   <p className="text-sm text-[var(--body-ink)] mt-1">

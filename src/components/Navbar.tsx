@@ -9,6 +9,7 @@ import {
   HelpCircle,
   LogOut,
   Menu,
+  Shield,
   Sparkles,
   User,
   Users,
@@ -60,7 +61,34 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
   ];
 
   const authNavItems =
-    user?.role === "lecturer"
+    user?.role === "superadmin"
+      ? [
+          {
+            href: "/admin",
+            label: "Kelola Pengguna",
+            icon: Shield,
+            match: (p: string) => p.startsWith("/admin"),
+          },
+          {
+            href: "/dosen",
+            label: "Dashboard Dosen",
+            icon: Users,
+            match: (p: string) => p.startsWith("/dosen"),
+          },
+          {
+            href: "/bantuan",
+            label: "Bantuan",
+            icon: HelpCircle,
+            match: (p: string) => p.startsWith("/bantuan"),
+          },
+          {
+            href: "/profil",
+            label: "Profil",
+            icon: User,
+            match: (p: string) => p.startsWith("/profil"),
+          },
+        ]
+      : user?.role === "lecturer"
       ? [
           {
             href: "/dosen",
@@ -112,7 +140,13 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
     <header className="sticky top-0 z-50 bg-[var(--nav-bg)] backdrop-blur border-b border-[var(--line)] text-[var(--ink)] shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center gap-3">
         <Link
-          href={user?.role === "lecturer" ? "/dosen" : "/"}
+          href={
+            user?.role === "superadmin"
+              ? "/admin"
+              : user?.role === "lecturer"
+              ? "/dosen"
+              : "/"
+          }
           className="flex items-center gap-2.5 font-display font-extrabold tracking-tight text-lg text-[var(--ink)] hover:opacity-90 shrink-0"
         >
           <img
@@ -182,7 +216,9 @@ export function Navbar({ user, totalXp = 0 }: NavbarProps) {
               <div className="leading-tight">
                 <div className="text-sm font-bold text-[var(--ink)]">{user.name}</div>
                 <div className="text-xs text-[var(--muted)]">
-                  {user.role === "lecturer"
+                  {user.role === "superadmin"
+                    ? "Superadmin"
+                    : user.role === "lecturer"
                     ? "Dosen Pengampu"
                     : `${user.nim ?? ""} · ${user.className ?? ""}`}
                 </div>

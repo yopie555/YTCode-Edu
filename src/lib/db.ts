@@ -26,7 +26,7 @@ function initSchema(db: DatabaseSync): void {
       name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK(role IN ('student', 'lecturer')),
+      role TEXT NOT NULL CHECK(role IN ('student', 'lecturer', 'superadmin')),
       nim TEXT,
       class_name TEXT,
       status TEXT NOT NULL DEFAULT 'active',
@@ -149,6 +149,36 @@ function initSchema(db: DatabaseSync): void {
   ensureColumn(db, "users", "email_verified", "INTEGER NOT NULL DEFAULT 1");
   ensureColumn(db, "step_progress", "hint_used", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "step_progress", "suspicious_bursts", "INTEGER NOT NULL DEFAULT 0");
+
+  // Migrate existing SQLite volume tables whose CHECK constraint excludes 'superadmin'
+  const usersTable = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'")
+    .get() as { sql?: string } | undefined;
+  if (usersTable?.sql && !usersTable.sql.includes("'superadmin'")) {
+    db.exec(`
+      PRAGMA foreign_keys = OFF;
+      BEGIN TRANSACTION;
+      CREATE TABLE users_migrated (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL CHECK(role IN ('student', 'lecturer', 'superadmin')),
+        nim TEXT,
+        class_name TEXT,
+        status TEXT NOT NULL DEFAULT 'active',
+        class_id TEXT,
+        email_verified INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      );
+      INSERT INTO users_migrated (id, name, email, password_hash, role, nim, class_name, status, class_id, email_verified, created_at)
+      SELECT id, name, email, password_hash, role, nim, class_name, status, class_id, email_verified, created_at FROM users;
+      DROP TABLE users;
+      ALTER TABLE users_migrated RENAME TO users;
+      COMMIT;
+      PRAGMA foreign_keys = ON;
+    `);
+  }
 }
 
 export function getDb(): DatabaseSync {

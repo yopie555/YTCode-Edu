@@ -65,7 +65,7 @@ export function CoursePlayer({
   initialTotalXp,
   initialExamPassed,
 }: CoursePlayerProps) {
-  const isLecturer = user.role === "lecturer";
+  const isLecturer = user.role === "lecturer" || user.role === "superadmin";
   const allFlat = useMemo(() => flattenCourseSteps(course), [course]);
 
   const [view, setView] = useState<"overview" | "lesson">("overview");

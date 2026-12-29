@@ -15,7 +15,7 @@ export default async function LecturerPage() {
   if (!user) {
     redirect("/login");
   }
-  if (user.role !== "lecturer") {
+  if (user.role !== "lecturer" && user.role !== "superadmin") {
     redirect("/");
   }
 

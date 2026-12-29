@@ -14,16 +14,20 @@ export function ensureSeeded(): void {
   if (globalThis.__ytcodeSeeded) return;
   const db = getDb();
 
-  // Rotate legacy hardcoded demo passwords from v1 if they exist in persisted SQLite volume
+  // Rotate legacy compromised demo passwords if present in an older volume database
   const lecturerPwdEnv = process.env.ADMIN_INITIAL_PASSWORD;
   const studentPwdEnv = process.env.STUDENT_INITIAL_PASSWORD;
+  const superadminPwdEnv = process.env.SUPERADMIN_INITIAL_PASSWORD;
+  const superadminEmail = (process.env.SUPERADMIN_EMAIL || "superadmin@ytcode.ac.id")
+    .trim()
+    .toLowerCase();
 
   const existingUsers = db
     .prepare("SELECT id, email, role, password_hash, class_name, class_id FROM users")
     .all() as Array<{
     id: string;
     email: string;
-    role: "student" | "lecturer";
+    role: "student" | "lecturer" | "superadmin";
     password_hash: string;
     class_name: string | null;
     class_id: string | null;
@@ -34,10 +38,23 @@ export function ensureSeeded(): void {
   if (existingUsers.length === 0) {
     const lecturerPass = lecturerPwdEnv || randomBytes(12).toString("base64url");
     const studentPass = studentPwdEnv || randomBytes(12).toString("base64url");
+    const superadminPass = superadminPwdEnv || randomBytes(12).toString("base64url");
 
     const insertUser = db.prepare(
       `INSERT INTO users (id, name, email, password_hash, role, nim, class_name, status, class_id, email_verified, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, 1, ?)`
+    );
+
+    insertUser.run(
+      randomUUID(),
+      "Superadmin YTCode Edu",
+      superadminEmail,
+      hashPassword(superadminPass),
+      "superadmin",
+      null,
+      null,
+      null,
+      now
     );
 
     const lecturerId = randomUUID();
@@ -207,6 +224,21 @@ export function ensureSeeded(): void {
         insertClass.run(cid, clsName, code, firstLecturer.id, now);
         linkUsers.run(cid, clsName);
       }
+    }
+
+    // Ensure at least one active superadmin exists on upgraded production volumes
+    if (!existingUsers.some((u) => u.role === "superadmin")) {
+      const superadminPass = superadminPwdEnv || randomBytes(12).toString("base64url");
+      db.prepare(
+        `INSERT INTO users (id, name, email, password_hash, role, nim, class_name, status, class_id, email_verified, created_at)
+         VALUES (?, ?, ?, ?, 'superadmin', NULL, NULL, 'active', NULL, 1, ?)`
+      ).run(
+        randomUUID(),
+        "Superadmin YTCode Edu",
+        superadminEmail,
+        hashPassword(superadminPass),
+        now
+      );
     }
   }
 

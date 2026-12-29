@@ -59,7 +59,16 @@ export function Footer({ user = null }: FooterProps) {
               </Link>
               {user ? (
                 <>
-                  {user.role === "lecturer" ? (
+                  {user.role === "superadmin" ? (
+                    <>
+                      <Link href="/admin" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
+                        Panel Superadmin
+                      </Link>
+                      <Link href="/dosen" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
+                        Dashboard Dosen
+                      </Link>
+                    </>
+                  ) : user.role === "lecturer" ? (
                     <Link href="/dosen" className="text-[#eef3ff] hover:text-[#E9B44C] transition-colors">
                       Dashboard Dosen
                     </Link>

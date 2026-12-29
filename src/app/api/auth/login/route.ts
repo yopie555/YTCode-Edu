@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { createSession, SESSION_COOKIE_NAME, verifyPassword } from "@/lib/auth";
 import { checkRateLimit, getClientIp, resetRateLimit } from "@/lib/rate-limit";
 import { ensureSeeded } from "@/lib/seed";
+import type { UserRole } from "@/types/course";
 
 export const runtime = "nodejs";
 
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
           name: string;
           email: string;
           password_hash: string;
-          role: "student" | "lecturer";
+          role: UserRole;
           nim: string | null;
           class_name: string | null;
           class_id: string | null;

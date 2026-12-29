@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { getDb } from "./db";
-import type { UserPublic } from "@/types/course";
+import type { UserPublic, UserRole } from "@/types/course";
 
 export const SESSION_COOKIE_NAME = "ytcode_session";
 const SESSION_DAYS = 14;
@@ -72,7 +72,7 @@ export function getUserBySessionToken(token: string): UserPublic | null {
         id: string;
         name: string;
         email: string;
-        role: "student" | "lecturer";
+        role: UserRole;
         nim: string | null;
         class_name: string | null;
         class_id: string | null;

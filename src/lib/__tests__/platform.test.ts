@@ -1,3 +1,4 @@
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/data/courses";
 import {
@@ -213,5 +214,73 @@ describe("Evaluators & sandbox builders", () => {
     } else {
       process.env.PISTON_API_URL = prev;
     }
+  });
+
+  it("supports superadmin role in users schema and migrates legacy student/lecturer tables", () => {
+    const mem = new DatabaseSync(":memory:");
+    mem.exec(`
+      CREATE TABLE users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL CHECK(role IN ('student', 'lecturer')),
+        nim TEXT,
+        class_name TEXT,
+        status TEXT NOT NULL DEFAULT 'active',
+        class_id TEXT,
+        email_verified INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      );
+    `);
+    mem.prepare(
+      "INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES ('u1', 'Dosen', 'd@x.id', 'h', 'lecturer', '2026-01-01')"
+    ).run();
+
+    // Inserting superadmin before migration should throw CHECK constraint error
+    expect(() =>
+      mem
+        .prepare(
+          "INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES ('u2', 'SA', 'sa@x.id', 'h', 'superadmin', '2026-01-01')"
+        )
+        .run()
+    ).toThrow();
+
+    // Simulate migration logic from db.ts
+    mem.exec(`
+      PRAGMA foreign_keys = OFF;
+      BEGIN TRANSACTION;
+      CREATE TABLE users_migrated (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL CHECK(role IN ('student', 'lecturer', 'superadmin')),
+        nim TEXT,
+        class_name TEXT,
+        status TEXT NOT NULL DEFAULT 'active',
+        class_id TEXT,
+        email_verified INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      );
+      INSERT INTO users_migrated SELECT id, name, email, password_hash, role, nim, class_name, status, class_id, email_verified, created_at FROM users;
+      DROP TABLE users;
+      ALTER TABLE users_migrated RENAME TO users;
+      COMMIT;
+      PRAGMA foreign_keys = ON;
+    `);
+
+    mem.prepare(
+      "INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES ('u2', 'SA', 'sa@x.id', 'h', 'superadmin', '2026-01-01')"
+    ).run();
+
+    const rows = mem.prepare("SELECT id, role FROM users ORDER BY id").all() as Array<{
+      id: string;
+      role: string;
+    }>;
+    expect(rows).toEqual([
+      { id: "u1", role: "lecturer" },
+      { id: "u2", role: "superadmin" },
+    ]);
   });
 });

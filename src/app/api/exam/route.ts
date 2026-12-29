@@ -64,7 +64,10 @@ export async function GET(req: Request) {
     )
     .all(user.id, courseId) as Array<{ step_id: string }>;
   const doneSet = new Set(doneRows.map((r) => r.step_id));
-  const unlocked = user.role === "lecturer" || isExamUnlocked(course, doneSet);
+  const unlocked =
+    user.role === "lecturer" ||
+    user.role === "superadmin" ||
+    isExamUnlocked(course, doneSet);
 
   const attempts = db
     .prepare(

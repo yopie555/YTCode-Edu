@@ -92,11 +92,13 @@ export interface CourseDefinition {
   glossary?: Array<{ term: string; meaning: string }>;
 }
 
+export type UserRole = "student" | "lecturer" | "superadmin";
+
 export interface UserPublic {
   id: string;
   name: string;
   email: string;
-  role: "student" | "lecturer";
+  role: UserRole;
   nim: string | null;
   className: string | null;
   classId: string | null;

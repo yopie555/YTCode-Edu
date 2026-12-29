@@ -26,13 +26,15 @@ export default function LoginPage() {
       });
       const data = (await res.json()) as {
         error?: string;
-        user?: { role: "student" | "lecturer" };
+        user?: { role: "student" | "lecturer" | "superadmin" };
       };
       if (!res.ok) {
         setError(data.error ?? "Gagal masuk.");
         return;
       }
-      if (data.user?.role === "lecturer") {
+      if (data.user?.role === "superadmin") {
+        router.push("/admin");
+      } else if (data.user?.role === "lecturer") {
         router.push("/dosen");
       } else {
         router.push("/");

@@ -1277,6 +1277,27 @@ export function CoursePlayer({
                     </div>
                   )}
 
+                  {currentStep.starterFiles && currentStep.starterFiles.length > 0 && (
+                    <div className="mt-4 space-y-2">
+                      {currentStep.starterFiles.map((f) => (
+                        <div
+                          key={f.name}
+                          className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3.5"
+                        >
+                          <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)] mb-1.5">
+                            File Data Sandbox: <code className="normal-case">{f.name}</code> (Baca Saja)
+                          </div>
+                          <pre
+                            className="no-copy-block !my-0 text-xs whitespace-pre-wrap"
+                            onCopy={(e) => e.preventDefault()}
+                          >
+                            {f.content}
+                          </pre>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   {currentStep.tugas && (
                     <div className="mt-4 rounded-xl border-2 border-dashed border-[var(--accent)]/60 bg-[var(--surface-2)] p-4">
                       <strong className="block text-sm font-extrabold text-[var(--accent)] mb-2">
@@ -1287,6 +1308,16 @@ export function CoursePlayer({
                           <li key={idx} dangerouslySetInnerHTML={{ __html: t }} />
                         ))}
                       </ol>
+                      {currentStep.stdin !== undefined && (
+                        <div className="mt-3">
+                          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--muted)] mb-1">
+                            Input uji otomatis (stdin untuk input())
+                          </div>
+                          <pre className="rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2 text-xs font-mono whitespace-pre-wrap">
+                            {currentStep.stdin}
+                          </pre>
+                        </div>
+                      )}
                       {currentStep.output && currentStep.output.length > 0 && (
                         <div className="mt-3">
                           <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--muted)] mb-1">
@@ -1620,7 +1651,7 @@ export function CoursePlayer({
                             <span className="text-[#8e9ad4] italic">
                               {running
                                 ? "Menjalankan kode..."
-                                : "Output console.log akan muncul di sini. Tekan Jalankan untuk mencoba."}
+                                : "Output program akan muncul di sini. Tekan Jalankan untuk mencoba."}
                             </span>
                           ) : (
                             consoleLogs.map((entry, idx) => (

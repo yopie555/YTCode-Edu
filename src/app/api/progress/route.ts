@@ -97,11 +97,11 @@ export async function POST(req: Request) {
 
     if (body.action === "complete") {
       if (
-        found.course.language === "javascript" &&
+        (found.course.language === "javascript" || found.course.language === "python") &&
         found.step.jenis === "latihan"
       ) {
         return NextResponse.json(
-          { error: "Latihan JavaScript dinilai otomatis di server melalui compiler Piston." },
+          { error: "Latihan pemrograman dinilai otomatis di server melalui compiler Piston." },
           { status: 403 }
         );
       }

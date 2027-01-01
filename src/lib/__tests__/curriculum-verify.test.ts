@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import os from "node:os";
+import path from "node:path";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "@/data/courses";
@@ -131,7 +135,72 @@ describe("Exhaustive verification of all course exercises and exam banks", () =>
     }
   });
 
-  it("validates all 60 exam questions have balanced option lengths and valid explanations", () => {
+  it("passes every Algoritma & Python materi, latihan, and latihan-teks step with official jawaban and flexible indentation", () => {
+    const pyCourse = COURSES.find((c) => c.id === "algoritma-python")!;
+    const flat = flattenCourseSteps(pyCourse);
+
+    function runPython(code: string, stdin?: string, starterFiles?: Array<{ name: string; content: string }>, uji?: string) {
+      const dir = mkdtempSync(path.join(os.tmpdir(), "ytcode-py-"));
+      try {
+        for (const f of starterFiles ?? []) {
+          writeFileSync(path.join(dir, f.name), f.content, "utf8");
+        }
+        const fullCode = uji ? `${code}\n\n${uji}` : code;
+        const proc = spawnSync("python3", ["-c", fullCode], {
+          cwd: dir,
+          input: stdin,
+          encoding: "utf8",
+          timeout: 4000,
+        });
+        const logs: ConsoleEntry[] = [];
+        let unitPassed: boolean | null = null;
+        const outLines = (proc.stdout ?? "").split(/\r?\n/);
+        if (outLines.length > 0 && outLines[outLines.length - 1] === "") outLines.pop();
+        for (const line of outLines) {
+          if (line === "__UJI_LULUS__") {
+            unitPassed = true;
+          } else if (line === "__UJI_GAGAL__") {
+            unitPassed = false;
+          } else {
+            logs.push({ level: "log", text: line });
+          }
+        }
+        const stderr = (proc.stderr ?? "").trim();
+        const errMsg = proc.error ? proc.error.message : stderr;
+        const hasError = Boolean(proc.error) || Boolean(stderr) || proc.status !== 0;
+        if (errMsg) logs.push({ level: "error", text: errMsg });
+        return { logs, unitPassed, hasError };
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
+
+    for (const item of flat) {
+      const step = item.step;
+      if (step.jenis === "materi") {
+        expect(step.kode, `Missing kode on materi ${step.id}`).toBeTruthy();
+        const { hasError, logs } = runPython(step.kode!, step.stdin, step.starterFiles);
+        expect(hasError, `Python materi ${step.id} threw an error: ${JSON.stringify(logs)}`).toBe(false);
+      } else if (step.jenis === "latihan") {
+        expect(step.jawaban, `Missing jawaban on ${step.id}`).toBeTruthy();
+        const res = runPython(step.jawaban!, step.stdin, step.starterFiles, step.uji);
+        const evalRes = evaluateJsExercise(step, step.jawaban!, res.logs, res.unitPassed, res.hasError);
+        expect(evalRes.passed, `Python step ${step.id} failed: ${JSON.stringify(evalRes.checks)}`).toBe(true);
+
+        // Non-strict formatting check: replacing 4-space indent with 2-space indent must still pass
+        const twoSpace = step.jawaban!.replace(/^( {4})+/gm, (m) => "  ".repeat(m.length / 4));
+        const res2 = runPython(twoSpace, step.stdin, step.starterFiles, step.uji);
+        const eval2 = evaluateJsExercise(step, twoSpace, res2.logs, res2.unitPassed, res2.hasError);
+        expect(eval2.passed, `Python step ${step.id} failed with 2-space indent`).toBe(true);
+      } else if (step.jenis === "latihan-teks") {
+        expect(step.jawaban, `Missing jawaban on ${step.id}`).toBeTruthy();
+        const evalRes = evaluateTextExercise(step, step.jawaban!);
+        expect(evalRes.passed, `Python text step ${step.id} failed: ${JSON.stringify(evalRes.checks)}`).toBe(true);
+      }
+    }
+  });
+
+  it("validates all exam questions across all courses have balanced option lengths and valid explanations", () => {
     for (const course of COURSES) {
       expect(course.examQuestions.length).toBe(20);
       let longestIsCorrectCount = 0;

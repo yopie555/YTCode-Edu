@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getStepXp, isLessonUnlocked } from "@/lib/course-utils";
 import { getDb } from "@/lib/db";
-import { ensureJsRuntime, executeOnPiston } from "@/lib/piston";
+import { ensureJsRuntime, ensurePythonRuntime, executeOnPiston } from "@/lib/piston";
 import { findStepInCourse, getStudentProgressData } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { evaluateJsExercise, type ConsoleEntry } from "@/lib/runners";
+import { evaluateCodeExercise, type ConsoleEntry } from "@/lib/runners";
 import { ensureSeeded } from "@/lib/seed";
 
 export const runtime = "nodejs";
@@ -49,9 +49,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Kursus atau langkah tidak ditemukan." }, { status: 404 });
     }
 
-    if (found.course.language !== "javascript") {
+    if (found.course.language !== "javascript" && found.course.language !== "python") {
       return NextResponse.json(
-        { error: "Endpoint Piston saat ini hanya untuk kursus berbasis runtime server (JavaScript)." },
+        { error: "Endpoint Piston saat ini hanya untuk kursus berbasis runtime server." },
         { status: 400 }
       );
     }
@@ -74,15 +74,27 @@ export async function POST(req: Request) {
       }
     }
 
-    const jsRuntime = await ensureJsRuntime();
+    const runtimeInfo =
+      found.course.language === "python"
+        ? await ensurePythonRuntime()
+        : await ensureJsRuntime();
+
     const fullCode =
-      shouldCheck && found.step.uji ? `${code}\n;\n${found.step.uji}` : code;
+      shouldCheck && found.step.uji
+        ? found.course.language === "python"
+          ? `${code}\n\n${found.step.uji}`
+          : `${code}\n;\n${found.step.uji}`
+        : code;
+
+    const defaultFilename = found.course.language === "python" ? "main.py" : "main.js";
 
     const pistonRes = await executeOnPiston({
-      language: jsRuntime.language,
-      version: jsRuntime.version,
-      filename: found.step.fileName ?? "main.js",
+      language: runtimeInfo.language,
+      version: runtimeInfo.version,
+      filename: found.step.fileName ?? defaultFilename,
       content: fullCode,
+      stdin: found.step.stdin,
+      extraFiles: found.step.starterFiles,
       runTimeoutMs: 5000,
     });
 
@@ -124,7 +136,7 @@ export async function POST(req: Request) {
     let updatedProgress = null;
 
     if (shouldCheck) {
-      evaluation = evaluateJsExercise(found.step, code, logs, unitPassed, hasError);
+      evaluation = evaluateCodeExercise(found.step, code, logs, unitPassed, hasError);
 
       if (user.role === "student") {
         const now = new Date().toISOString();
@@ -175,7 +187,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       engine: "piston",
-      runtime: `${jsRuntime.language} ${jsRuntime.version}`,
+      runtime: `${runtimeInfo.language} ${runtimeInfo.version}`,
       logs,
       evaluation,
       progress: updatedProgress,

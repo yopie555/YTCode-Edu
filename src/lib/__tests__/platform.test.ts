@@ -21,9 +21,9 @@ import {
 } from "@/lib/runners";
 
 describe("Course curriculum & exam bank integrity", () => {
-  it("contains HTML, CSS, and JavaScript courses with valid steps, readiness links, and 20-question exam banks", () => {
+  it("contains HTML, CSS, JavaScript, and Algoritma & Python courses with valid steps, readiness links, and 20-question exam banks", () => {
     const ids = COURSES.map((c) => c.id);
-    expect(ids).toEqual(["html-dasar", "css-dasar", "javascript-pemula"]);
+    expect(ids).toEqual(["html-dasar", "css-dasar", "javascript-pemula", "algoritma-python"]);
 
     for (const course of COURSES) {
       const flat = flattenCourseSteps(course);
@@ -353,5 +353,100 @@ describe("XP clamping and lesson lock resilience", () => {
     expect(mem.prepare("SELECT COUNT(*) as c FROM exam_attempts WHERE user_id = 's1'").get()).toEqual({ c: 0 });
     expect(mem.prepare("SELECT COUNT(*) as c FROM step_progress WHERE user_id = 's2'").get()).toEqual({ c: 1 });
     expect(mem.prepare("SELECT COUNT(*) as c FROM exam_attempts WHERE user_id = 's2'").get()).toEqual({ c: 1 });
+  });
+
+  it("handles Algoritma & Python XP clamping, indentation tolerance, and negative auto-check cases", () => {
+    const pyCourse = COURSES.find((c) => c.id === "algoritma-python")!;
+    expect(pyCourse.lessons.length).toBe(15);
+    const flat = flattenCourseSteps(pyCourse);
+    expect(flat.length).toBe(45);
+
+    const excessRecords = flat.map((item) => ({
+      courseId: "algoritma-python",
+      stepId: item.step.id,
+      status: "done" as const,
+      xpEarned: item.step.jenis.startsWith("materi") ? 10 : 99,
+      attempts: 1,
+      pasteBlockedCount: 0,
+      viewedAnswer: false,
+      hintUsed: false,
+      suspiciousBursts: 0,
+      updatedAt: "2027-01-01",
+    }));
+    const prog = calculateCourseProgress(pyCourse, excessRecords, true);
+    expect(prog.maxXp).toBe(820);
+    expect(prog.xp).toBe(820);
+
+    // Negative & formatting tolerance tests for Flowchart latihan-teks (ap6)
+    const ap6 = flat.find((s) => s.step.id === "ap6")!.step;
+    const flowMixed = evaluateTextExercise(
+      ap6,
+      "\t mulai \n  input  panjang ,  lebar\n\tluas <- panjang * lebar\n  output   luas\n\tselesai"
+    );
+    expect(flowMixed.passed).toBe(true);
+
+    const flowWrongOrder = evaluateTextExercise(
+      ap6,
+      "SELESAI\nINPUT panjang, lebar\nPROCESS luas = panjang * lebar\nOUTPUT luas\nMULAI"
+    );
+    expect(flowWrongOrder.passed).toBe(false);
+    expect(
+      flowWrongOrder.checks.find((c) => c.message.includes("Urutan langkah"))?.ok
+    ).toBe(false);
+
+    // Negative & formatting tolerance tests for Pseudocode latihan-teks (ap9)
+    const ap9 = flat.find((s) => s.step.id === "ap9")!.step;
+    const pseudoMixed = evaluateTextExercise(
+      ap9,
+      "begin\n\tinput nilai\n  if   nilai >= 60   then\n\t  output 'Lulus'\n  else\n\t  output 'Belum Lulus'\n  endif\nend"
+    );
+    expect(pseudoMixed.passed).toBe(true);
+
+    const pseudoMissingElse = evaluateTextExercise(
+      ap9,
+      "BEGIN\nINPUT nilai\nIF nilai >= 60 THEN\nOUTPUT \"Lulus\"\nENDIF\nEND"
+    );
+    expect(pseudoMissingElse.passed).toBe(false);
+    expect(
+      pseudoMissingElse.checks.find((c) => c.message.includes("ELSE"))?.ok
+    ).toBe(false);
+
+    // Negative tests for Python exercise evaluator (ap23 & ap41)
+    const ap23 = flat.find((s) => s.step.id === "ap23")!.step;
+    const hardcodeLoopFail = evaluateJsExercise(
+      ap23,
+      "def jumlah_genap(n):\n  return 30\nprint(jumlah_genap(10))",
+      [{ level: "log", text: "30" }],
+      false,
+      false
+    );
+    expect(hardcodeLoopFail.passed).toBe(false);
+    expect(
+      hardcodeLoopFail.checks.find((c) => c.message.includes("perulangan"))?.ok
+    ).toBe(false);
+    expect(
+      hardcodeLoopFail.checks.find((c) => c.message.includes("uji tambahan"))?.ok
+    ).toBe(false);
+
+    const wrongOutputFail = evaluateJsExercise(
+      ap23,
+      "def jumlah_genap(n):\n  total = 0\n  for i in range(n):\n    total += i\n  return total",
+      [{ level: "log", text: "45" }],
+      false,
+      false
+    );
+    expect(wrongOutputFail.passed).toBe(false);
+    expect(wrongOutputFail.expectedOutput).toBe("30");
+    expect(wrongOutputFail.actualOutput).toBe("45");
+
+    const syntaxErrFail = evaluateJsExercise(
+      ap23,
+      "def jumlah_genap(n):\nreturn 0",
+      [{ level: "error", text: "IndentationError: expected an indented block" }],
+      null,
+      true
+    );
+    expect(syntaxErrFail.passed).toBe(false);
+    expect(syntaxErrFail.checks[0].ok).toBe(false);
   });
 });

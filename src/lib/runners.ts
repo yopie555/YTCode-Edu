@@ -244,7 +244,7 @@ export function evaluateJsExercise(
   for (const rule of step.pola ?? []) {
     let ok = false;
     try {
-      ok = new RegExp(rule.pola).test(code);
+      ok = new RegExp(rule.pola, rule.flags).test(code);
     } catch {
       ok = false;
     }
@@ -257,7 +257,7 @@ export function evaluateJsExercise(
       message:
         unitPassed === true
           ? "Lolos uji tambahan dengan data uji lain"
-          : "Belum lolos uji tambahan — logika fungsimu diuji juga dengan data lain",
+          : "Belum lolos uji tambahan — logika programmu diuji juga dengan kasus uji lain",
     });
   }
 
@@ -268,6 +268,8 @@ export function evaluateJsExercise(
     actualOutput,
   };
 }
+
+export const evaluateCodeExercise = evaluateJsExercise;
 
 export function evaluateWebExercise(
   step: CourseStep,
@@ -294,7 +296,7 @@ export function evaluateTextExercise(step: CourseStep, code: string): Evaluation
   const checks: CheckItem[] = (step.pola ?? []).map((rule) => {
     let ok = false;
     try {
-      ok = new RegExp(rule.pola).test(code);
+      ok = new RegExp(rule.pola, rule.flags).test(code);
     } catch {
       ok = false;
     }

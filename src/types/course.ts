@@ -10,6 +10,7 @@ export type StepKind =
 export interface PatternRule {
   pola: string;
   pesan: string;
+  flags?: string;
 }
 
 export interface DomAssertion {
@@ -30,6 +31,11 @@ export interface DomAssertion {
   description: string;
 }
 
+export interface StarterFile {
+  name: string;
+  content: string;
+}
+
 export interface CourseStep {
   id: string;
   jenis: StepKind;
@@ -38,6 +44,8 @@ export interface CourseStep {
   kode?: string;
   kodeAwal?: string;
   starterHtml?: string;
+  stdin?: string;
+  starterFiles?: StarterFile[];
   fileName?: string;
   tugas?: string[];
   output?: string[];

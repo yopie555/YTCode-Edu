@@ -148,6 +148,13 @@ const COURSE_META: Record<
     accentHex: "#E9B44C",
     softBg: "bg-[var(--gold-pill-bg)] text-[var(--gold-pill-fg)]",
   },
+  "algoritma-python": {
+    icon: Terminal,
+    levelBadge: "Semester 1 · Python",
+    barWidth: "55%",
+    accentHex: "#2563EB",
+    softBg: "bg-[var(--surface-2)] text-[var(--ink)]",
+  },
 };
 
 const TESTIMONIALS = [

@@ -216,9 +216,11 @@ export function LandingPage({ courses }: LandingPageProps) {
             </h1>
 
             <p className="mt-5 text-base sm:text-lg text-[var(--body-ink)] max-w-xl leading-relaxed text-pretty">
-              Belajar <strong>HTML</strong>, <strong>CSS</strong>, dan <strong>JavaScript</strong>{" "}
-              langkah demi langkah dalam bahasa Indonesia. Baca materi singkat, langsung praktik di
-              browser tanpa copy-paste, dan dapatkan pemeriksaan otomatis — tanpa takut salah.
+              Belajar <strong>HTML</strong>, <strong>CSS</strong>, <strong>JavaScript</strong>,{" "}
+              <strong>Algoritma Python</strong>, <strong>Basis Data SQL</strong>, hingga{" "}
+              <strong>PBO Java</strong> langkah demi langkah dalam bahasa Indonesia. Baca materi
+              singkat, langsung praktik di browser tanpa copy-paste, dan dapatkan pemeriksaan
+              otomatis — tanpa takut salah.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -383,10 +385,10 @@ export function LandingPage({ courses }: LandingPageProps) {
               className="mt-2 font-display font-extrabold text-[var(--ink)] tracking-tight text-balance"
               style={{ fontSize: "clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem)" }}
             >
-              Tiga Fondasi Web &amp; Logika Sebelum Masuk Proyek Nyata
+              Enam Jalur Pemrograman &amp; Basis Data dari Nol Hingga OOP
             </h2>
             <p className="mt-2 text-base text-[var(--body-ink)]">
-              Berurutan dari HTML5, CSS3, hingga JavaScript dengan sandbox server Piston.
+              Mulai dari fondasi web (HTML5, CSS3, JavaScript) hingga Algoritma Python, Basis Data SQL, dan PBO Java di sandbox Piston.
             </p>
           </div>
 

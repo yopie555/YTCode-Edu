@@ -79,6 +79,18 @@ export function CoursePlayer({
   const [examPassed, setExamPassed] = useState(initialExamPassed);
   const [globalTotalXp, setGlobalTotalXp] = useState(initialTotalXp);
 
+  useEffect(() => {
+    setRecords(initialRecords);
+  }, [initialRecords]);
+
+  useEffect(() => {
+    setExamPassed(initialExamPassed);
+  }, [initialExamPassed]);
+
+  useEffect(() => {
+    setGlobalTotalXp(initialTotalXp);
+  }, [initialTotalXp]);
+
   const [drafts, setDrafts] = useState<Record<string, string>>(() => {
     const map: Record<string, string> = {};
     const prefix = `${course.id}:`;
@@ -287,6 +299,7 @@ export function CoursePlayer({
     const alreadyDone = !!doneMap[step.id];
     const usedAnswer = !!viewedAnswerMap[step.id];
     const expectedXp = getStepXp(step, usedAnswer);
+    const prevTotalXp = globalTotalXp;
 
     if (!alreadyDone) {
       upsertLocalRecord(step.id, {
@@ -294,15 +307,17 @@ export function CoursePlayer({
         xpEarned: expectedXp,
         attempts: (attemptsMap[step.id] ?? 0) + 1,
       });
-      if (!isLecturer) {
+    }
+    if (isLecturer) {
+      if (!alreadyDone) {
         showToast(
           expectedXp > 0
             ? `+${expectedXp} XP — langkah selesai!`
             : "Materi ditandai selesai!"
         );
       }
+      return;
     }
-    if (isLecturer) return;
 
     try {
       const res = await fetch("/api/progress", {
@@ -323,6 +338,14 @@ export function CoursePlayer({
         if (data.progress) {
           setRecords(data.progress.records);
           emitXpUpdate(data.progress.totalXp);
+          const xpGain = Math.max(0, data.progress.totalXp - prevTotalXp);
+          if (!alreadyDone && xpGain > 0) {
+            showToast(`+${xpGain} XP — langkah selesai!`);
+          } else if (!alreadyDone && expectedXp === 0) {
+            showToast("Materi ditandai selesai!");
+          } else if (alreadyDone && expectedXp > 0) {
+            showToast("Jawaban benar! (Progres sudah tercatat sebelumnya)");
+          }
         }
       }
     } catch {
@@ -568,8 +591,10 @@ export function CoursePlayer({
       return;
     }
 
-    // Server-side Piston Runner (JavaScript & future compiled/interpreted languages)
+    // Server-side Piston Runner (JavaScript, Python, SQL, Java)
     if (running) return;
+    const wasDone = Boolean(doneMap[step.id]);
+    const prevTotalXp = globalTotalXp;
     setRunning(true);
     setConsoleLogs([]);
     setEvalResult(null);
@@ -614,9 +639,20 @@ export function CoursePlayer({
             setRecords(data.progress.records);
             emitXpUpdate(data.progress.totalXp);
           }
-          if (data.evaluation.passed && !doneMap[step.id] && !isLecturer) {
-            const xp = getStepXp(step, !!viewedAnswerMap[step.id]);
-            showToast(xp > 0 ? `+${xp} XP — langkah selesai!` : "Materi ditandai selesai!");
+          if (data.evaluation.passed && !isLecturer) {
+            const xpGain = data.progress
+              ? Math.max(0, data.progress.totalXp - prevTotalXp)
+              : wasDone
+              ? 0
+              : getStepXp(step, !!viewedAnswerMap[step.id]);
+            const baseXp = getStepXp(step, !!viewedAnswerMap[step.id]);
+            if (!wasDone && xpGain > 0) {
+              showToast(`+${xpGain} XP — langkah selesai!`);
+            } else if (!wasDone && baseXp === 0) {
+              showToast("Materi ditandai selesai!");
+            } else if (wasDone && baseXp > 0) {
+              showToast("Jawaban benar! (Progres sudah tercatat sebelumnya)");
+            }
           }
         }
       } catch {

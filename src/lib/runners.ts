@@ -192,6 +192,10 @@ function commaVariant(line: string): string {
   return out;
 }
 
+function normalizeRpSpace(line: string): string {
+  return line.replace(/\bRp\s+(\d)/g, "Rp$1");
+}
+
 export function evaluateJsExercise(
   step: CourseStep,
   code: string,
@@ -226,7 +230,12 @@ export function evaluateJsExercise(
     const expectedJoined = step.output.join("\n");
     const expectedAlt = step.output.map(commaVariant).join("\n");
     const actualJoined = actualLines.join("\n");
-    const matches = actualJoined === expectedJoined || actualJoined === expectedAlt;
+    const actualRpNorm = actualLines.map(normalizeRpSpace).join("\n");
+    const expectedRpNorm = step.output.map(normalizeRpSpace).join("\n");
+    const matches =
+      actualJoined === expectedJoined ||
+      actualJoined === expectedAlt ||
+      actualRpNorm === expectedRpNorm;
 
     checks.push({
       ok: matches,

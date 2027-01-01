@@ -93,7 +93,7 @@ export function StudentCatalog({
             <div className="flex flex-wrap gap-2.5 mt-5 text-xs font-bold text-[var(--ink)]">
               <span className="inline-flex items-center gap-1.5 bg-[var(--surface)] border border-[var(--line)] px-3.5 py-1.5 rounded-full shadow-xs">
                 <Code2 className="w-4 h-4 text-[var(--salmon-fg)]" aria-hidden="true" />
-                HTML5 · CSS3 · JavaScript (Piston)
+                HTML5 · CSS3 · JS · Python · SQL · Java
               </span>
               <span className="inline-flex items-center gap-1.5 bg-[var(--surface)] border border-[var(--line)] px-3.5 py-1.5 rounded-full shadow-xs">
                 <Lock className="w-4 h-4 text-[var(--ink)]" aria-hidden="true" />
@@ -283,7 +283,7 @@ export function StudentCatalog({
               Daftar Kursus Fundamental
             </h2>
             <p className="text-sm text-[var(--muted)]">
-              Disarankan mulai berurutan dari HTML5 → CSS3 → JavaScript.
+              Mulai dari jalur web (HTML5, CSS3, JavaScript) atau jalur inti (Algoritma Python, Basis Data SQL, PBO Java).
             </p>
           </div>
           <Link
@@ -401,35 +401,6 @@ export function StudentCatalog({
             );
           })}
         </div>
-
-        {/* Full-width roadmap banner so the 3-column grid stays balanced with no orphan row */}
-        <article className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--surface-2)] border border-dashed border-[#E9B44C]/65 rounded-2xl p-5 sm:px-6">
-          <div className="flex items-center gap-4">
-            <img
-              src="/assets/kukuk-netral-200.webp"
-              alt="Ikon maskot Kukuk bersiap untuk modul bahasa pemrograman berikutnya"
-              width={48}
-              height={90}
-              loading="lazy"
-              className="w-10 h-auto shrink-0"
-            />
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--gold-fg)]">
-                <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-                Pengembangan Berikutnya
-              </span>
-              <h3 className="font-display text-base sm:text-lg font-extrabold text-[var(--ink)] mt-0.5">
-                Python, SQL &amp; Algoritma
-              </h3>
-              <p className="text-xs sm:text-sm text-[var(--muted)] mt-0.5">
-                Server sandbox Piston sudah aktif dan arsitektur evaluator siap menampung bahasa pemrograman baru pada rilis semester berikutnya.
-              </p>
-            </div>
-          </div>
-          <span className="self-start sm:self-center shrink-0 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] text-xs font-extrabold text-[var(--ink)]">
-            Segera hadir
-          </span>
-        </article>
       </section>
     </main>
   );

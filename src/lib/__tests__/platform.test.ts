@@ -632,5 +632,18 @@ describe("XP clamping and lesson lock resilience", () => {
     expect(
       noImplementsFail.checks.find((c) => c.message.includes("dua interface"))?.ok
     ).toBe(false);
+
+    // Rp spacing tolerance on Python final project ap44
+    const pyCourse = COURSES.find((c) => c.id === "algoritma-python")!;
+    const ap44 = flattenCourseSteps(pyCourse).find((s) => s.step.id === "ap44")!.step;
+    expect(
+      evaluateJsExercise(
+        ap44,
+        ap44.jawaban!,
+        [{ level: "log", text: "Item: 25 | Omzet: Rp 436000 | Target Tercapai" }],
+        true,
+        false
+      ).passed
+    ).toBe(true);
   });
 });

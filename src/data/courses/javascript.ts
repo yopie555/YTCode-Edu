@@ -214,7 +214,7 @@ export const javascriptCourse: CourseDefinition = {
           jenis: "materi",
           judul: "Ternary, truthy/falsy, && dan ||",
           isi: `<p><strong>Ternary</strong> adalah if singkat dalam satu baris: <code>kondisi ? nilaiJikaBenar : nilaiJikaSalah</code>. Ini pola yang akan kamu lihat terus di JSX React Native.</p>
-  <p>Nilai yang dianggap <code>false</code> (falsy) hanya enam: <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Sisanya truthy.</p>
+  <p>Di JavaScript ada 8 nilai yang dianggap <code>false</code> (<em>falsy</em>): enam yang paling sering ditemui yaitu <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, dan <code>NaN</code>, ditambah dua kasus angka khusus <code>-0</code> dan <code>0n</code> (BigInt nol). Selain delapan nilai itu, sisanya <em>truthy</em>.</p>
   <ul>
     <li><code>a || b</code> — pakai <code>b</code> jika <code>a</code> kosong/falsy (nilai cadangan).</li>
     <li><code>a &amp;&amp; b</code> — hasilkan <code>b</code> hanya jika <code>a</code> benar.</li>
@@ -600,6 +600,7 @@ export default function KartuProduk({ nama, harga }) {
   <h4>File: App.js — memakai keduanya</h4>
   <pre class="code-static">import KartuProduk from "./komponen/KartuProduk";
 import { formatRupiah, PAJAK } from "./utils";</pre>
+  <p><strong>Catatan ekstensi <code>.js</code>:</strong> Penulisan path tanpa ekstensi seperti <code>"./utils"</code> mengikuti konvensi <em>bundler</em> modern (Vite, Metro/React Native, Next.js). Jika kamu menjalankan ES Module native langsung di browser atau Node.js tanpa bundler, tulis ekstensi lengkapnya: <code>"./utils.js"</code>.</p>
   <table>
     <tr><th>Bentuk</th><th>Cara import</th><th>Kapan dipakai</th></tr>
     <tr><td><code>export const x</code></td><td><code>import { x } from "..."</code></td><td>Utilitas &amp; konstanta. Nama harus sama persis.</td></tr>
@@ -683,7 +684,7 @@ import { formatRupiah, PAJAK } from "./utils";</pre>
           id: "s2",
           jenis: "materi",
           judul: "async / await",
-          isi: `<p><code>await</code> membuat kode asinkron terbaca seperti kode biasa, berurutan dari atas ke bawah. Syaratnya: <code>await</code> hanya boleh di dalam fungsi <code>async</code>.</p>
+          isi: `<p><code>await</code> membuat kode asinkron terbaca seperti kode biasa, berurutan dari atas ke bawah. Biasanya <code>await</code> ditulis di dalam fungsi <code>async</code> (atau sebagai <em>top-level await</em> langsung di tingkat atas file ES Module seperti <code>.mjs</code> / <code>type="module"</code>).</p>
   <p>Fungsi <code>tunggu</code> di contoh mengembalikan Promise yang selesai setelah jeda tertentu — meniru waktu tunggu jaringan.</p>`,
           kode: `function tunggu(ms) {\n  return new Promise(selesai => setTimeout(selesai, ms));\n}\n\nasync function demo() {\n  console.log("Memuat...");\n  await tunggu(1000);\n  console.log("Data siap!");\n}\n\ndemo();`,
         },
@@ -779,7 +780,9 @@ const styles = StyleSheet.create({                      // Pelajaran 5: object
   kotak: { flex: 1, justifyContent: "center", alignItems: "center" },
   judul: { fontSize: 20, marginBottom: 16 },
 });</pre>
-  <p>Sintaks mirip HTML di dalam JavaScript itu disebut <strong>JSX</strong>. Kurung kurawal <code>{pesan}</code> artinya "sisipkan nilai JavaScript di sini" — mirip <code>\${...}</code> pada template literal.</p>`,
+  <p>Sintaks mirip HTML di dalam JavaScript itu disebut <strong>JSX</strong>. Kurung kurawal <code>{pesan}</code> artinya "sisipkan nilai JavaScript di sini" — mirip <code>\${...}</code> pada template literal.</p>
+  <div class="callout rn"><strong>Kenapa belum ada latihan manipulasi DOM (<code>document.querySelector</code>)?</strong>
+  <p>Jalur JavaScript di sini memang disusun langsung sebagai bekal React &amp; React Native. Di React, tampilan diperbarui secara deklaratif lewat komponen, JSX, dan <code>state</code> — bukan memanipulasi DOM secara manual.</p></div>`,
         },
         {
           id: "r2",

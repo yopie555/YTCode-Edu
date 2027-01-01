@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Bell,
@@ -43,6 +45,24 @@ export function StudentCatalog({
   announcements,
   feedback,
 }: StudentCatalogProps) {
+  const router = useRouter();
+
+  useEffect(() => {
+    function syncIfDirty() {
+      try {
+        if (sessionStorage.getItem("ytcode:progress-dirty") === "1") {
+          sessionStorage.removeItem("ytcode:progress-dirty");
+          router.refresh();
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+    syncIfDirty();
+    window.addEventListener("pageshow", syncIfDirty);
+    return () => window.removeEventListener("pageshow", syncIfDirty);
+  }, [router]);
+
   const level = getLevelFromXp(totalXp);
   const byCourse = new Map(perCourse.map((c) => [c.courseId, c]));
   const deadlineByCourse = new Map(deadlines.map((d) => [d.courseId, d]));

@@ -71,6 +71,10 @@ export function isLessonUnlocked(
   doneStepIds: Set<string>
 ): boolean {
   if (lessonIndex <= 0) return true;
+  const currentLesson = course.lessons[lessonIndex];
+  if (currentLesson && currentLesson.langkah.every((step) => doneStepIds.has(step.id))) {
+    return true;
+  }
   const prevLesson = course.lessons[lessonIndex - 1];
   if (!prevLesson) return true;
   return prevLesson.langkah.every((step) => doneStepIds.has(step.id));
@@ -142,7 +146,8 @@ export function calculateCourseProgress(
   examPassed = false
 ): UnifiedCourseProgress {
   const flat = flattenCourseSteps(course);
-  const validStepIds = new Set(flat.map((f) => f.step.id));
+  const stepById = new Map(flat.map((f) => [f.step.id, f.step]));
+  const validStepIds = new Set(stepById.keys());
   const courseRecords = records.filter(
     (r) => r.courseId === course.id && validStepIds.has(r.stepId)
   );
@@ -155,8 +160,13 @@ export function calculateCourseProgress(
   const readiness = computeReadinessSummary(course.readiness, doneSet);
   const stepXp = courseRecords
     .filter((r) => r.status === "done")
-    .reduce((sum, r) => sum + r.xpEarned, 0);
-  const xp = stepXp + (examPassed ? EXAM_PASS_XP : 0);
+    .reduce((sum, r) => {
+      const st = stepById.get(r.stepId);
+      const stepMaxXp = st ? getStepXp(st, false) : 0;
+      return sum + Math.max(0, Math.min(r.xpEarned, stepMaxXp));
+    }, 0);
+  const maxXp = getCourseTotalXp(course);
+  const xp = Math.min(maxXp, stepXp + (examPassed ? EXAM_PASS_XP : 0));
 
   let pasteBlockedCount = 0;
   let suspiciousBurstsCount = 0;
@@ -179,7 +189,7 @@ export function calculateCourseProgress(
     totalSteps: flat.length,
     percent: flat.length ? Math.round((doneSet.size / flat.length) * 100) : 0,
     xp,
-    maxXp: getCourseTotalXp(course),
+    maxXp,
     readinessReady: readiness.readyCount,
     readinessTotal: readiness.totalCount,
     pasteBlockedCount,

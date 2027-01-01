@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { COURSES } from "@/data/courses";
+import { flattenCourseSteps } from "./course-utils";
 import { getDb } from "./db";
 import { hashPassword, verifyPassword } from "./auth";
 
@@ -251,6 +253,19 @@ export function ensureSeeded(): void {
       if (!hasSession && !hasReset) {
         updatePwd.run(hashPassword(superadminPwdEnv), existingSuperadmin.id);
       }
+    }
+
+    // Normalize legacy XP on theory steps (materi / materi-teks should always be 0 XP)
+    const theoryStepIds = COURSES.flatMap((c) =>
+      flattenCourseSteps(c)
+        .filter((item) => item.step.jenis === "materi" || item.step.jenis === "materi-teks")
+        .map((item) => item.step.id)
+    );
+    if (theoryStepIds.length > 0) {
+      const placeholders = theoryStepIds.map(() => "?").join(", ");
+      db.prepare(
+        `UPDATE step_progress SET xp_earned = 0 WHERE step_id IN (${placeholders}) AND xp_earned > 0`
+      ).run(...theoryStepIds);
     }
   }
 

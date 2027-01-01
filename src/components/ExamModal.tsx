@@ -52,7 +52,7 @@ interface ExamPanelProps {
   courseTitle: string;
   isLecturer: boolean;
   unlockedByProgress: boolean;
-  onXpUpdate: (totalXp: number) => void;
+  onXpUpdate: (totalXp: number, passed?: boolean) => void;
 }
 
 export function ExamPanel({
@@ -186,7 +186,7 @@ export function ExamPanel({
         review: data.review ?? [],
       });
       if (data.progress) {
-        onXpUpdate(data.progress.totalXp);
+        onXpUpdate(data.progress.totalXp, Boolean(data.passed));
       }
       await loadStatus();
     } catch {

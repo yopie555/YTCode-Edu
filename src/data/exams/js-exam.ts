@@ -20,7 +20,7 @@ export const jsExamQuestions: ExamQuestion[] = [
     question: "Manakah yang termasuk nilai falsy di JavaScript?",
     options: ['"0"', "[]", "{}", "0"],
     correctIndex: 3,
-    explanation: "Nilai falsy hanya ada enam: false, 0, '', null, undefined, dan NaN. Array dan object kosong tetap truthy.",
+    explanation: "Nilai falsy di JavaScript ada delapan: false, 0, -0, 0n, '', null, undefined, dan NaN. Array dan object kosong tetap truthy.",
   },
   {
     id: "jq4",

@@ -284,3 +284,48 @@ describe("Evaluators & sandbox builders", () => {
     ]);
   });
 });
+
+describe("XP clamping and lesson lock resilience", () => {
+  it("clamps legacy theory XP and excess step XP to each step max and course maxXp", () => {
+    const html = COURSES.find((c) => c.id === "html-dasar")!;
+    const flat = flattenCourseSteps(html);
+    const excessRecords = flat.map((item) => ({
+      courseId: "html-dasar",
+      stepId: item.step.id,
+      status: "done" as const,
+      xpEarned: item.step.jenis.startsWith("materi") ? 10 : 99,
+      attempts: 1,
+      pasteBlockedCount: 0,
+      viewedAnswer: false,
+      hintUsed: false,
+      suspiciousBursts: 0,
+      updatedAt: "2026-01-01",
+    }));
+
+    const prog = calculateCourseProgress(html, excessRecords, true);
+    expect(prog.xp).toBe(prog.maxXp);
+    expect(prog.xp).toBe(280);
+  });
+
+  it("keeps a completed lesson unlocked even when an earlier lesson adds a new incomplete step", () => {
+    const html = COURSES.find((c) => c.id === "html-dasar")!;
+    // Suppose lesson 3 (index 2: h7, h8, h9) is 100% done while lesson 1 (index 0) is missing h2
+    const lesson3StepIds = html.lessons[2].langkah.map((s) => s.id);
+    const doneSet = new Set(["h1", ...lesson3StepIds]);
+    expect(isLessonUnlocked(html, 2, doneSet)).toBe(true);
+    expect(isLessonUnlocked(html, 1, doneSet)).toBe(false);
+  });
+
+  it("enforces heading order on HTML h3 and width/border properties on CSS c4", () => {
+    const html = COURSES.find((c) => c.id === "html-dasar")!;
+    const h3 = flattenCourseSteps(html).find((s) => s.step.id === "h3")!.step;
+    expect(h3.domAssertions?.some((a) => a.selector === "main h1 ~ h2")).toBe(true);
+
+    const css = COURSES.find((c) => c.id === "css-dasar")!;
+    const c4 = flattenCourseSteps(css).find((s) => s.step.id === "c4")!.step;
+    const props = new Set(c4.domAssertions?.map((a) => a.style?.prop).filter(Boolean));
+    expect(props.has("width")).toBe(true);
+    expect(props.has("border-top-style")).toBe(true);
+    expect(props.has("border-top-color")).toBe(true);
+  });
+});

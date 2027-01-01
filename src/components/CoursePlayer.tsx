@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -65,6 +66,7 @@ export function CoursePlayer({
   initialTotalXp,
   initialExamPassed,
 }: CoursePlayerProps) {
+  const router = useRouter();
   const isLecturer = user.role === "lecturer" || user.role === "superadmin";
   const allFlat = useMemo(() => flattenCourseSteps(course), [course]);
 
@@ -183,10 +185,19 @@ export function CoursePlayer({
     );
   }, [allFlat, doneMap, isLecturer, course, doneSet]);
 
-  const emitXpUpdate = useCallback((totalXp: number) => {
-    setGlobalTotalXp(totalXp);
-    window.dispatchEvent(new CustomEvent("ytcode:xp-update", { detail: { totalXp } }));
-  }, []);
+  const emitXpUpdate = useCallback(
+    (totalXp: number) => {
+      setGlobalTotalXp(totalXp);
+      window.dispatchEvent(new CustomEvent("ytcode:xp-update", { detail: { totalXp } }));
+      try {
+        sessionStorage.setItem("ytcode:progress-dirty", "1");
+      } catch {
+        // ignore storage restrictions
+      }
+      router.refresh();
+    },
+    [router]
+  );
 
   function getInitialCode(step: CourseStep): string {
     if (step.jenis === "materi") return step.kode ?? "";
@@ -340,6 +351,12 @@ export function CoursePlayer({
         };
         if (data.progress) {
           setRecords(data.progress.records);
+          try {
+            sessionStorage.setItem("ytcode:progress-dirty", "1");
+          } catch {
+            // ignore
+          }
+          router.refresh();
         }
       }
     } catch {
@@ -719,6 +736,7 @@ export function CoursePlayer({
           ) : (
             <Link
               href={isLecturer ? "/dosen" : "/"}
+              onClick={() => router.refresh()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] text-sm font-bold hover:border-[var(--accent)]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -1055,8 +1073,10 @@ export function CoursePlayer({
             courseTitle={course.title}
             isLecturer={isLecturer}
             unlockedByProgress={examUnlocked}
-            onXpUpdate={(totalXp) => {
-              setExamPassed(true);
+            onXpUpdate={(totalXp, passed) => {
+              if (passed) {
+                setExamPassed(true);
+              }
               emitXpUpdate(totalXp);
             }}
           />

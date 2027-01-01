@@ -62,6 +62,7 @@ export const htmlCourse: CourseDefinition = {
           fileName: "index.html",
           judul: "Tag HTML pertamamu",
           isi: `<p>HTML (<em>HyperText Markup Language</em>) adalah kerangka dari setiap halaman web. Sebagian besar elemen membungkus konten dengan <strong>tag pembuka dan penutup</strong>, misalnya <code>&lt;h1&gt;Judul&lt;/h1&gt;</code>, sedangkan <em>void element</em> seperti <code>&lt;img&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;br&gt;</code>, dan <code>&lt;meta&gt;</code> berdiri sendiri tanpa tag penutup.</p>
+  <p>Pada dokumen HTML lengkap, tag paling luar <code>&lt;html lang="id"&gt;</code> menetapkan bahasa utama dokumen (<code>id</code> untuk Bahasa Indonesia) agar pembaca layar memilih pelafalan yang tepat dan mesin pencari mengenali bahasa halaman.</p>
   <p>Di sebelah kanan ada editor HTML sekaligus <strong>Pratinjau Langsung</strong>. Ubah teks di dalam <code>&lt;h1&gt;</code> atau <code>&lt;p&gt;</code> lalu tekan <strong>Jalankan Contoh</strong> untuk melihat hasilnya langsung.</p>`,
           kode: `<h1>Halo, Mahasiswa!</h1>\n<p>Ini adalah halaman HTML pertamaku di platform YTCode.</p>\n<p>Saya siap belajar membangun web dari fondasinya.</p>`,
         },
@@ -72,7 +73,7 @@ export const htmlCourse: CourseDefinition = {
           judul: "Hierarki Heading h1–h6",
           isi: `<p>Heading tidak dibuat agar teks sekadar besar, melainkan untuk menyusun <strong>outline dokumen</strong>:</p>
   <ul>
-    <li>Gunakan satu <code>&lt;h1&gt;</code> sebagai judul utama halaman.</li>
+    <li>Praktik terbaik (<em>best practice</em>) aksesibilitas: gunakan satu <code>&lt;h1&gt;</code> sebagai judul utama halaman agar pembaca layar mudah memahami topik inti (bukan aturan sintaks yang bikin error jika lebih dari satu).</li>
     <li>Subbagian memakai <code>&lt;h2&gt;</code>, lalu anak subbagian memakai <code>&lt;h3&gt;</code>.</li>
     <li>Jangan melompati level (misalnya dari <code>&lt;h1&gt;</code> langsung ke <code>&lt;h4&gt;</code>) dan jangan memakai <code>&lt;div&gt;</code> sebagai pengganti heading.</li>
   </ul>`,
@@ -94,6 +95,7 @@ export const htmlCourse: CourseDefinition = {
             { selector: "main", exists: true, description: "Menggunakan elemen <main> sebagai pembungkus utama" },
             { selector: "h1", exists: true, textIncludes: "Pengumuman Akademik", description: "Memiliki <h1> berisi 'Pengumuman Akademik'" },
             { selector: "h2", exists: true, textIncludes: "Jadwal Praktikum", description: "Memiliki <h2> berisi 'Jadwal Praktikum'" },
+            { selector: "main h1 ~ h2", exists: true, description: "Menempatkan <h2> setelah <h1> (urutan heading benar)" },
             { selector: "p", minCount: 2, description: "Memiliki minimal 2 elemen paragraf <p>" },
           ],
           pola: [
@@ -224,9 +226,10 @@ export const htmlCourse: CourseDefinition = {
   <ul>
     <li><strong>Meta viewport</strong>: <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> di dalam <code>&lt;head&gt;</code> memastikan lebar halaman mengikuti layar ponsel sehingga teks tidak mengecil otomatis.</li>
     <li><strong>Atribut <code>class</code> vs <code>id</code></strong>: <code>class="kartu"</code> dapat dipakai berulang pada banyak elemen (untuk CSS), sedangkan <code>id="nim"</code> harus unik per halaman (untuk pasangan <code>&lt;label for="nim"&gt;</code> atau target JavaScript).</li>
-    <li><strong>Tabel data</strong>: gunakan <code>&lt;table&gt;</code>, <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>&lt;tr&gt;</code>, <code>&lt;th scope="col"&gt;</code>, dan <code>&lt;td&gt;</code> untuk data tabular (jangan dipakai untuk layout halaman).</li>
+    <li><strong>Tabel data</strong>: gunakan <code>&lt;table&gt;</code>, <code>&lt;caption&gt;</code> (tepat setelah <code>&lt;table&gt;</code> untuk memberi judul/ringkasan tabel yang ramah pembaca layar), <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>&lt;tr&gt;</code>, <code>&lt;th scope="col"&gt;</code>, dan <code>&lt;td&gt;</code> untuk data tabular (jangan dipakai untuk layout halaman).</li>
   </ul>
   <pre class="code-static">&lt;table&gt;
+  &lt;caption&gt;Daftar Mata Kuliah Semester Ini&lt;/caption&gt;
   &lt;thead&gt;
     &lt;tr&gt;&lt;th scope="col"&gt;Mata Kuliah&lt;/th&gt;&lt;th scope="col"&gt;SKS&lt;/th&gt;&lt;/tr&gt;
   &lt;/thead&gt;

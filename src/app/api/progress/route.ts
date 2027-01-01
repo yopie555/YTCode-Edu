@@ -107,6 +107,7 @@ export async function POST(req: Request) {
       }
       const usedAnswer = Boolean(body.viewedAnswer || existing?.viewed_answer);
       const xp = getStepXp(found.step, usedAnswer);
+      const maxStepXp = getStepXp(found.step, false);
       const code = typeof body.code === "string" ? body.code : null;
       const pasteDelta = Math.max(0, Math.min(50, Number(body.pasteBlockedDelta ?? 0)));
       const burstDelta = Math.max(0, Math.min(50, Number(body.suspiciousBurstsDelta ?? 0)));
@@ -120,7 +121,7 @@ export async function POST(req: Request) {
          ON CONFLICT(user_id, course_id, step_id) DO UPDATE SET
            status = 'done',
            xp_earned = CASE
-             WHEN step_progress.status = 'done' THEN step_progress.xp_earned
+             WHEN step_progress.status = 'done' THEN MIN(step_progress.xp_earned, ?)
              ELSE excluded.xp_earned
            END,
            last_code = COALESCE(excluded.last_code, step_progress.last_code),
@@ -140,7 +141,8 @@ export async function POST(req: Request) {
         viewedAnswerInt,
         hintInt,
         burstDelta,
-        now
+        now,
+        maxStepXp
       );
 
       return NextResponse.json({

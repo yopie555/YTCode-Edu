@@ -139,6 +139,7 @@ export async function POST(req: Request) {
         if (evaluation.passed) {
           const usedAnswer = Boolean(existing?.viewed_answer);
           const xp = getStepXp(found.step, usedAnswer);
+          const maxStepXp = getStepXp(found.step, false);
           db.prepare(
             `INSERT INTO step_progress
               (user_id, course_id, step_id, status, xp_earned, last_code, attempts, paste_blocked_count, viewed_answer, hint_used, suspicious_bursts, updated_at)
@@ -146,13 +147,13 @@ export async function POST(req: Request) {
              ON CONFLICT(user_id, course_id, step_id) DO UPDATE SET
                status = 'done',
                xp_earned = CASE
-                 WHEN step_progress.status = 'done' THEN step_progress.xp_earned
+                 WHEN step_progress.status = 'done' THEN MIN(step_progress.xp_earned, ?)
                  ELSE excluded.xp_earned
                END,
                last_code = excluded.last_code,
                attempts = step_progress.attempts + 1,
                updated_at = excluded.updated_at`
-          ).run(user.id, courseId, stepId, xp, code, usedAnswer ? 1 : 0, now);
+          ).run(user.id, courseId, stepId, xp, code, usedAnswer ? 1 : 0, now, maxStepXp);
           updatedProgress = getStudentProgressData(user.id);
         } else {
           if (existing) {

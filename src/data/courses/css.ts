@@ -111,8 +111,12 @@ export const cssCourse: CourseDefinition = {
     <li><strong>Cascade &amp; Specificity</strong>: urutan penulisan dan bobot selector menentukan aturan mana yang menang — selector ID (<code>#id</code>) lebih kuat daripada class (<code>.class</code>), dan class lebih kuat daripada tag elemen (<code>p</code>).</li>
     <li><strong>Satuan ukuran</strong>: gunakan <code>rem</code> (relatif terhadap ukuran huruf root <code>&lt;html&gt;</code>) untuk tipografi &amp; spasi, <code>%</code> untuk lebar relatif induk, dan <code>dvh</code> untuk tinggi layar seluler yang dinamis.</li>
     <li><strong>Tipografi &amp; Position</strong>: atur keterbacaan dengan <code>font-weight</code> dan <code>line-height</code> (tanpa satuan, mis. <code>1.6</code>), serta <code>position: sticky</code> untuk header yang menempel saat digulir.</li>
-    <li><strong>Pseudo-class &amp; Variabel</strong>: gunakan <code>:hover</code> dan <code>:focus-visible</code> untuk umpan balik interaksi, serta custom property <code>--warna-utama: #2563eb;</code> yang dipanggil via <code>var(--warna-utama)</code>.</li>
-  </ul>`,
+    <li><strong>Pseudo-class &amp; Variabel</strong>: gunakan <code>:hover</code> untuk kursor mouse dan <code>:focus-visible</code> untuk navigasi keyboard dengan indikator <code>outline</code> yang jelas (hindari <code>outline: none</code> tanpa pengganti yang kontras), serta custom property <code>--warna-utama: #2563eb;</code> yang dipanggil via <code>var(--warna-utama)</code>.</li>
+  </ul>
+  <pre class="code-static">.tombol:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}</pre>`,
         },
         {
           id: "c2c",
@@ -182,12 +186,17 @@ export const cssCourse: CourseDefinition = {
           isi: `<p>Atur jarak dalam, sudut membulat, dan garis tepi sebuah kartu produk.</p>`,
           starterHtml: `<div class="kartu-produk">\n  <h2>Buku Algoritma</h2>\n  <p>Rp85.000</p>\n</div>`,
           tugas: [
-            `Atur <code>box-sizing: border-box;</code> pada <code>.kartu-produk</code>.`,
+            `Pertahankan <code>width: 260px;</code> dan atur <code>box-sizing: border-box;</code> pada <code>.kartu-produk</code>.`,
             `Beri <code>padding: 20px;</code> dan <code>border-radius: 12px;</code>.`,
             `Beri <code>border: 2px solid #0ea5e9;</code>.`,
           ],
           kodeAwal: `.kartu-produk {\n  width: 260px;\n  /* lengkapi properti box model di sini */\n  \n}`,
           domAssertions: [
+            {
+              selector: ".kartu-produk",
+              style: { prop: "width", expected: "260px" },
+              description: ".kartu-produk memiliki width: 260px",
+            },
             {
               selector: ".kartu-produk",
               style: { prop: "box-sizing", expected: "border-box" },
@@ -206,7 +215,17 @@ export const cssCourse: CourseDefinition = {
             {
               selector: ".kartu-produk",
               style: { prop: "border-top-width", expected: "2px" },
-              description: ".kartu-produk memiliki border 2px",
+              description: ".kartu-produk memiliki ketebalan border 2px",
+            },
+            {
+              selector: ".kartu-produk",
+              style: { prop: "border-top-style", expected: "solid" },
+              description: ".kartu-produk memakai gaya border solid",
+            },
+            {
+              selector: ".kartu-produk",
+              style: { prop: "border-top-color", expected: "rgb(14, 165, 233)" },
+              description: ".kartu-produk memakai warna border #0ea5e9",
             },
           ],
           petunjuk: `Tambahkan <code>box-sizing: border-box;</code>, <code>padding: 20px;</code>, <code>border-radius: 12px;</code>, dan <code>border: 2px solid #0ea5e9;</code>.`,

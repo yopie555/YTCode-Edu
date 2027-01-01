@@ -215,6 +215,34 @@ export async function POST(req: Request) {
         });
       }
 
+      case "reset_progress": {
+        const targetId = (body.userId ?? "").trim();
+        const target = db
+          .prepare("SELECT id, name, role FROM users WHERE id = ? AND role = 'student'")
+          .get(targetId) as { id: string; name: string; role: string } | undefined;
+        if (!target) {
+          return NextResponse.json({ error: "Akun mahasiswa tidak ditemukan." }, { status: 404 });
+        }
+
+        db.exec("BEGIN");
+        try {
+          db.prepare("DELETE FROM step_progress WHERE user_id = ?").run(targetId);
+          db.prepare("DELETE FROM step_drafts WHERE user_id = ?").run(targetId);
+          db.prepare("DELETE FROM exam_attempts WHERE user_id = ?").run(targetId);
+          db.prepare("DELETE FROM student_feedback WHERE student_id = ?").run(targetId);
+          db.exec("COMMIT");
+        } catch (txErr) {
+          db.exec("ROLLBACK");
+          throw txErr;
+        }
+
+        return NextResponse.json({
+          ok: true,
+          targetName: target.name,
+          directory: getSuperadminDirectoryData(),
+        });
+      }
+
       default:
         return NextResponse.json({ error: "Aksi tidak dikenali." }, { status: 400 });
     }

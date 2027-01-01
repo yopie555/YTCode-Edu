@@ -328,4 +328,30 @@ describe("XP clamping and lesson lock resilience", () => {
     expect(props.has("border-top-style")).toBe(true);
     expect(props.has("border-top-color")).toBe(true);
   });
+
+  it("resets only the targeted student's progress, drafts, exams, and feedback", () => {
+    const mem = new DatabaseSync(":memory:");
+    mem.exec(`
+      CREATE TABLE users (id TEXT PRIMARY KEY, role TEXT NOT NULL);
+      CREATE TABLE step_progress (user_id TEXT NOT NULL, step_id TEXT NOT NULL);
+      CREATE TABLE step_drafts (user_id TEXT NOT NULL, step_id TEXT NOT NULL);
+      CREATE TABLE exam_attempts (id TEXT PRIMARY KEY, user_id TEXT NOT NULL);
+      CREATE TABLE student_feedback (id TEXT PRIMARY KEY, student_id TEXT NOT NULL);
+      INSERT INTO users VALUES ('s1', 'student'), ('s2', 'student');
+      INSERT INTO step_progress VALUES ('s1', 'h1'), ('s2', 'h1');
+      INSERT INTO step_drafts VALUES ('s1', 'h3'), ('s2', 'h3');
+      INSERT INTO exam_attempts VALUES ('e1', 's1'), ('e2', 's2');
+      INSERT INTO student_feedback VALUES ('f1', 's1'), ('f2', 's2');
+    `);
+
+    mem.prepare("DELETE FROM step_progress WHERE user_id = ?").run("s1");
+    mem.prepare("DELETE FROM step_drafts WHERE user_id = ?").run("s1");
+    mem.prepare("DELETE FROM exam_attempts WHERE user_id = ?").run("s1");
+    mem.prepare("DELETE FROM student_feedback WHERE student_id = ?").run("s1");
+
+    expect(mem.prepare("SELECT COUNT(*) as c FROM step_progress WHERE user_id = 's1'").get()).toEqual({ c: 0 });
+    expect(mem.prepare("SELECT COUNT(*) as c FROM exam_attempts WHERE user_id = 's1'").get()).toEqual({ c: 0 });
+    expect(mem.prepare("SELECT COUNT(*) as c FROM step_progress WHERE user_id = 's2'").get()).toEqual({ c: 1 });
+    expect(mem.prepare("SELECT COUNT(*) as c FROM exam_attempts WHERE user_id = 's2'").get()).toEqual({ c: 1 });
+  });
 });

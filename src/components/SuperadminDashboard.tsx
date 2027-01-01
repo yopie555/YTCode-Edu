@@ -10,6 +10,7 @@ import {
   GraduationCap,
   KeyRound,
   RefreshCw,
+  RotateCcw,
   Search,
   Shield,
   UserCheck,
@@ -252,6 +253,36 @@ export function SuperadminDashboard({ initialDirectory }: SuperadminDashboardPro
         return;
       }
       setResetBanner({ name: data.targetName ?? "Pengguna", url: data.resetUrl });
+    } catch {
+      setErrorMsg("Terjadi gangguan jaringan.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleResetProgress(userId: string, name: string) {
+    if (!window.confirm(`Reset seluruh progres belajar, draf kode, dan riwayat ujian milik ${name}?`)) {
+      return;
+    }
+    setBusy(true);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_progress", userId }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        directory?: SuperadminDirectoryData;
+      };
+      if (!res.ok) {
+        setErrorMsg(data.error ?? "Gagal mereset progres mahasiswa.");
+        return;
+      }
+      if (data.directory) setDirectory(data.directory);
+      setStatusMsg(`Progres belajar ${name} berhasil direset ke 0 XP.`);
     } catch {
       setErrorMsg("Terjadi gangguan jaringan.");
     } finally {
@@ -822,7 +853,17 @@ export function SuperadminDashboard({ initialDirectory }: SuperadminDashboardPro
                                 className="px-2.5 py-1.5 rounded-lg border border-[var(--line)] text-xs font-bold hover:bg-[var(--surface-2)] inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
-                                Reset
+                                Reset Sandi
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleResetProgress(s.id, s.name)}
+                                title="Hapus seluruh progres, draf, dan riwayat ujian mahasiswa"
+                                className="px-2.5 py-1.5 rounded-lg border border-amber-500/40 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                                Reset Progres
                               </button>
                               {s.status === "active" ? (
                                 <button

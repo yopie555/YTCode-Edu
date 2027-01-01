@@ -273,6 +273,69 @@ describe("Exhaustive verification of all course exercises and exam banks", () =>
     expect(evaluateSqlExercise(bd27, alt27, r27.targetRows, r27.hasError).passed).toBe(true);
   });
 
+  it("compiles and passes every PBO Java materi and latihan step with flexible indentation", () => {
+    const pboCourse = COURSES.find((c) => c.id === "pbo-java")!;
+    const flat = flattenCourseSteps(pboCourse);
+
+    function runJava(code: string) {
+      const dir = mkdtempSync(path.join(os.tmpdir(), "ytcode-java-"));
+      try {
+        writeFileSync(path.join(dir, "Main.java"), code, "utf8");
+        const comp = spawnSync("javac", ["Main.java"], {
+          cwd: dir,
+          encoding: "utf8",
+          timeout: 8000,
+        });
+        if (comp.error || comp.status !== 0) {
+          const err = comp.error?.message || (comp.stderr ?? "").trim() || "javac failed";
+          return {
+            logs: [{ level: "error" as const, text: err }],
+            hasError: true,
+          };
+        }
+
+        const run = spawnSync("java", ["-cp", dir, "Main"], {
+          cwd: dir,
+          encoding: "utf8",
+          timeout: 5000,
+        });
+        const logs: ConsoleEntry[] = [];
+        const outLines = (run.stdout ?? "").split(/\r?\n/);
+        if (outLines.length > 0 && outLines[outLines.length - 1] === "") outLines.pop();
+        for (const line of outLines) {
+          logs.push({ level: "log", text: line });
+        }
+        const stderr = (run.stderr ?? "").trim();
+        const errMsg = run.error ? run.error.message : stderr;
+        const hasError = Boolean(run.error) || Boolean(stderr) || run.status !== 0;
+        if (errMsg) logs.push({ level: "error", text: errMsg });
+        return { logs, hasError };
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
+
+    for (const item of flat) {
+      const step = item.step;
+      if (step.jenis === "materi") {
+        expect(step.kode, `Missing kode on Java materi ${step.id}`).toBeTruthy();
+        const res = runJava(step.kode!);
+        expect(res.hasError, `Java materi ${step.id} error: ${JSON.stringify(res.logs)}`).toBe(false);
+      } else if (step.jenis === "latihan") {
+        expect(step.jawaban, `Missing jawaban on ${step.id}`).toBeTruthy();
+        const res = runJava(step.jawaban!);
+        const evalRes = evaluateJsExercise(step, step.jawaban!, res.logs, null, res.hasError);
+        expect(evalRes.passed, `Java step ${step.id} failed: ${JSON.stringify(evalRes.checks)}`).toBe(true);
+
+        // Non-strict indentation check: convert 4 spaces to tabs & mixed spaces
+        const mixed = step.jawaban!.replace(/^( {4})+/gm, (m) => "\t".repeat(m.length / 4));
+        const resMixed = runJava(mixed);
+        const evalMixed = evaluateJsExercise(step, mixed, resMixed.logs, null, resMixed.hasError);
+        expect(evalMixed.passed, `Java step ${step.id} failed with tab indentation`).toBe(true);
+      }
+    }
+  }, 60000);
+
   it("validates all exam questions across all courses have balanced option lengths and valid explanations", () => {
     for (const course of COURSES) {
       expect(course.examQuestions.length).toBe(20);

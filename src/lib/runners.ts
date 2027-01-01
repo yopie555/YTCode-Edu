@@ -554,6 +554,8 @@ export function getRunnerLabel(language: LanguageId): string {
       return "Piston Server Sandbox (Python)";
     case "sql":
       return "Piston Server Sandbox (SQLite 3.36 · Reset Otomatis)";
+    case "java":
+      return "Piston Server Sandbox (Java 15)";
     case "html":
       return "HTML5 DOM & Pratinjau Langsung";
     case "css":

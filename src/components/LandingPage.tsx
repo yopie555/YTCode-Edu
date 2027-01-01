@@ -163,6 +163,13 @@ const COURSE_META: Record<
     accentHex: "#0D9488",
     softBg: "bg-teal-500/15 text-teal-800 dark:text-teal-300",
   },
+  "pbo-java": {
+    icon: Layers,
+    levelBadge: "OOP · Java 15",
+    barWidth: "68%",
+    accentHex: "#EA580C",
+    softBg: "bg-orange-500/15 text-orange-800 dark:text-orange-300",
+  },
 };
 
 const TESTIMONIALS = [

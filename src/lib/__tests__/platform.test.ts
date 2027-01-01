@@ -30,6 +30,7 @@ describe("Course curriculum & exam bank integrity", () => {
       "javascript-pemula",
       "algoritma-python",
       "basis-data-sql",
+      "pbo-java",
     ]);
 
     for (const course of COURSES) {
@@ -210,6 +211,8 @@ describe("Evaluators & sandbox builders", () => {
   it("reports Piston server sandbox runner labels and normalized base URL", () => {
     expect(getRunnerLabel("javascript")).toBe("Piston Server Sandbox (Node.js)");
     expect(getRunnerLabel("python")).toBe("Piston Server Sandbox (Python)");
+    expect(getRunnerLabel("sql")).toBe("Piston Server Sandbox (SQLite 3.36 · Reset Otomatis)");
+    expect(getRunnerLabel("java")).toBe("Piston Server Sandbox (Java 15)");
     expect(getRunnerLabel("html")).toBe("HTML5 DOM & Pratinjau Langsung");
     expect(getRunnerLabel("css")).toBe("CSS3 Computed-Style & Pratinjau");
 
@@ -543,5 +546,91 @@ describe("XP clamping and lesson lock resilience", () => {
     const sqlErrFail = evaluateSqlExercise(bd14, "SELEC nama FROM menu;", [], true);
     expect(sqlErrFail.passed).toBe(false);
     expect(sqlErrFail.checks[0].ok).toBe(false);
+  });
+
+  it("handles PBO Java XP clamping, L14 theory/quiz-only rule, and rejects bare println cheating without OOP constructs", () => {
+    const pboCourse = COURSES.find((c) => c.id === "pbo-java")!;
+    expect(pboCourse.lessons.length).toBe(15);
+    const flat = flattenCourseSteps(pboCourse);
+    expect(flat.length).toBe(44);
+
+    // L14 (Unit testing & git) must have no execution exercise
+    const l14 = pboCourse.lessons.find((l) => l.id === "pbo-testing-git")!;
+    expect(l14.langkah.every((s) => s.jenis === "materi-teks" || s.jenis === "kuis")).toBe(true);
+
+    const excessRecords = flat.map((item) => ({
+      courseId: "pbo-java",
+      stepId: item.step.id,
+      status: "done" as const,
+      xpEarned: item.step.jenis.startsWith("materi") ? 10 : 99,
+      attempts: 1,
+      pasteBlockedCount: 0,
+      viewedAnswer: false,
+      hintUsed: false,
+      suspiciousBursts: 0,
+      updatedAt: "2027-01-01",
+    }));
+    const prog = calculateCourseProgress(pboCourse, excessRecords, true);
+    expect(prog.maxXp).toBe(810);
+    expect(prog.xp).toBe(810);
+
+    // Negative OOP tests: output matches, but missing required OOP construct
+    const barePrint = (outputText: string) =>
+      `public class Main { public static void main(String[] args) { System.out.println(${JSON.stringify(outputText)}); } }`;
+
+    const pbo13 = flat.find((s) => s.step.id === "pbo13")!.step;
+    const noEncapFail = evaluateJsExercise(
+      pbo13,
+      barePrint("50000"),
+      [{ level: "log", text: "50000" }],
+      null,
+      false
+    );
+    expect(noEncapFail.passed).toBe(false);
+    expect(
+      noEncapFail.checks.find((c) => c.message.includes("private"))?.ok
+    ).toBe(false);
+
+    const pbo16 = flat.find((s) => s.step.id === "pbo16")!.step;
+    const noExtendsFail = evaluateJsExercise(
+      pbo16,
+      barePrint("Toyota - 4 pintu"),
+      [{ level: "log", text: "Toyota - 4 pintu" }],
+      null,
+      false
+    );
+    expect(noExtendsFail.passed).toBe(false);
+    expect(
+      noExtendsFail.checks.find((c) => c.message.includes("extends"))?.ok
+    ).toBe(false);
+
+    const pbo19 = flat.find((s) => s.step.id === "pbo19")!.step;
+    const noOverrideFail = evaluateJsExercise(
+      pbo19,
+      `class Hewan {} class Kucing extends Hewan { String suara() { return "Meong"; } } public class Main { public static void main(String[] a) { Kucing k = new Kucing(); System.out.println(k.suara()); } }`,
+      [{ level: "log", text: "Meong" }],
+      null,
+      false
+    );
+    expect(noOverrideFail.passed).toBe(false);
+    expect(
+      noOverrideFail.checks.find((c) => c.message.includes("@Override"))?.ok
+    ).toBe(false);
+    expect(
+      noOverrideFail.checks.find((c) => c.message.includes("polimorfik"))?.ok
+    ).toBe(false);
+
+    const pbo25 = flat.find((s) => s.step.id === "pbo25")!.step;
+    const noImplementsFail = evaluateJsExercise(
+      pbo25,
+      `public class Main { public static void main(String[] a) { System.out.println(50000); System.out.println("Lunas QRIS"); } }`,
+      [{ level: "log", text: "50000" }, { level: "log", text: "Lunas QRIS" }],
+      null,
+      false
+    );
+    expect(noImplementsFail.passed).toBe(false);
+    expect(
+      noImplementsFail.checks.find((c) => c.message.includes("dua interface"))?.ok
+    ).toBe(false);
   });
 });

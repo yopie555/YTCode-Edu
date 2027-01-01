@@ -82,6 +82,7 @@ export async function installPistonPackage(language: string, version: string): P
 let nodeInstallPromise: Promise<{ language: string; version: string }> | null = null;
 let pythonInstallPromise: Promise<{ language: string; version: string }> | null = null;
 let sqliteInstallPromise: Promise<{ language: string; version: string }> | null = null;
+let javaInstallPromise: Promise<{ language: string; version: string }> | null = null;
 
 /**
  * Ensures a JavaScript (Node.js) runtime is installed on the Piston instance.
@@ -219,6 +220,42 @@ export async function ensureSqliteRuntime(): Promise<{ language: string; version
   }
 
   return sqliteInstallPromise;
+}
+
+/**
+ * Ensures a Java 15 runtime is installed on the Piston instance.
+ */
+export async function ensureJavaRuntime(): Promise<{ language: string; version: string }> {
+  const runtimes = await getPistonRuntimes();
+  const existing = runtimes.find((r) => r.language === "java");
+  if (existing) {
+    return { language: existing.language, version: existing.version };
+  }
+
+  if (!javaInstallPromise) {
+    javaInstallPromise = (async () => {
+      try {
+        const pkgs = await getPistonPackages();
+        const target =
+          pkgs.find((p) => p.language === "java" && p.language_version.startsWith("15")) ??
+          pkgs.find((p) => p.language === "java");
+        if (!target) {
+          throw new Error("Paket runtime Java tidak tersedia di indeks Piston.");
+        }
+        await installPistonPackage(target.language, target.language_version);
+        const updated = await getPistonRuntimes();
+        const installed = updated.find((r) => r.language === "java");
+        if (!installed) {
+          throw new Error("Runtime Java belum muncul setelah instalasi paket Piston.");
+        }
+        return { language: installed.language, version: installed.version };
+      } finally {
+        javaInstallPromise = null;
+      }
+    })();
+  }
+
+  return javaInstallPromise;
 }
 
 export async function executeOnPiston(params: {

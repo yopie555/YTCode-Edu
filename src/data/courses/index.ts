@@ -4,6 +4,7 @@ import { cssCourse } from "./css";
 import { javascriptCourse } from "./javascript";
 import { algoritmaPythonCourse } from "./algoritma-python";
 import { basisDataSqlCourse } from "./basis-data-sql";
+import { pboJavaCourse } from "./pbo-java";
 
 export const COURSES: CourseDefinition[] = [
   htmlCourse,
@@ -11,6 +12,7 @@ export const COURSES: CourseDefinition[] = [
   javascriptCourse,
   algoritmaPythonCourse,
   basisDataSqlCourse,
+  pboJavaCourse,
 ];
 
 export function getCourseById(id: string): CourseDefinition | undefined {

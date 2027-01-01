@@ -1,4 +1,4 @@
-export type LanguageId = "javascript" | "html" | "css" | "python" | "sql";
+export type LanguageId = "javascript" | "html" | "css" | "python" | "sql" | "java";
 
 export type StepKind =
   | "materi"

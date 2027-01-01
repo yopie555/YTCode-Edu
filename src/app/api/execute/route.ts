@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getStepXp, isLessonUnlocked } from "@/lib/course-utils";
 import { getDb } from "@/lib/db";
 import {
+  ensureJavaRuntime,
   ensureJsRuntime,
   ensurePythonRuntime,
   ensureSqliteRuntime,
@@ -63,7 +64,8 @@ export async function POST(req: Request) {
     if (
       found.course.language !== "javascript" &&
       found.course.language !== "python" &&
-      found.course.language !== "sql"
+      found.course.language !== "sql" &&
+      found.course.language !== "java"
     ) {
       return NextResponse.json(
         { error: "Endpoint Piston saat ini hanya untuk kursus berbasis runtime server." },
@@ -234,6 +236,8 @@ export async function POST(req: Request) {
     const runtimeInfo =
       found.course.language === "python"
         ? await ensurePythonRuntime()
+        : found.course.language === "java"
+        ? await ensureJavaRuntime()
         : await ensureJsRuntime();
 
     const fullCode =
@@ -243,7 +247,12 @@ export async function POST(req: Request) {
           : `${code}\n;\n${found.step.uji}`
         : code;
 
-    const defaultFilename = found.course.language === "python" ? "main.py" : "main.js";
+    const defaultFilename =
+      found.course.language === "python"
+        ? "main.py"
+        : found.course.language === "java"
+        ? "Main.java"
+        : "main.js";
 
     const pistonRes = await executeOnPiston({
       language: runtimeInfo.language,
@@ -257,6 +266,13 @@ export async function POST(req: Request) {
 
     const logs: ConsoleEntry[] = [];
     let unitPassed: boolean | null = null;
+
+    const compileStderr = (pistonRes.compile?.stderr ?? pistonRes.compile?.output ?? "").trim();
+    const compileFailed = Boolean(
+      pistonRes.compile &&
+        ((pistonRes.compile.code !== null && pistonRes.compile.code !== 0) ||
+          Boolean(compileStderr))
+    );
 
     const rawStdout = pistonRes.run.stdout ?? "";
     const stdoutLines = rawStdout.split(/\r?\n/);
@@ -278,9 +294,18 @@ export async function POST(req: Request) {
     }
 
     const rawStderr = (pistonRes.run.stderr ?? "").trim();
-    const hasError = Boolean(rawStderr) || (pistonRes.run.code !== null && pistonRes.run.code !== 0);
+    const hasError =
+      compileFailed ||
+      Boolean(rawStderr) ||
+      (pistonRes.run.code !== null && pistonRes.run.code !== 0) ||
+      pistonRes.run.signal === "SIGKILL";
 
-    if (pistonRes.run.signal === "SIGKILL") {
+    if (compileFailed) {
+      logs.push({
+        level: "error",
+        text: compileStderr || "Kompilasi gagal — periksa kembali sintaks kodemu.",
+      });
+    } else if (pistonRes.run.signal === "SIGKILL") {
       logs.push({
         level: "warn",
         text: "Kode dihentikan karena melebihi batas waktu (5 detik) atau memori. Periksa apakah ada perulangan tanpa henti.",

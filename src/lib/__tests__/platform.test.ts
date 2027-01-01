@@ -15,15 +15,22 @@ import {
   buildJsSandboxDocument,
   buildWebSandboxDocument,
   evaluateJsExercise,
+  evaluateSqlExercise,
   evaluateTextExercise,
   evaluateWebExercise,
   getRunnerLabel,
 } from "@/lib/runners";
 
 describe("Course curriculum & exam bank integrity", () => {
-  it("contains HTML, CSS, JavaScript, and Algoritma & Python courses with valid steps, readiness links, and 20-question exam banks", () => {
+  it("contains HTML, CSS, JavaScript, Algoritma & Python, and Basis Data & SQL courses with valid steps, readiness links, and 20-question exam banks", () => {
     const ids = COURSES.map((c) => c.id);
-    expect(ids).toEqual(["html-dasar", "css-dasar", "javascript-pemula", "algoritma-python"]);
+    expect(ids).toEqual([
+      "html-dasar",
+      "css-dasar",
+      "javascript-pemula",
+      "algoritma-python",
+      "basis-data-sql",
+    ]);
 
     for (const course of COURSES) {
       const flat = flattenCourseSteps(course);
@@ -448,5 +455,93 @@ describe("XP clamping and lesson lock resilience", () => {
     );
     expect(syntaxErrFail.passed).toBe(false);
     expect(syntaxErrFail.checks[0].ok).toBe(false);
+  });
+
+  it("handles Basis Data & SQL XP clamping, alias/order rules, and negative auto-check rejections", () => {
+    const bdCourse = COURSES.find((c) => c.id === "basis-data-sql")!;
+    expect(bdCourse.lessons.length).toBe(13);
+    const flat = flattenCourseSteps(bdCourse);
+    expect(flat.length).toBe(34);
+
+    const excessRecords = flat.map((item) => ({
+      courseId: "basis-data-sql",
+      stepId: item.step.id,
+      status: "done" as const,
+      xpEarned: item.step.jenis.startsWith("materi") ? 10 : 99,
+      attempts: 1,
+      pasteBlockedCount: 0,
+      viewedAnswer: false,
+      hintUsed: false,
+      suspiciousBursts: 0,
+      updatedAt: "2027-01-01",
+    }));
+    const prog = calculateCourseProgress(bdCourse, excessRecords, true);
+    expect(prog.maxXp).toBe(600);
+    expect(prog.xp).toBe(600);
+
+    // Custom alias on bd14 must pass (requireColumnNames: false)
+    const bd14 = flat.find((s) => s.step.id === "bd14")!.step;
+    const customAliasPass = evaluateSqlExercise(
+      bd14,
+      "select nama as menu_pilihan, harga as tarif from menu where kategori='Minuman' and harga>=8000 order by harga desc",
+      [
+        { menu_pilihan: "Matcha Latte", tarif: 22000 },
+        { menu_pilihan: "Kopi Susu", tarif: 18000 },
+      ],
+      false
+    );
+    expect(customAliasPass.passed).toBe(true);
+
+    // Negative: matching multiset in wrong order fails when orderSensitive is true
+    const wrongOrderFail = evaluateSqlExercise(
+      bd14,
+      "SELECT nama, harga FROM menu WHERE kategori='Minuman' AND harga>=8000 ORDER BY harga ASC",
+      [
+        { nama: "Kopi Susu", harga: 18000 },
+        { nama: "Matcha Latte", harga: 22000 },
+      ],
+      false
+    );
+    expect(wrongOrderFail.passed).toBe(false);
+    expect(
+      wrongOrderFail.checks.find((c) => c.message.includes("ORDER BY"))?.ok
+    ).toBe(false);
+
+    // Negative: too many columns (SELECT *) fails column count check
+    const wrongColFail = evaluateSqlExercise(
+      bd14,
+      "SELECT * FROM menu WHERE kategori='Minuman' AND harga>=8000 ORDER BY harga DESC",
+      [
+        { id_menu: 5, nama: "Matcha Latte", kategori: "Minuman", harga: 22000, stok: 8 },
+        { id_menu: 4, nama: "Kopi Susu", kategori: "Minuman", harga: 18000, stok: 10 },
+      ],
+      false
+    );
+    expect(wrongColFail.passed).toBe(false);
+    expect(
+      wrongColFail.checks.find((c) => c.message.includes("Jumlah kolom"))?.ok
+    ).toBe(false);
+
+    // Negative: missing index on bd30 (ada_index = 0) fails data check & pattern check
+    const bd30 = flat.find((s) => s.step.id === "bd30")!.step;
+    const missingIdxFail = evaluateSqlExercise(
+      bd30,
+      "CREATE VIEW v_menu_mahal AS SELECT nama, kategori, harga FROM menu WHERE harga >= 20000;",
+      [
+        { nama: "Nasi Goreng", kategori: "Makanan", harga: 25000, ada_index: 0 },
+        { nama: "Matcha Latte", kategori: "Minuman", harga: 22000, ada_index: 0 },
+        { nama: "Mie Ayam", kategori: "Makanan", harga: 20000, ada_index: 0 },
+      ],
+      false
+    );
+    expect(missingIdxFail.passed).toBe(false);
+    expect(
+      missingIdxFail.checks.find((c) => c.message.includes("INDEX idx_menu_kategori"))?.ok
+    ).toBe(false);
+
+    // Negative: SQL runtime/syntax error
+    const sqlErrFail = evaluateSqlExercise(bd14, "SELEC nama FROM menu;", [], true);
+    expect(sqlErrFail.passed).toBe(false);
+    expect(sqlErrFail.checks[0].ok).toBe(false);
   });
 });

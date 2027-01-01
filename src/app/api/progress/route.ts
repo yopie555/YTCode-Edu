@@ -97,7 +97,9 @@ export async function POST(req: Request) {
 
     if (body.action === "complete") {
       if (
-        (found.course.language === "javascript" || found.course.language === "python") &&
+        (found.course.language === "javascript" ||
+          found.course.language === "python" ||
+          found.course.language === "sql") &&
         found.step.jenis === "latihan"
       ) {
         return NextResponse.json(

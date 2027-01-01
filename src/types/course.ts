@@ -1,4 +1,4 @@
-export type LanguageId = "javascript" | "html" | "css" | "python";
+export type LanguageId = "javascript" | "html" | "css" | "python" | "sql";
 
 export type StepKind =
   | "materi"
@@ -36,6 +36,19 @@ export interface StarterFile {
   content: string;
 }
 
+export interface SqlDatasetTable {
+  table: string;
+  columns: string[];
+  sampleRows: Array<Array<string | number | null>>;
+}
+
+export interface SqlExpectedSpec {
+  columns?: string[];
+  rows: Array<Array<string | number | null>>;
+  orderSensitive?: boolean;
+  requireColumnNames?: boolean;
+}
+
 export interface CourseStep {
   id: string;
   jenis: StepKind;
@@ -46,6 +59,10 @@ export interface CourseStep {
   starterHtml?: string;
   stdin?: string;
   starterFiles?: StarterFile[];
+  sqlSeed?: string;
+  sqlDataset?: SqlDatasetTable[];
+  sqlVerify?: string;
+  sqlExpected?: SqlExpectedSpec;
   fileName?: string;
   tugas?: string[];
   output?: string[];

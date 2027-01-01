@@ -20,6 +20,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { python } from "@codemirror/lang-python";
+import { sql, SQLite } from "@codemirror/lang-sql";
 import { oneDark } from "@codemirror/theme-one-dark";
 import type { LanguageId } from "@/types/course";
 
@@ -43,6 +44,8 @@ function getLanguageExtension(language: LanguageId) {
       return css();
     case "python":
       return python();
+    case "sql":
+      return sql({ dialect: SQLite });
     case "javascript":
     default:
       return javascript();

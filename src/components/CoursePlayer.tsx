@@ -1298,6 +1298,53 @@ export function CoursePlayer({
                     </div>
                   )}
 
+                  {currentStep.sqlDataset && currentStep.sqlDataset.length > 0 && (
+                    <div className="mt-4 space-y-2.5">
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
+                        Dataset Sandbox SQLite (Direset Tiap Percobaan)
+                      </div>
+                      {currentStep.sqlDataset.map((tbl) => (
+                        <div
+                          key={tbl.table}
+                          className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 overflow-x-auto"
+                        >
+                          <div className="text-xs font-mono font-extrabold text-[var(--ink)] mb-1.5">
+                            Tabel: {tbl.table}
+                          </div>
+                          <table className="w-full text-[11px] font-mono border-collapse">
+                            <thead>
+                              <tr className="bg-[var(--surface)]">
+                                {tbl.columns.map((col) => (
+                                  <th
+                                    key={col}
+                                    scope="col"
+                                    className="border border-[var(--line)] px-2 py-1 text-left font-bold"
+                                  >
+                                    {col}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {tbl.sampleRows.map((row, rIdx) => (
+                                <tr key={rIdx}>
+                                  {row.map((cell, cIdx) => (
+                                    <td
+                                      key={cIdx}
+                                      className="border border-[var(--line)] px-2 py-1 text-[var(--muted)]"
+                                    >
+                                      {cell === null ? "NULL" : String(cell)}
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   {currentStep.tugas && (
                     <div className="mt-4 rounded-xl border-2 border-dashed border-[var(--accent)]/60 bg-[var(--surface-2)] p-4">
                       <strong className="block text-sm font-extrabold text-[var(--accent)] mb-2">

@@ -8,6 +8,7 @@ import {
   Bug,
   CalendarClock,
   Code2,
+  Database,
   FileCode2,
   FileSpreadsheet,
   GraduationCap,
@@ -154,6 +155,13 @@ const COURSE_META: Record<
     barWidth: "55%",
     accentHex: "#2563EB",
     softBg: "bg-[var(--surface-2)] text-[var(--ink)]",
+  },
+  "basis-data-sql": {
+    icon: Database,
+    levelBadge: "SQL & Perancangan",
+    barWidth: "60%",
+    accentHex: "#0D9488",
+    softBg: "bg-teal-500/15 text-teal-800 dark:text-teal-300",
   },
 };
 

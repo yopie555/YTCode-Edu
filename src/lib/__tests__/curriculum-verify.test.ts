@@ -8,7 +8,10 @@ import { COURSES } from "@/data/courses";
 import { flattenCourseSteps } from "@/lib/course-utils";
 import {
   evaluateJsExercise,
+  evaluateSqlExercise,
   evaluateTextExercise,
+  formatSqlResultTable,
+  parseSqliteJsonArrays,
   type ConsoleEntry,
 } from "@/lib/runners";
 
@@ -198,6 +201,76 @@ describe("Exhaustive verification of all course exercises and exam banks", () =>
         expect(evalRes.passed, `Python text step ${step.id} failed: ${JSON.stringify(evalRes.checks)}`).toBe(true);
       }
     }
+  });
+
+  it("passes every Basis Data & SQL materi and latihan step in fresh SQLite sandboxes with alias/order tolerance", () => {
+    const bdCourse = COURSES.find((c) => c.id === "basis-data-sql")!;
+    const flat = flattenCourseSteps(bdCourse);
+
+    function runSql(seed: string | undefined, code: string, verify?: string) {
+      const script = [
+        "PRAGMA foreign_keys = ON;",
+        seed ?? "",
+        ".headers on",
+        ".mode json",
+        code,
+        ";",
+        "SELECT '__YTCODE_SEP__' AS __ytcode_sep__;",
+        verify ?? "",
+      ].join("\n");
+
+      const proc = spawnSync("sqlite3", [":memory:"], {
+        input: script,
+        encoding: "utf8",
+        timeout: 4000,
+      });
+      const rawStdout = proc.stdout ?? "";
+      const rawStderr = (proc.stderr ?? "").trim();
+      const hasError =
+        Boolean(proc.error) || Boolean(rawStderr) || proc.status !== 0;
+
+      const sepPattern = /\[\{\s*"__ytcode_sep__"\s*:\s*"__YTCODE_SEP__"\s*\}\]/;
+      const sepMatch = rawStdout.match(sepPattern);
+      const beforeSep = sepMatch ? rawStdout.slice(0, sepMatch.index) : rawStdout;
+      const afterSep =
+        sepMatch && sepMatch.index !== undefined
+          ? rawStdout.slice(sepMatch.index + sepMatch[0].length)
+          : "";
+
+      const studentSets = parseSqliteJsonArrays(beforeSep);
+      const verifySets = parseSqliteJsonArrays(afterSep);
+      const targetRows = verify
+        ? verifySets[verifySets.length - 1] ?? []
+        : studentSets[studentSets.length - 1] ?? [];
+
+      return { targetRows, hasError, rawStderr, formatted: formatSqlResultTable(targetRows) };
+    }
+
+    for (const item of flat) {
+      const step = item.step;
+      if (step.jenis === "materi") {
+        expect(step.kode, `Missing kode on SQL materi ${step.id}`).toBeTruthy();
+        const res = runSql(step.sqlSeed, step.kode!);
+        expect(res.hasError, `SQL materi ${step.id} error: ${res.rawStderr}`).toBe(false);
+      } else if (step.jenis === "latihan") {
+        expect(step.jawaban, `Missing jawaban on ${step.id}`).toBeTruthy();
+        const res = runSql(step.sqlSeed, step.jawaban!, step.sqlVerify);
+        expect(res.hasError, `SQL step ${step.id} error: ${res.rawStderr}`).toBe(false);
+        const evalRes = evaluateSqlExercise(step, step.jawaban!, res.targetRows, res.hasError);
+        expect(evalRes.passed, `SQL step ${step.id} failed: ${JSON.stringify(evalRes.checks)}`).toBe(true);
+      }
+    }
+
+    // Flexible formatting & alias check on bd14, and order-insensitive check on bd27
+    const bd14 = flat.find((s) => s.step.id === "bd14")!.step;
+    const alt14 = "\tselect   nama   as  item_minuman ,\n\t  harga as tarif\nfrom  menu\nwhere kategori = 'Minuman' and harga >= 8000\norder by harga desc";
+    const r14 = runSql(bd14.sqlSeed, alt14);
+    expect(evaluateSqlExercise(bd14, alt14, r14.targetRows, r14.hasError).passed).toBe(true);
+
+    const bd27 = flat.find((s) => s.step.id === "bd27")!.step;
+    const alt27 = "SELECT nama, harga FROM menu WHERE harga > (SELECT AVG(harga) FROM menu) ORDER BY harga ASC;";
+    const r27 = runSql(bd27.sqlSeed, alt27);
+    expect(evaluateSqlExercise(bd27, alt27, r27.targetRows, r27.hasError).passed).toBe(true);
   });
 
   it("validates all exam questions across all courses have balanced option lengths and valid explanations", () => {

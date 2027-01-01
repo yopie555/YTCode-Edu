@@ -308,12 +308,252 @@ export function evaluateTextExercise(step: CourseStep, code: string): Evaluation
   };
 }
 
+export function parseSqliteJsonArrays(raw: string): Array<Array<Record<string, unknown>>> {
+  const results: Array<Array<Record<string, unknown>>> = [];
+  let i = 0;
+  while (i < raw.length) {
+    const start = raw.indexOf("[", i);
+    if (start === -1) break;
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let end = -1;
+    for (let j = start; j < raw.length; j++) {
+      const ch = raw[j];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === "\\") {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+      } else {
+        if (ch === '"') {
+          inString = true;
+        } else if (ch === "[") {
+          depth += 1;
+        } else if (ch === "]") {
+          depth -= 1;
+          if (depth === 0) {
+            end = j;
+            break;
+          }
+        }
+      }
+    }
+    if (end === -1) break;
+    const slice = raw.slice(start, end + 1);
+    try {
+      const parsed = JSON.parse(slice);
+      if (Array.isArray(parsed)) {
+        results.push(parsed as Array<Record<string, unknown>>);
+      }
+    } catch {
+      // ignore non-JSON bracket snippet
+    }
+    i = end + 1;
+  }
+  return results;
+}
+
+export function formatSqlResultTable(rows: Array<Record<string, unknown>>): string {
+  if (rows.length === 0) return "(0 baris hasil)";
+  const cols = Object.keys(rows[0]);
+  const widths = cols.map((col) => {
+    let maxW = col.length;
+    for (const r of rows) {
+      const val = r[col] === null || r[col] === undefined ? "NULL" : String(r[col]);
+      if (val.length > maxW) maxW = val.length;
+    }
+    return Math.min(maxW, 40);
+  });
+  const pad = (s: string, w: number) =>
+    s.length > w ? `${s.slice(0, Math.max(1, w - 1))}…` : s.padEnd(w, " ");
+  const header = cols.map((c, idx) => pad(c, widths[idx])).join(" | ");
+  const sep = widths.map((w) => "-".repeat(w)).join("-+-");
+  const body = rows.map((r) =>
+    cols
+      .map((c, idx) => {
+        const val = r[c] === null || r[c] === undefined ? "NULL" : String(r[c]);
+        return pad(val, widths[idx]);
+      })
+      .join(" | ")
+  );
+  return [header, sep, ...body].join("\n");
+}
+
+function normalizeSqlCell(v: unknown): string {
+  if (v === null || v === undefined) return "NULL";
+  if (typeof v === "number") {
+    return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(4)));
+  }
+  if (typeof v === "string") {
+    const trimmed = v.trim();
+    if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
+      const num = Number(trimmed);
+      if (Number.isFinite(num)) {
+        return Number.isInteger(num) ? String(num) : String(Number(num.toFixed(4)));
+      }
+    }
+    return trimmed;
+  }
+  return String(v);
+}
+
+export function evaluateSqlExercise(
+  step: CourseStep,
+  code: string,
+  actualResultRows: Array<Record<string, unknown>>,
+  hasError: boolean
+): EvaluationResult {
+  const checks: CheckItem[] = [
+    {
+      ok: !hasError,
+      message: hasError
+        ? "Kueri SQL masih menghasilkan error — periksa pesan merah di konsol"
+        : "Kueri SQL berjalan tanpa error",
+    },
+  ];
+
+  let expectedOutput: string | undefined;
+  let actualOutput: string | undefined;
+
+  const spec = step.sqlExpected;
+  if (spec && !hasError) {
+    const expectedRowCount = spec.rows.length;
+    const expectedColCount = spec.columns?.length ?? spec.rows[0]?.length ?? 0;
+
+    const actualCols =
+      actualResultRows.length > 0 ? Object.keys(actualResultRows[0]) : [];
+    const actualColCount = actualCols.length;
+
+    const rowCountOk = actualResultRows.length === expectedRowCount;
+    checks.push({
+      ok: rowCountOk,
+      message: rowCountOk
+        ? `Jumlah baris hasil sesuai (${expectedRowCount} baris)`
+        : `Jumlah baris hasil kueri tidak sesuai (diharapkan ${expectedRowCount} baris, didapat ${actualResultRows.length} baris)`,
+    });
+
+    const colCountOk =
+      expectedRowCount === 0
+        ? actualResultRows.length === 0
+        : actualResultRows.length > 0 && actualColCount === expectedColCount;
+
+    if (expectedRowCount > 0 && actualResultRows.length > 0) {
+      checks.push({
+        ok: colCountOk,
+        message: colCountOk
+          ? `Jumlah kolom hasil sesuai (${expectedColCount} kolom)`
+          : `Jumlah kolom hasil tidak sesuai (diharapkan ${expectedColCount} kolom, didapat ${actualColCount} kolom)`,
+      });
+    }
+
+    if (spec.requireColumnNames && spec.columns && actualResultRows.length > 0) {
+      const expCols = spec.columns.map((c) => c.toLowerCase());
+      const actCols = actualCols.map((c) => c.toLowerCase());
+      const namesOk =
+        expCols.length === actCols.length &&
+        expCols.every((c, idx) => actCols[idx] === c);
+      checks.push({
+        ok: namesOk,
+        message: namesOk
+          ? `Nama/alias kolom sesuai (${spec.columns.join(", ")})`
+          : `Nama/alias kolom belum sesuai (diharapkan ${spec.columns.join(", ")}, didapat ${actualCols.join(", ")})`,
+      });
+    }
+
+    if (rowCountOk && colCountOk && expectedRowCount > 0) {
+      const normActualRows = actualResultRows.map((row) =>
+        actualCols.map((c) => normalizeSqlCell(row[c]))
+      );
+      const normExpectedRows = spec.rows.map((row) =>
+        row.map((c) => normalizeSqlCell(c))
+      );
+
+      const serialize = (r: string[]) => JSON.stringify(r);
+      const actSerialized = normActualRows.map(serialize);
+      const expSerialized = normExpectedRows.map(serialize);
+
+      const sortedAct = [...actSerialized].sort();
+      const sortedExp = [...expSerialized].sort();
+      const multisetMatch =
+        sortedAct.length === sortedExp.length &&
+        sortedAct.every((v, idx) => v === sortedExp[idx]);
+
+      if (spec.orderSensitive) {
+        const exactOrderMatch = actSerialized.every(
+          (v, idx) => v === expSerialized[idx]
+        );
+        checks.push({
+          ok: exactOrderMatch,
+          message: exactOrderMatch
+            ? "Data baris dan urutan hasil sesuai ORDER BY"
+            : multisetMatch
+            ? "Data baris sudah cocok, tetapi urutannya belum sesuai ORDER BY yang diminta"
+            : "Isi baris data hasil kueri belum sesuai dengan yang diharapkan",
+        });
+      } else {
+        checks.push({
+          ok: multisetMatch,
+          message: multisetMatch
+            ? "Isi baris data hasil kueri sesuai"
+            : "Isi baris data hasil kueri belum sesuai dengan yang diharapkan",
+        });
+      }
+
+      const finalDataOk = spec.orderSensitive
+        ? actSerialized.every((v, idx) => v === expSerialized[idx])
+        : multisetMatch;
+      if (!finalDataOk) {
+        const headerCols = spec.columns ?? actualCols;
+        expectedOutput = spec.rows
+          .map((r) => r.map((v) => (v === null ? "NULL" : String(v))).join(" | "))
+          .join("\n");
+        if (headerCols.length > 0 && expectedOutput) {
+          expectedOutput = `${headerCols.join(" | ")}\n${expectedOutput}`;
+        }
+        actualOutput = formatSqlResultTable(actualResultRows);
+      }
+    } else if (!rowCountOk || !colCountOk) {
+      const headerCols = spec.columns ?? [];
+      expectedOutput = spec.rows
+        .map((r) => r.map((v) => (v === null ? "NULL" : String(v))).join(" | "))
+        .join("\n");
+      if (headerCols.length > 0 && expectedOutput) {
+        expectedOutput = `${headerCols.join(" | ")}\n${expectedOutput}`;
+      }
+      actualOutput = formatSqlResultTable(actualResultRows);
+    }
+  }
+
+  for (const rule of step.pola ?? []) {
+    let ok = false;
+    try {
+      ok = new RegExp(rule.pola, rule.flags).test(code);
+    } catch {
+      ok = false;
+    }
+    checks.push({ ok, message: rule.pesan });
+  }
+
+  return {
+    passed: checks.every((c) => c.ok),
+    checks,
+    expectedOutput,
+    actualOutput,
+  };
+}
+
 export function getRunnerLabel(language: LanguageId): string {
   switch (language) {
     case "javascript":
       return "Piston Server Sandbox (Node.js)";
     case "python":
       return "Piston Server Sandbox (Python)";
+    case "sql":
+      return "Piston Server Sandbox (SQLite 3.36 · Reset Otomatis)";
     case "html":
       return "HTML5 DOM & Pratinjau Langsung";
     case "css":

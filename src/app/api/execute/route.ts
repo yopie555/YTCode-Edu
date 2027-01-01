@@ -2,10 +2,21 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getStepXp, isLessonUnlocked } from "@/lib/course-utils";
 import { getDb } from "@/lib/db";
-import { ensureJsRuntime, ensurePythonRuntime, executeOnPiston } from "@/lib/piston";
+import {
+  ensureJsRuntime,
+  ensurePythonRuntime,
+  ensureSqliteRuntime,
+  executeOnPiston,
+} from "@/lib/piston";
 import { findStepInCourse, getStudentProgressData } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { evaluateCodeExercise, type ConsoleEntry } from "@/lib/runners";
+import {
+  evaluateCodeExercise,
+  evaluateSqlExercise,
+  formatSqlResultTable,
+  parseSqliteJsonArrays,
+  type ConsoleEntry,
+} from "@/lib/runners";
 import { ensureSeeded } from "@/lib/seed";
 
 export const runtime = "nodejs";
@@ -49,7 +60,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Kursus atau langkah tidak ditemukan." }, { status: 404 });
     }
 
-    if (found.course.language !== "javascript" && found.course.language !== "python") {
+    if (
+      found.course.language !== "javascript" &&
+      found.course.language !== "python" &&
+      found.course.language !== "sql"
+    ) {
       return NextResponse.json(
         { error: "Endpoint Piston saat ini hanya untuk kursus berbasis runtime server." },
         { status: 400 }
@@ -72,6 +87,148 @@ export async function POST(req: Request) {
           { status: 403 }
         );
       }
+    }
+
+    if (found.course.language === "sql") {
+      if (/^\s*\./m.test(code)) {
+        return NextResponse.json(
+          { error: "Perintah dot-command SQLite (baris diawali titik .) tidak diizinkan." },
+          { status: 400 }
+        );
+      }
+
+      const sqlRuntime = await ensureSqliteRuntime();
+      const verifyBlock = shouldCheck && found.step.sqlVerify ? found.step.sqlVerify : "";
+      const script = [
+        "PRAGMA foreign_keys = ON;",
+        found.step.sqlSeed ?? "",
+        ".headers on",
+        ".mode json",
+        code,
+        ";",
+        "SELECT '__YTCODE_SEP__' AS __ytcode_sep__;",
+        verifyBlock,
+      ].join("\n");
+
+      const pistonRes = await executeOnPiston({
+        language: sqlRuntime.language,
+        version: sqlRuntime.version,
+        filename: found.step.fileName ?? "query.sql",
+        content: script,
+        runTimeoutMs: 5000,
+      });
+
+      const rawStdout = pistonRes.run.stdout ?? "";
+      const rawStderr = (pistonRes.run.stderr ?? "").trim();
+      const hasError =
+        Boolean(rawStderr) ||
+        (pistonRes.run.code !== null && pistonRes.run.code !== 0) ||
+        pistonRes.run.signal === "SIGKILL";
+
+      const logs: ConsoleEntry[] = [];
+      const sepPattern = /\[\{\s*"__ytcode_sep__"\s*:\s*"__YTCODE_SEP__"\s*\}\]/;
+      const sepMatch = rawStdout.match(sepPattern);
+      const beforeSep = sepMatch ? rawStdout.slice(0, sepMatch.index) : rawStdout;
+      const afterSep =
+        sepMatch && sepMatch.index !== undefined
+          ? rawStdout.slice(sepMatch.index + sepMatch[0].length)
+          : "";
+
+      const studentSets = parseSqliteJsonArrays(beforeSep);
+      const verifySets = parseSqliteJsonArrays(afterSep);
+
+      if (studentSets.length > 0) {
+        for (const rowSet of studentSets) {
+          logs.push({ level: "log", text: formatSqlResultTable(rowSet) });
+        }
+      } else if (!hasError) {
+        logs.push({
+          level: "info",
+          text: "Kueri berhasil dieksekusi pada sandbox SQLite (dataset direset tiap percobaan).",
+        });
+      }
+
+      if (verifySets.length > 0) {
+        const lastVerify = verifySets[verifySets.length - 1];
+        logs.push({
+          level: "info",
+          text: `Hasil verifikasi database:\n${formatSqlResultTable(lastVerify)}`,
+        });
+      }
+
+      if (pistonRes.run.signal === "SIGKILL") {
+        logs.push({
+          level: "warn",
+          text: "Eksekusi SQL dihentikan karena melebihi batas waktu (5 detik) atau memori.",
+        });
+      } else if (rawStderr) {
+        logs.push({ level: "error", text: rawStderr });
+      }
+
+      const targetRows = found.step.sqlVerify
+        ? verifySets[verifySets.length - 1] ?? []
+        : studentSets[studentSets.length - 1] ?? [];
+
+      let evaluation = null;
+      let updatedProgress = null;
+
+      if (shouldCheck) {
+        evaluation = evaluateSqlExercise(found.step, code, targetRows, hasError);
+
+        if (user.role === "student") {
+          const now = new Date().toISOString();
+          const existing = db
+            .prepare(
+              "SELECT status, attempts, viewed_answer FROM step_progress WHERE user_id = ? AND course_id = ? AND step_id = ?"
+            )
+            .get(user.id, courseId, stepId) as
+            | { status: string; attempts: number; viewed_answer: number }
+            | undefined;
+
+          if (evaluation.passed) {
+            const usedAnswer = Boolean(existing?.viewed_answer);
+            const xp = getStepXp(found.step, usedAnswer);
+            const maxStepXp = getStepXp(found.step, false);
+            db.prepare(
+              `INSERT INTO step_progress
+                (user_id, course_id, step_id, status, xp_earned, last_code, attempts, paste_blocked_count, viewed_answer, hint_used, suspicious_bursts, updated_at)
+               VALUES (?, ?, ?, 'done', ?, ?, 1, 0, ?, 0, 0, ?)
+               ON CONFLICT(user_id, course_id, step_id) DO UPDATE SET
+                 status = 'done',
+                 xp_earned = CASE
+                   WHEN step_progress.status = 'done' THEN MIN(step_progress.xp_earned, ?)
+                   ELSE excluded.xp_earned
+                 END,
+                 last_code = excluded.last_code,
+                 attempts = step_progress.attempts + 1,
+                 updated_at = excluded.updated_at`
+            ).run(user.id, courseId, stepId, xp, code, usedAnswer ? 1 : 0, now, maxStepXp);
+            updatedProgress = getStudentProgressData(user.id);
+          } else {
+            if (existing) {
+              db.prepare(
+                `UPDATE step_progress SET attempts = attempts + 1, last_code = ?, updated_at = ?
+                 WHERE user_id = ? AND course_id = ? AND step_id = ?`
+              ).run(code, now, user.id, courseId, stepId);
+            } else {
+              db.prepare(
+                `INSERT INTO step_progress
+                  (user_id, course_id, step_id, status, xp_earned, last_code, attempts, paste_blocked_count, viewed_answer, hint_used, suspicious_bursts, updated_at)
+                 VALUES (?, ?, ?, 'in_progress', 0, ?, 1, 0, 0, 0, 0, ?)`
+              ).run(user.id, courseId, stepId, code, now);
+            }
+            updatedProgress = getStudentProgressData(user.id);
+          }
+        }
+      }
+
+      return NextResponse.json({
+        engine: "piston",
+        runtime: `${sqlRuntime.language} ${sqlRuntime.version}`,
+        logs,
+        evaluation,
+        progress: updatedProgress,
+      });
     }
 
     const runtimeInfo =

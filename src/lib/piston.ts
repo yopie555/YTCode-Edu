@@ -81,6 +81,7 @@ export async function installPistonPackage(language: string, version: string): P
 
 let nodeInstallPromise: Promise<{ language: string; version: string }> | null = null;
 let pythonInstallPromise: Promise<{ language: string; version: string }> | null = null;
+let sqliteInstallPromise: Promise<{ language: string; version: string }> | null = null;
 
 /**
  * Ensures a JavaScript (Node.js) runtime is installed on the Piston instance.
@@ -171,6 +172,53 @@ export async function ensurePythonRuntime(): Promise<{ language: string; version
   }
 
   return pythonInstallPromise;
+}
+
+/**
+ * Ensures an SQLite 3 runtime is installed on the Piston instance.
+ */
+export async function ensureSqliteRuntime(): Promise<{ language: string; version: string }> {
+  const runtimes = await getPistonRuntimes();
+  const existing = runtimes.find(
+    (r) =>
+      r.language === "sqlite3" ||
+      r.language === "sqlite" ||
+      r.aliases.includes("sqlite") ||
+      r.aliases.includes("sql")
+  );
+  if (existing) {
+    return { language: existing.language, version: existing.version };
+  }
+
+  if (!sqliteInstallPromise) {
+    sqliteInstallPromise = (async () => {
+      try {
+        const pkgs = await getPistonPackages();
+        const target =
+          pkgs.find((p) => p.language === "sqlite3") ??
+          pkgs.find((p) => p.language === "sqlite");
+        if (!target) {
+          throw new Error("Paket runtime sqlite3 tidak tersedia di indeks Piston.");
+        }
+        await installPistonPackage(target.language, target.language_version);
+        const updated = await getPistonRuntimes();
+        const installed = updated.find(
+          (r) =>
+            r.language === "sqlite3" ||
+            r.language === "sqlite" ||
+            r.aliases.includes("sql")
+        );
+        if (!installed) {
+          throw new Error("Runtime sqlite3 belum muncul setelah instalasi paket Piston.");
+        }
+        return { language: installed.language, version: installed.version };
+      } finally {
+        sqliteInstallPromise = null;
+      }
+    })();
+  }
+
+  return sqliteInstallPromise;
 }
 
 export async function executeOnPiston(params: {

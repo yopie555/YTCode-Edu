@@ -3,12 +3,14 @@ import { htmlCourse } from "./html";
 import { cssCourse } from "./css";
 import { javascriptCourse } from "./javascript";
 import { algoritmaPythonCourse } from "./algoritma-python";
+import { basisDataSqlCourse } from "./basis-data-sql";
 
 export const COURSES: CourseDefinition[] = [
   htmlCourse,
   cssCourse,
   javascriptCourse,
   algoritmaPythonCourse,
+  basisDataSqlCourse,
 ];
 
 export function getCourseById(id: string): CourseDefinition | undefined {

@@ -12,6 +12,7 @@ import {
   evaluateTextExercise,
   formatSqlResultTable,
   parseSqliteJsonArrays,
+  wrapJavaForPiston,
   type ConsoleEntry,
 } from "@/lib/runners";
 
@@ -280,24 +281,12 @@ describe("Exhaustive verification of all course exercises and exam banks", () =>
     function runJava(code: string) {
       const dir = mkdtempSync(path.join(os.tmpdir(), "ytcode-java-"));
       try {
-        writeFileSync(path.join(dir, "Main.java"), code, "utf8");
-        const comp = spawnSync("javac", ["Main.java"], {
+        const mainPath = path.join(dir, "Main.java");
+        writeFileSync(mainPath, wrapJavaForPiston(code), "utf8");
+        const run = spawnSync("java", [mainPath], {
           cwd: dir,
           encoding: "utf8",
           timeout: 8000,
-        });
-        if (comp.error || comp.status !== 0) {
-          const err = comp.error?.message || (comp.stderr ?? "").trim() || "javac failed";
-          return {
-            logs: [{ level: "error" as const, text: err }],
-            hasError: true,
-          };
-        }
-
-        const run = spawnSync("java", ["-cp", dir, "Main"], {
-          cwd: dir,
-          encoding: "utf8",
-          timeout: 5000,
         });
         const logs: ConsoleEntry[] = [];
         const outLines = (run.stdout ?? "").split(/\r?\n/);

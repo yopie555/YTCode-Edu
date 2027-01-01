@@ -16,6 +16,7 @@ import {
   evaluateSqlExercise,
   formatSqlResultTable,
   parseSqliteJsonArrays,
+  wrapJavaForPiston,
   type ConsoleEntry,
 } from "@/lib/runners";
 import { ensureSeeded } from "@/lib/seed";
@@ -240,12 +241,15 @@ export async function POST(req: Request) {
         ? await ensureJavaRuntime()
         : await ensureJsRuntime();
 
+    const rawProgram =
+      found.course.language === "java" ? wrapJavaForPiston(code) : code;
+
     const fullCode =
       shouldCheck && found.step.uji
         ? found.course.language === "python"
-          ? `${code}\n\n${found.step.uji}`
-          : `${code}\n;\n${found.step.uji}`
-        : code;
+          ? `${rawProgram}\n\n${found.step.uji}`
+          : `${rawProgram}\n;\n${found.step.uji}`
+        : rawProgram;
 
     const defaultFilename =
       found.course.language === "python"

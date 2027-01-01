@@ -546,6 +546,29 @@ export function evaluateSqlExercise(
   };
 }
 
+export function wrapJavaForPiston(code: string): string {
+  if (!/\bclass\s+Main\b/.test(code)) return code;
+  const lines = code.split(/\r?\n/);
+  let insertIdx = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith("package ") || trimmed.startsWith("import ")) {
+      insertIdx = i + 1;
+      continue;
+    }
+    if (
+      /^(public\s+|abstract\s+|final\s+)?(class|interface|enum)\b/.test(trimmed) ||
+      trimmed.startsWith("@")
+    ) {
+      break;
+    }
+  }
+  const wrapper =
+    "class _YtRunner { public static void main(String[] args) throws Exception { Main.main(args); } }";
+  lines.splice(insertIdx, 0, wrapper);
+  return lines.join("\n");
+}
+
 export function getRunnerLabel(language: LanguageId): string {
   switch (language) {
     case "javascript":

@@ -43,7 +43,9 @@ interface ClassRow {
   id: string;
   name: string;
   code: string;
+  lecturerId: string | null;
   requireApproval: boolean;
+  allowedCourses: string[] | null;
   activeCount: number;
   pendingCount: number;
   createdAt: string;
@@ -134,6 +136,20 @@ export function LecturerDashboard({
   const [newClassName, setNewClassName] = useState("");
   const [newClassCode, setNewClassCode] = useState("");
   const [newClassApproval, setNewClassApproval] = useState(true);
+  const [newClassCourses, setNewClassCourses] = useState<string[]>(() =>
+    courses.map((c) => c.id)
+  );
+  const [editingCoursesClassId, setEditingCoursesClassId] = useState<string | null>(null);
+  const [editingCoursesSelection, setEditingCoursesSelection] = useState<string[]>([]);
+
+  const unconfiguredClasses = useMemo(
+    () => overview.classes.filter((c) => c.allowedCourses === null),
+    [overview.classes]
+  );
+  const courseById = useMemo(
+    () => new Map(courses.map((c) => [c.id, c])),
+    [courses]
+  );
 
   // Deadline form
   const [dlClassId, setDlClassId] = useState(initialOverview.classes[0]?.id ?? "");
@@ -283,11 +299,17 @@ export function LecturerDashboard({
       `Tingkat ${s.level.level}`,
       String(s.totalXp),
       String(s.overallPercent),
-      ...courses.map((c) => String(s.courses.find((x) => x.courseId === c.id)?.percent ?? 0)),
-      ...courses.map((c) => String(s.courses.find((x) => x.courseId === c.id)?.examBestScore ?? 0)),
       ...courses.map((c) => {
         const found = s.courses.find((x) => x.courseId === c.id);
-        return `${found?.readinessReady ?? 0}/${found?.readinessTotal ?? 0}`;
+        return found ? String(found.percent) : "-";
+      }),
+      ...courses.map((c) => {
+        const found = s.courses.find((x) => x.courseId === c.id);
+        return found ? String(found.examBestScore) : "-";
+      }),
+      ...courses.map((c) => {
+        const found = s.courses.find((x) => x.courseId === c.id);
+        return found ? `${found.readinessReady}/${found.readinessTotal}` : "-";
       }),
       String(s.totalSkippedSteps),
       String(s.pasteBlockedTotal),
@@ -322,10 +344,15 @@ export function LecturerDashboard({
       }
       const cols: string[] = [];
       for (const c of courses) {
+        const isAllowed = st.allowedCourseIds === null || st.allowedCourseIds.includes(c.id);
         const doneSet = doneSetByCourse.get(c.id) ?? new Set<string>();
         for (const l of c.lessons) {
-          const done = l.langkah.filter((step) => doneSet.has(step.id)).length;
-          cols.push(`${done}/${l.langkah.length}`);
+          if (!isAllowed) {
+            cols.push("-");
+          } else {
+            const done = l.langkah.filter((step) => doneSet.has(step.id)).length;
+            cols.push(`${done}/${l.langkah.length}`);
+          }
         }
       }
       return [st.nim, st.name, st.className, ...cols];
@@ -456,6 +483,29 @@ export function LecturerDashboard({
           </div>
         ))}
       </section>
+
+      {unconfiguredClasses.length > 0 && (
+        <div
+          role="alert"
+          className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5 text-amber-900 dark:text-amber-200">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <strong>Pembatasan kursus belum diatur</strong> untuk{" "}
+              {unconfiguredClasses.map((c) => c.name).join(", ")}. Mahasiswa di kelas lama tersebut
+              masih dapat mengakses seluruh kursus sampai Anda mengaturnya.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab("classes")}
+            className="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-extrabold cursor-pointer shrink-0"
+          >
+            Atur Kursus Kelas
+          </button>
+        </div>
+      )}
 
       {actionMsg && (
         <div
@@ -647,13 +697,26 @@ export function LecturerDashboard({
                         </td>
                         {courses.map((c) => {
                           const cs = st.courses.find((x) => x.courseId === c.id);
-                          const pct = cs?.percent ?? 0;
+                          const isAllowed =
+                            st.allowedCourseIds === null || st.allowedCourseIds.includes(c.id);
+                          if (!isAllowed || !cs) {
+                            return (
+                              <td
+                                key={c.id}
+                                className="px-3 py-3 whitespace-nowrap text-xs text-[var(--muted)]"
+                                title="Kursus tidak diaktifkan untuk kelas mahasiswa ini"
+                              >
+                                —
+                              </td>
+                            );
+                          }
+                          const pct = cs.percent;
                           return (
                             <td key={c.id} className="px-3 py-3 whitespace-nowrap">
                               <div className="font-mono font-bold text-xs">
                                 {pct}%{" "}
                                 <span className="text-[var(--muted)] font-normal">
-                                  ({cs?.doneCount ?? 0}/{cs?.totalSteps ?? 0})
+                                  ({cs.doneCount}/{cs.totalSteps})
                                 </span>
                               </div>
                               <div className="w-20 h-1.5 rounded-full bg-[var(--surface-2)] mt-1 overflow-hidden">
@@ -662,7 +725,7 @@ export function LecturerDashboard({
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
-                              {cs && cs.examAttempts > 0 && (
+                              {cs.examAttempts > 0 && (
                                 <div className="text-[10px] font-bold text-[var(--muted)] mt-0.5">
                                   Ujian: {cs.examBestScore}%
                                 </div>
@@ -821,12 +884,17 @@ export function LecturerDashboard({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (newClassCourses.length === 0) {
+                    setActionMsg("Pilih minimal satu kursus aktif untuk kelas baru.");
+                    return;
+                  }
                   void runManageAction(
                     {
                       action: "create_class",
                       name: newClassName,
                       code: newClassCode,
                       requireApproval: newClassApproval,
+                      allowedCourses: newClassCourses,
                     },
                     `Kelas ${newClassName.toUpperCase()} berhasil dibuat.`
                   );
@@ -868,6 +936,42 @@ export function LecturerDashboard({
                   />
                   Pendaftar baru masuk antrean persetujuan dosen terlebih dahulu
                 </label>
+                <div className="sm:col-span-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)]/60 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold">Kursus Aktif untuk Kelas Ini</span>
+                    <button
+                      type="button"
+                      onClick={() => setNewClassCourses(courses.map((c) => c.id))}
+                      className="text-[11px] font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                    >
+                      Pilih Semua
+                    </button>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {courses.map((course) => {
+                      const checked = newClassCourses.includes(course.id);
+                      return (
+                        <label
+                          key={course.id}
+                          className="flex items-center gap-2 text-xs font-semibold cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              setNewClassCourses((prev) =>
+                                e.target.checked
+                                  ? [...prev, course.id]
+                                  : prev.filter((id) => id !== course.id)
+                              );
+                            }}
+                          />
+                          <span>{course.title}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
                 <button
                   type="submit"
                   className="sm:col-span-2 min-h-10 rounded-xl bg-[var(--navy)] text-[#f7df1e] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
@@ -881,52 +985,162 @@ export function LecturerDashboard({
             <div className="border-t border-[var(--line)] pt-4">
               <h3 className="font-extrabold text-sm mb-3">Daftar Kelas &amp; Kode Gabung</h3>
               <div className="space-y-2.5">
-                {overview.classes.map((cls) => (
-                  <div
-                    key={cls.id}
-                    className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)]/60 p-3 flex flex-wrap items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="font-extrabold text-sm">
-                        {cls.name}{" "}
-                        <span className="ml-1.5 font-mono text-xs px-2 py-0.5 rounded bg-[var(--surface)] border border-[var(--line)]">
-                          {cls.code}
-                        </span>
+                {overview.classes.map((cls) => {
+                  const isEditingCourses = editingCoursesClassId === cls.id;
+                  return (
+                    <div
+                      key={cls.id}
+                      className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)]/60 p-3 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="font-extrabold text-sm flex flex-wrap items-center gap-1.5">
+                            <span>{cls.name}</span>
+                            <span className="font-mono text-xs px-2 py-0.5 rounded bg-[var(--surface)] border border-[var(--line)]">
+                              {cls.code}
+                            </span>
+                            {cls.allowedCourses === null && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                                <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                                Kursus belum diatur (semua terbuka)
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-[var(--muted)] mt-0.5">
+                            {cls.activeCount} mahasiswa aktif · {cls.pendingCount} menunggu ·{" "}
+                            {cls.requireApproval ? "Perlu persetujuan" : "Otomatis aktif"}
+                          </div>
+                          {cls.allowedCourses !== null && (
+                            <div className="flex flex-wrap gap-1 mt-1.5">
+                              {cls.allowedCourses.map((cid) => (
+                                <span
+                                  key={cid}
+                                  className="px-2 py-0.5 rounded-md bg-[var(--surface)] border border-[var(--line)] text-[10px] font-bold"
+                                >
+                                  {courseById.get(cid)?.badgeText ?? cid}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isEditingCourses) {
+                                setEditingCoursesClassId(null);
+                              } else {
+                                setEditingCoursesClassId(cls.id);
+                                setEditingCoursesSelection(
+                                  cls.allowedCourses ?? courses.map((c) => c.id)
+                                );
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded-lg border border-[var(--line)] text-[11px] font-bold cursor-pointer"
+                          >
+                            {isEditingCourses ? "Tutup Kursus" : "Atur Kursus"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void runManageAction(
+                                { action: "toggle_class_approval", classId: cls.id },
+                                `Mode persetujuan kelas ${cls.name} diperbarui.`
+                              )
+                            }
+                            className="px-2.5 py-1 rounded-lg border border-[var(--line)] text-[11px] font-bold cursor-pointer"
+                          >
+                            Ubah Mode
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void runManageAction(
+                                { action: "regenerate_class_code", classId: cls.id },
+                                `Kode kelas ${cls.name} diperbarui.`
+                              )
+                            }
+                            className="px-2.5 py-1 rounded-lg border border-[var(--line)] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                            Acak Kode
+                          </button>
+                        </div>
                       </div>
-                      <div className="text-xs text-[var(--muted)] mt-0.5">
-                        {cls.activeCount} mahasiswa aktif · {cls.pendingCount} menunggu ·{" "}
-                        {cls.requireApproval ? "Perlu persetujuan" : "Otomatis aktif"}
-                      </div>
+
+                      {isEditingCourses && (
+                        <div className="border-t border-[var(--line)] pt-2.5 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold">
+                              Pilih Kursus yang Dapat Diakses Kelas {cls.name}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setEditingCoursesSelection(courses.map((c) => c.id))}
+                              className="text-[11px] font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                            >
+                              Pilih Semua
+                            </button>
+                          </div>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            {courses.map((course) => {
+                              const checked = editingCoursesSelection.includes(course.id);
+                              return (
+                                <label
+                                  key={course.id}
+                                  className="flex items-center gap-2 text-xs font-semibold cursor-pointer"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={(e) => {
+                                      setEditingCoursesSelection((prev) =>
+                                        e.target.checked
+                                          ? [...prev, course.id]
+                                          : prev.filter((id) => id !== course.id)
+                                      );
+                                    }}
+                                  />
+                                  <span>{course.title}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                          <div className="flex gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (editingCoursesSelection.length === 0) {
+                                  setActionMsg("Pilih minimal satu kursus untuk kelas ini.");
+                                  return;
+                                }
+                                void runManageAction(
+                                  {
+                                    action: "update_class_courses",
+                                    classId: cls.id,
+                                    allowedCourses: editingCoursesSelection,
+                                  },
+                                  `Daftar kursus kelas ${cls.name} diperbarui.`
+                                );
+                                setEditingCoursesClassId(null);
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[var(--navy)] text-[#f7df1e] text-xs font-extrabold cursor-pointer"
+                            >
+                              Simpan Kursus
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingCoursesClassId(null)}
+                              className="px-3 py-1.5 rounded-lg border border-[var(--line)] text-xs font-bold cursor-pointer"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <div className="flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void runManageAction(
-                            { action: "toggle_class_approval", classId: cls.id },
-                            `Mode persetujuan kelas ${cls.name} diperbarui.`
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-lg border border-[var(--line)] text-[11px] font-bold cursor-pointer"
-                      >
-                        Ubah Mode
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void runManageAction(
-                            { action: "regenerate_class_code", classId: cls.id },
-                            `Kode kelas ${cls.name} diperbarui.`
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-lg border border-[var(--line)] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                        Acak Kode
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </section>

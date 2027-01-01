@@ -16,7 +16,7 @@ function ensureColumn(db: DatabaseSync, table: string, column: string, definitio
   }
 }
 
-function initSchema(db: DatabaseSync): void {
+export function initSchema(db: DatabaseSync): void {
   db.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
@@ -49,6 +49,7 @@ function initSchema(db: DatabaseSync): void {
       code TEXT NOT NULL UNIQUE,
       lecturer_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       require_approval INTEGER NOT NULL DEFAULT 1,
+      allowed_courses TEXT,
       created_at TEXT NOT NULL
     );
 
@@ -147,6 +148,7 @@ function initSchema(db: DatabaseSync): void {
   ensureColumn(db, "users", "status", "TEXT NOT NULL DEFAULT 'active'");
   ensureColumn(db, "users", "class_id", "TEXT");
   ensureColumn(db, "users", "email_verified", "INTEGER NOT NULL DEFAULT 1");
+  ensureColumn(db, "classes", "allowed_courses", "TEXT");
   ensureColumn(db, "step_progress", "hint_used", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "step_progress", "suspicious_bursts", "INTEGER NOT NULL DEFAULT 0");
 

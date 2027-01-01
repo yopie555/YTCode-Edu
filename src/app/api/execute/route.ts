@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { canUserAccessCourse } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { getStepXp, isLessonUnlocked } from "@/lib/course-utils";
 import { getDb } from "@/lib/db";
@@ -60,6 +61,12 @@ export async function POST(req: Request) {
     const found = findStepInCourse(courseId, stepId);
     if (!found) {
       return NextResponse.json({ error: "Kursus atau langkah tidak ditemukan." }, { status: 404 });
+    }
+    if (!canUserAccessCourse(user, courseId)) {
+      return NextResponse.json(
+        { error: "Akses ditolak: kursus ini tidak termasuk dalam daftar kursus aktif kelas Anda." },
+        { status: 403 }
+      );
     }
 
     if (

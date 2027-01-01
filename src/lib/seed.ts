@@ -228,6 +228,24 @@ export function ensureSeeded(): void {
       }
     }
 
+    // Ensure any legacy class without a valid active lecturer owner is assigned to primary lecturer or superadmin
+    const fallbackOwner = db
+      .prepare(
+        `SELECT id FROM users
+         WHERE status = 'active' AND role IN ('lecturer', 'superadmin')
+         ORDER BY CASE role WHEN 'lecturer' THEN 0 ELSE 1 END, created_at ASC
+         LIMIT 1`
+      )
+      .get() as { id: string } | undefined;
+    if (fallbackOwner) {
+      db.prepare(
+        `UPDATE classes SET lecturer_id = ?
+         WHERE lecturer_id IS NULL OR lecturer_id = '' OR NOT EXISTS (
+           SELECT 1 FROM users u WHERE u.id = classes.lecturer_id AND u.role IN ('lecturer', 'superadmin') AND u.status = 'active'
+         )`
+      ).run(fallbackOwner.id);
+    }
+
     // Ensure at least one active superadmin exists on upgraded production volumes
     const existingSuperadmin = existingUsers.find((u) => u.role === "superadmin");
     if (!existingSuperadmin) {

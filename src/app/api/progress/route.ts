@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { canUserAccessCourse } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import {
   ANSWER_UNLOCK_MIN_ATTEMPTS,
@@ -53,6 +54,12 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Kursus atau langkah tidak ditemukan." },
         { status: 404 }
+      );
+    }
+    if (!canUserAccessCourse(user, courseId)) {
+      return NextResponse.json(
+        { error: "Akses ditolak: kursus ini tidak termasuk dalam daftar kursus aktif kelas Anda." },
+        { status: 403 }
       );
     }
 

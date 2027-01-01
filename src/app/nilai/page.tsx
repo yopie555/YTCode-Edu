@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Award, Bell, CalendarClock, CheckCircle2, MessageSquare, Sparkles } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { COURSES } from "@/data/courses";
+import { getAllowedCoursesForUser } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { getStudentProgressData } from "@/lib/progress";
 import { ensureSeeded } from "@/lib/seed";
@@ -18,6 +18,7 @@ export default async function NilaiPage() {
   if (user.role === "lecturer") redirect("/dosen");
 
   const progress = getStudentProgressData(user.id);
+  const allowedCourses = getAllowedCoursesForUser(user);
 
   return (
     <>
@@ -62,7 +63,14 @@ export default async function NilaiPage() {
                 </tr>
               </thead>
               <tbody>
-                {COURSES.map((course) => {
+                {allowedCourses.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-8 text-center text-sm text-[var(--muted)]">
+                      Belum ada kursus yang diaktifkan untuk kelas Anda.
+                    </td>
+                  </tr>
+                ) : (
+                  allowedCourses.map((course) => {
                   const cp = progress.perCourse.find((c) => c.courseId === course.id);
                   return (
                     <tr key={course.id} className="border-b border-[var(--line)] last:border-b-0">
@@ -104,7 +112,7 @@ export default async function NilaiPage() {
                       </td>
                     </tr>
                   );
-                })}
+                }))}
               </tbody>
             </table>
           </div>

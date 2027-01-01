@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCourseById } from "@/data/courses";
+import { canUserAccessCourse } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import {
   EXAM_DURATION_MINUTES,
@@ -55,6 +56,12 @@ export async function GET(req: Request) {
   const course = getCourseById(courseId);
   if (!course) {
     return NextResponse.json({ error: "Kursus tidak ditemukan." }, { status: 404 });
+  }
+  if (!canUserAccessCourse(user, courseId)) {
+    return NextResponse.json(
+      { error: "Akses ditolak: kursus ini tidak termasuk dalam daftar kursus aktif kelas Anda." },
+      { status: 403 }
+    );
   }
 
   const db = getDb();
@@ -152,6 +159,12 @@ export async function POST(req: Request) {
     const course = getCourseById(courseId);
     if (!course) {
       return NextResponse.json({ error: "Kursus tidak ditemukan." }, { status: 404 });
+    }
+    if (!canUserAccessCourse(user, courseId)) {
+      return NextResponse.json(
+        { error: "Akses ditolak: kursus ini tidak termasuk dalam daftar kursus aktif kelas Anda." },
+        { status: 403 }
+      );
     }
 
     const db = getDb();

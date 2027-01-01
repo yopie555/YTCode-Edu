@@ -1,4 +1,9 @@
+import type { DatabaseSync } from "node:sqlite";
 import { COURSES, getCourseById } from "@/data/courses";
+import {
+  getAllowedCoursesForUser,
+  parseAllowedCourseIds,
+} from "./access";
 import {
   calculateCourseProgress,
   flattenCourseSteps,
@@ -6,7 +11,7 @@ import {
   type UnifiedCourseProgress,
 } from "./course-utils";
 import { getDb } from "./db";
-import type { StepProgressRecord } from "@/types/course";
+import type { StepProgressRecord, UserRole } from "@/types/course";
 
 export interface StudentExamSummary {
   courseId: string;
@@ -42,11 +47,18 @@ export interface StudentFeedbackItem {
   createdAt: string;
 }
 
-export function getStudentProgressData(userId: string) {
-  const db = getDb();
+export function getStudentProgressData(userId: string, db: DatabaseSync = getDb()) {
   const userRow = db
-    .prepare("SELECT class_id FROM users WHERE id = ?")
-    .get(userId) as { class_id: string | null } | undefined;
+    .prepare("SELECT role, class_id FROM users WHERE id = ?")
+    .get(userId) as { role: UserRole; class_id: string | null } | undefined;
+
+  const allowedCourses = userRow
+    ? getAllowedCoursesForUser(
+        { id: userId, role: userRow.role, classId: userRow.class_id },
+        db
+      )
+    : [];
+  const allowedCourseIds = new Set(allowedCourses.map((c) => c.id));
 
   const rows = db
     .prepare(
@@ -97,11 +109,13 @@ export function getStudentProgressData(userId: string) {
 
   const drafts: Record<string, string> = {};
   for (const d of draftRows) {
-    drafts[`${d.course_id}:${d.step_id}`] = d.code;
+    if (allowedCourseIds.has(d.course_id)) {
+      drafts[`${d.course_id}:${d.step_id}`] = d.code;
+    }
   }
 
   const examsByCourse = new Map<string, StudentExamSummary>();
-  for (const course of COURSES) {
+  for (const course of allowedCourses) {
     const cExams = examRows.filter((e) => e.course_id === course.id);
     const submitted = cExams.filter((e) => e.submitted_at !== null);
     const bestScore = submitted.reduce((m, e) => Math.max(m, e.score ?? 0), 0);
@@ -114,23 +128,23 @@ export function getStudentProgressData(userId: string) {
     });
   }
 
-  const perCourse: Array<UnifiedCourseProgress & { exam: StudentExamSummary }> = COURSES.map(
-    (course) => {
+  const perCourse: Array<UnifiedCourseProgress & { exam: StudentExamSummary }> =
+    allowedCourses.map((course) => {
       const exam = examsByCourse.get(course.id)!;
       const unified = calculateCourseProgress(course, records, exam.passed);
       return { ...unified, exam };
-    }
-  );
+    });
 
   const totalXp = perCourse.reduce((sum, c) => sum + c.xp, 0);
 
-  // Deadlines for student's class
+  // Deadlines for student's class (scoped to allowed courses)
   const deadlines: StudentDeadlineItem[] = [];
   if (userRow?.class_id) {
     const dlRows = db
       .prepare("SELECT course_id, due_at, note FROM course_deadlines WHERE class_id = ? ORDER BY due_at ASC")
       .all(userRow.class_id) as Array<{ course_id: string; due_at: string; note: string | null }>;
     for (const dl of dlRows) {
+      if (!allowedCourseIds.has(dl.course_id)) continue;
       const course = getCourseById(dl.course_id);
       const cp = perCourse.find((c) => c.courseId === dl.course_id);
       const overdue =
@@ -192,18 +206,22 @@ export function getStudentProgressData(userId: string) {
     lecturer_name: string;
   }>;
 
-  const feedback: StudentFeedbackItem[] = fbRows.map((f) => ({
-    id: f.id,
-    courseId: f.course_id,
-    courseTitle: getCourseById(f.course_id)?.title ?? f.course_id,
-    stepId: f.step_id,
-    comment: f.comment,
-    lecturerName: f.lecturer_name,
-    createdAt: f.created_at,
-  }));
+  const feedback: StudentFeedbackItem[] = fbRows
+    .filter((f) => allowedCourseIds.has(f.course_id))
+    .map((f) => ({
+      id: f.id,
+      courseId: f.course_id,
+      courseTitle: getCourseById(f.course_id)?.title ?? f.course_id,
+      stepId: f.step_id,
+      comment: f.comment,
+      lecturerName: f.lecturer_name,
+      createdAt: f.created_at,
+    }));
+
+  const filteredRecords = records.filter((r) => allowedCourseIds.has(r.courseId));
 
   return {
-    records,
+    records: filteredRecords,
     drafts,
     totalXp,
     level: getLevelFromXp(totalXp),
@@ -229,6 +247,7 @@ export interface LecturerStudentRow {
   nim: string;
   className: string;
   classId: string | null;
+  allowedCourseIds: string[] | null;
   status: string;
   totalXp: number;
   level: { level: number; title: string };
@@ -262,35 +281,70 @@ export interface StepBottleneckStat {
   passRate: number;
 }
 
-export function getLecturerOverviewData() {
-  const db = getDb();
+export function getLecturerOverviewData(
+  viewer?: { id: string; role: UserRole },
+  db: DatabaseSync = getDb()
+) {
+  const isScopedLecturer = viewer?.role === "lecturer";
 
-  const classRows = db
-    .prepare(
-      `SELECT c.id, c.name, c.code, c.require_approval, c.created_at,
-              (SELECT COUNT(*) FROM users u WHERE u.class_id = c.id AND u.role = 'student' AND u.status = 'active') as active_count,
-              (SELECT COUNT(*) FROM users u WHERE u.class_id = c.id AND u.role = 'student' AND u.status = 'pending') as pending_count
-       FROM classes c
-       ORDER BY c.name ASC`
-    )
-    .all() as Array<{
+  const classRows = (
+    isScopedLecturer
+      ? db
+          .prepare(
+            `SELECT c.id, c.name, c.code, c.lecturer_id, c.require_approval, c.allowed_courses, c.created_at,
+                    (SELECT COUNT(*) FROM users u WHERE u.class_id = c.id AND u.role = 'student' AND u.status = 'active') as active_count,
+                    (SELECT COUNT(*) FROM users u WHERE u.class_id = c.id AND u.role = 'student' AND u.status = 'pending') as pending_count
+             FROM classes c
+             WHERE c.lecturer_id = ?
+             ORDER BY c.name ASC`
+          )
+          .all(viewer.id)
+      : db
+          .prepare(
+            `SELECT c.id, c.name, c.code, c.lecturer_id, c.require_approval, c.allowed_courses, c.created_at,
+                    (SELECT COUNT(*) FROM users u WHERE u.class_id = c.id AND u.role = 'student' AND u.status = 'active') as active_count,
+                    (SELECT COUNT(*) FROM users u WHERE u.class_id = c.id AND u.role = 'student' AND u.status = 'pending') as pending_count
+             FROM classes c
+             ORDER BY c.name ASC`
+          )
+          .all()
+  ) as Array<{
     id: string;
     name: string;
     code: string;
+    lecturer_id: string | null;
     require_approval: number;
+    allowed_courses: string | null;
     created_at: string;
     active_count: number;
     pending_count: number;
   }>;
 
-  const pendingUsers = db
-    .prepare(
-      `SELECT id, name, email, nim, class_name, class_id, created_at
-       FROM users
-       WHERE role = 'student' AND status = 'pending'
-       ORDER BY created_at ASC`
-    )
-    .all() as Array<{
+  const classAllowedMap = new Map<string, string[] | null>();
+  for (const c of classRows) {
+    classAllowedMap.set(c.id, parseAllowedCourseIds(c.allowed_courses));
+  }
+
+  const pendingUsers = (
+    isScopedLecturer
+      ? db
+          .prepare(
+            `SELECT u.id, u.name, u.email, u.nim, u.class_name, u.class_id, u.created_at
+             FROM users u
+             JOIN classes c ON c.id = u.class_id
+             WHERE u.role = 'student' AND u.status = 'pending' AND c.lecturer_id = ?
+             ORDER BY u.created_at ASC`
+          )
+          .all(viewer.id)
+      : db
+          .prepare(
+            `SELECT id, name, email, nim, class_name, class_id, created_at
+             FROM users
+             WHERE role = 'student' AND status = 'pending'
+             ORDER BY created_at ASC`
+          )
+          .all()
+  ) as Array<{
     id: string;
     name: string;
     email: string;
@@ -300,14 +354,26 @@ export function getLecturerOverviewData() {
     created_at: string;
   }>;
 
-  const students = db
-    .prepare(
-      `SELECT id, name, email, nim, class_name, class_id, status, created_at
-       FROM users
-       WHERE role = 'student' AND status = 'active'
-       ORDER BY class_name ASC, nim ASC, name ASC`
-    )
-    .all() as Array<{
+  const students = (
+    isScopedLecturer
+      ? db
+          .prepare(
+            `SELECT u.id, u.name, u.email, u.nim, u.class_name, u.class_id, u.status, u.created_at
+             FROM users u
+             JOIN classes c ON c.id = u.class_id
+             WHERE u.role = 'student' AND u.status = 'active' AND c.lecturer_id = ?
+             ORDER BY u.class_name ASC, u.nim ASC, u.name ASC`
+          )
+          .all(viewer.id)
+      : db
+          .prepare(
+            `SELECT id, name, email, nim, class_name, class_id, status, created_at
+             FROM users
+             WHERE role = 'student' AND status = 'active'
+             ORDER BY class_name ASC, nim ASC, name ASC`
+          )
+          .all()
+  ) as Array<{
     id: string;
     name: string;
     email: string;
@@ -368,15 +434,20 @@ export function getLecturerOverviewData() {
     byUser.set(r.user_id, list);
   }
 
-  const totalAllSteps = COURSES.reduce((sum, c) => sum + flattenCourseSteps(c).length, 0);
   const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
   const nowMs = Date.now();
+  const studentAllowedCourseSetMap = new Map<string, Set<string>>();
 
   const studentRows: LecturerStudentRow[] = students.map((st) => {
     const records = byUser.get(st.id) ?? [];
     const userExams = examRows.filter((e) => e.user_id === st.id);
+    const allowedIds = st.class_id ? (classAllowedMap.get(st.class_id) ?? null) : null;
+    const activeCourses =
+      allowedIds === null ? COURSES : COURSES.filter((c) => allowedIds.includes(c.id));
+    studentAllowedCourseSetMap.set(st.id, new Set(activeCourses.map((c) => c.id)));
+    const totalAllSteps = activeCourses.reduce((sum, c) => sum + flattenCourseSteps(c).length, 0);
 
-    const courses: LecturerStudentCourseSummary[] = COURSES.map((course) => {
+    const courses: LecturerStudentCourseSummary[] = activeCourses.map((course) => {
       const cExams = userExams.filter((e) => e.course_id === course.id);
       const submitted = cExams.filter((e) => e.submitted_at !== null);
       const examBestScore = submitted.reduce((m, e) => Math.max(m, e.score ?? 0), 0);
@@ -433,6 +504,7 @@ export function getLecturerOverviewData() {
       nim: st.nim ?? "-",
       className: st.class_name ?? "-",
       classId: st.class_id,
+      allowedCourseIds: allowedIds,
       status: st.status,
       totalXp,
       level: getLevelFromXp(totalXp),
@@ -455,22 +527,27 @@ export function getLecturerOverviewData() {
     id: c.id,
     name: c.name,
     code: c.code,
+    lecturerId: c.lecturer_id,
     requireApproval: Boolean(c.require_approval),
+    allowedCourses: parseAllowedCourseIds(c.allowed_courses),
     activeCount: c.active_count,
     pendingCount: c.pending_count,
     createdAt: c.created_at,
   }));
 
   const courseStats = COURSES.map((course) => {
-    const avgPercent = studentRows.length
+    const eligibleStudents = studentRows.filter((s) =>
+      s.courses.some((x) => x.courseId === course.id)
+    );
+    const avgPercent = eligibleStudents.length
       ? Math.round(
-          studentRows.reduce((sum, s) => {
+          eligibleStudents.reduce((sum, s) => {
             const c = s.courses.find((x) => x.courseId === course.id);
             return sum + (c?.percent ?? 0);
-          }, 0) / studentRows.length
+          }, 0) / eligibleStudents.length
         )
       : 0;
-    const completedStudents = studentRows.filter((s) => {
+    const completedStudents = eligibleStudents.filter((s) => {
       const c = s.courses.find((x) => x.courseId === course.id);
       return c && c.percent === 100;
     }).length;
@@ -486,7 +563,11 @@ export function getLecturerOverviewData() {
 
   // Step-level bottleneck analytics (for exercises & quizzes)
   const activeStudentIds = new Set(students.map((s) => s.id));
-  const activeProgress = progressRows.filter((r) => activeStudentIds.has(r.user_id));
+  const activeProgress = progressRows.filter(
+    (r) =>
+      activeStudentIds.has(r.user_id) &&
+      (studentAllowedCourseSetMap.get(r.user_id)?.has(r.course_id) ?? false)
+  );
 
   const stepAnalytics: StepBottleneckStat[] = [];
   for (const course of COURSES) {
@@ -521,14 +602,26 @@ export function getLecturerOverviewData() {
   }
   stepAnalytics.sort((a, b) => a.passRate - b.passRate || b.avgAttempts - a.avgAttempts);
 
-  const deadlines = db
-    .prepare(
-      `SELECT d.id, d.class_id, c.name as class_name, d.course_id, d.due_at, d.note
-       FROM course_deadlines d
-       JOIN classes c ON c.id = d.class_id
-       ORDER BY d.due_at ASC`
-    )
-    .all() as Array<{
+  const deadlines = (
+    isScopedLecturer
+      ? db
+          .prepare(
+            `SELECT d.id, d.class_id, c.name as class_name, d.course_id, d.due_at, d.note
+             FROM course_deadlines d
+             JOIN classes c ON c.id = d.class_id
+             WHERE c.lecturer_id = ?
+             ORDER BY d.due_at ASC`
+          )
+          .all(viewer.id)
+      : db
+          .prepare(
+            `SELECT d.id, d.class_id, c.name as class_name, d.course_id, d.due_at, d.note
+             FROM course_deadlines d
+             JOIN classes c ON c.id = d.class_id
+             ORDER BY d.due_at ASC`
+          )
+          .all()
+  ) as Array<{
     id: string;
     class_id: string;
     class_name: string;
@@ -537,15 +630,28 @@ export function getLecturerOverviewData() {
     note: string | null;
   }>;
 
-  const announcements = db
-    .prepare(
-      `SELECT a.id, a.class_id, c.name as class_name, a.title, a.body, a.created_at
-       FROM announcements a
-       LEFT JOIN classes c ON c.id = a.class_id
-       ORDER BY a.created_at DESC
-       LIMIT 20`
-    )
-    .all() as Array<{
+  const announcements = (
+    isScopedLecturer
+      ? db
+          .prepare(
+            `SELECT a.id, a.class_id, c.name as class_name, a.title, a.body, a.created_at
+             FROM announcements a
+             LEFT JOIN classes c ON c.id = a.class_id
+             WHERE a.class_id IS NULL OR c.lecturer_id = ?
+             ORDER BY a.created_at DESC
+             LIMIT 20`
+          )
+          .all(viewer.id)
+      : db
+          .prepare(
+            `SELECT a.id, a.class_id, c.name as class_name, a.title, a.body, a.created_at
+             FROM announcements a
+             LEFT JOIN classes c ON c.id = a.class_id
+             ORDER BY a.created_at DESC
+             LIMIT 20`
+          )
+          .all()
+  ) as Array<{
     id: string;
     class_id: string | null;
     class_name: string | null;

@@ -19,7 +19,7 @@ export default async function LecturerPage() {
     redirect("/");
   }
 
-  const overview = getLecturerOverviewData();
+  const overview = getLecturerOverviewData(user);
 
   return (
     <>
